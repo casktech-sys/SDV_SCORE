@@ -1,0 +1,216 @@
+From 25356ea5876438bc9f67c43b10eb692211330269 Mon Sep 17 00:00:00 2001
+From: Kaliraj <casktech.solutions@gmail.com>
+Date: Fri, 18 Dec 2026 15:12:27 +0530
+Subject: [PATCH 1/3] mw/com/performance_benchmarks: Add SetReceiveHandler
+ micro-benchmark
+
+Adds lola_set_receive_handler_benchmark with two cases:
+- SetReceiveHandler: cost of registering a receive handler on a
+  subscribed proxy event.
+- SetAndUnsetReceiveHandler: register/unregister cycle, from which the
+  UnsetReceiveHandler() cost can be derived.
+
+So far no benchmark covered the event notification registration API.
+---
+ .../api_microbenchmarks/BUILD                 |  18 +++
+ .../api_microbenchmarks/README.md             |   1 +
+ .../lola_set_receive_handler_benchmarks.cpp   | 149 ++++++++++++++++++
+ 3 files changed, 168 insertions(+)
+ create mode 100644 score/mw/com/performance_benchmarks/api_microbenchmarks/lola_set_receive_handler_benchmarks.cpp
+
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD b/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD
+index 0e0376dc..203b47e8 100644
+--- a/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD
+@@ -100,3 +100,21 @@ cc_binary(
+         "@score_baselibs//score/mw/log",
+     ],
+ )
++
++cc_binary(
++    name = "lola_set_receive_handler_benchmark",
++    srcs = [
++        "lola_set_receive_handler_benchmarks.cpp",
++    ],
++    data = [
++        "//score/mw/com/performance_benchmarks/api_microbenchmarks/config:basic_config",
++    ],
++    tags = ["benchmark"],
++    deps = [
++        ":lola_interface",
++        "//score/mw/com",
++        "@google_benchmark//:benchmark_main",
++        "@score_baselibs//score/language/futurecpp",
++        "@score_baselibs//score/mw/log",
++    ],
++)
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md b/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md
+index cee6cefe..5fd55ac0 100644
+--- a/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md
+@@ -24,6 +24,7 @@ Currently, the following microbenchmarks are available:
+ 
+ 1. **`lola_public_api_benchmarks`** - Benchmarks `InstanceSpecifier::Create()` API
+ 2. **`lola_get_num_new_samples_available_benchmark`** - Benchmarks the `GetNumNewSamplesAvailable()` API
++3. **`lola_set_receive_handler_benchmark`** - Benchmarks the `SetReceiveHandler()` and `UnsetReceiveHandler()` APIs
+ 
+ > [!NOTE]
+ > Additional microbenchmarks for other COM API operations will be added in future updates.
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_set_receive_handler_benchmarks.cpp b/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_set_receive_handler_benchmarks.cpp
+new file mode 100644
+index 00000000..0dc1f5eb
+--- /dev/null
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_set_receive_handler_benchmarks.cpp
+@@ -0,0 +1,149 @@
++/********************************************************************************
++ * Copyright (c) 2026 Contributors to the Eclipse Foundation
++ *
++ * See the NOTICE file(s) distributed with this work for additional
++ * information regarding copyright ownership.
++ *
++ * This program and the accompanying materials are made available under the
++ * terms of the Apache License Version 2.0 which is available at
++ * https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ ********************************************************************************/
++//
++// Micro-benchmarks for ProxyEvent::SetReceiveHandler() and ProxyEvent::UnsetReceiveHandler().
++//
++// - SetReceiveHandler: cost of registering a receive handler on a subscribed proxy event. Each call replaces the
++//   previously registered handler, so no UnsetReceiveHandler() is needed between iterations.
++// - SetAndUnsetReceiveHandler: cost of a full register/unregister cycle. The cost of UnsetReceiveHandler() alone can
++//   be derived as (SetAndUnsetReceiveHandler - SetReceiveHandler).
++//
++// No sender thread is used: registering a handler does not need any data flow, which keeps the timed path free of
++// unrelated work. The handler body is empty, so only the registration is measured.
++
++#include "score/mw/com/performance_benchmarks/api_microbenchmarks/lola_interface.h"
++#include "score/mw/com/runtime.h"
++#include "score/mw/com/runtime_configuration.h"
++#include "score/mw/com/types.h"
++
++#include <benchmark/benchmark.h>
++
++#include <atomic>
++#include <chrono>
++#include <optional>
++#include <thread>
++
++namespace score::mw::com::test
++{
++
++namespace
++{
++constexpr std::string_view kBenchmarkInstanceSpecifier = "test/lolabenchmark";
++}  // namespace
++
++namespace
++{
++// Fixture: offers the service and creates and subscribes a proxy event.
++class LolaSetReceiveHandlerBenchmarkFixture : public benchmark::Fixture
++{
++  public:
++    // Bring base class SetUp/TearDown into scope to avoid hiding them
++    using benchmark::Fixture::SetUp;
++    using benchmark::Fixture::TearDown;
++
++    LolaSetReceiveHandlerBenchmarkFixture()
++    {
++        this->Repetitions(10);
++        this->ReportAggregatesOnly(true);
++        this->ThreadRange(1, 1);
++        this->UseRealTime();
++        this->MeasureProcessCPUTime();
++    }
++
++    void SetUp(const benchmark::State& /*state*/) override
++    {
++        // Initialize the runtime only once across all fixture uses in this process.
++        if (!fixture_initialized_)
++        {
++            auto config_path = runtime::RuntimeConfiguration(
++                "score/mw/com/performance_benchmarks/api_microbenchmarks/config/mw_com_config.json");
++            score::mw::com::runtime::InitializeRuntime(config_path);
++            fixture_initialized_ = true;
++        }
++
++        // Create skeleton
++        auto skeleton_result_ =
++            TestDataSkeleton::Create(InstanceSpecifier::Create(std::string{kBenchmarkInstanceSpecifier}).value());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(skeleton_result_.has_value());
++        skeleton_ = std::move(skeleton_result_.value());
++
++        // Offer the service
++        auto offer_result = skeleton_->OfferService();
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(offer_result.has_value());
++
++        // Find and create proxy
++        auto handle =
++            TestDataProxy::FindService(InstanceSpecifier::Create(std::string{kBenchmarkInstanceSpecifier}).value());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(handle.has_value());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(!handle.value().empty());
++
++        auto proxy_result_ = TestDataProxy::Create(handle.value().front());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(proxy_result_.has_value());
++        proxy_ = std::move(proxy_result_.value());
++
++        // Subscribe -- SetReceiveHandler requires the subscribed state.
++        auto subscribe_result = proxy_->test_event.Subscribe(/*max_num_samples*/ 32);
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(subscribe_result.has_value());
++    }
++
++    void TearDown(const benchmark::State& /*state*/) override
++    {
++        // Unsubscribe (implicitly UnsetReceiveHandler) and destroy proxy before skeleton.
++        if (proxy_.has_value())
++        {
++            proxy_->test_event.Unsubscribe();
++            proxy_.reset();
++        }
++        if (skeleton_.has_value())
++        {
++            skeleton_->StopOfferService();
++            skeleton_.reset();
++        }
++
++        // Allow some time for cleanup to complete
++        std::this_thread::sleep_for(std::chrono::milliseconds{100});
++    }
++
++  protected:
++    std::optional<TestDataSkeleton> skeleton_;
++    std::optional<TestDataProxy> proxy_;
++    static std::atomic<bool> fixture_initialized_;
++};
++}  // namespace
++
++std::atomic<bool> LolaSetReceiveHandlerBenchmarkFixture::fixture_initialized_{false};
++
++// Registration cost: each call registers a new (empty) handler and replaces the previous one.
++BENCHMARK_F(LolaSetReceiveHandlerBenchmarkFixture, SetReceiveHandler)(benchmark::State& state)
++{
++    for (auto ignore : state)
++    {
++        static_cast<void>(ignore);
++        benchmark::DoNotOptimize(proxy_->test_event.SetReceiveHandler([]() noexcept {}));
++    }
++}
++
++// Register/unregister cycle. UnsetReceiveHandler() alone ~= SetAndUnsetReceiveHandler - SetReceiveHandler.
++BENCHMARK_F(LolaSetReceiveHandlerBenchmarkFixture, SetAndUnsetReceiveHandler)(benchmark::State& state)
++{
++    for (auto ignore : state)
++    {
++        static_cast<void>(ignore);
++        benchmark::DoNotOptimize(proxy_->test_event.SetReceiveHandler([]() noexcept {}));
++        benchmark::DoNotOptimize(proxy_->test_event.UnsetReceiveHandler());
++    }
++}
++
++}  // namespace score::mw::com::test
++
++BENCHMARK_MAIN();
+-- 
+2.43.0
+
