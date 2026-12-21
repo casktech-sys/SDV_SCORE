@@ -1,0 +1,17 @@
+2026-12-21T23:42:41+05:30
+Running bazel-bin/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_method_call_benchmark
+Run on (24 X 2419.2 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x12)
+  L1 Instruction 32 KiB (x12)
+  L2 Unified 2048 KiB (x12)
+  L3 Unified 30720 KiB (x1)
+Load Average: 0.59, 0.55, 0.32
+mw::log initialization error: Error No logging configuration files could be found. occurred with context information: Failed to load configuration files. Fallback to console logging.
+------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark                                                                                                      Time             CPU   Iterations
+------------------------------------------------------------------------------------------------------------------------------------------------
+LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_mean          177 ns          176 ns           10
+LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_median        178 ns          178 ns           10
+LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_stddev       5.65 ns         5.25 ns           10
+LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_cv           3.19 %          2.98 %            10

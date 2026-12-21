@@ -1,0 +1,26 @@
+name: benchmark pipeline self-tests
+
+# Runs only the Python self-tests of benchmarks/pipeline (no Bazel, no benchmark binaries).
+on:
+  push:
+    paths: ["benchmarks/pipeline/**", ".github/workflows/benchmark-pipeline-selftest.yml"]
+  pull_request:
+    paths: ["benchmarks/pipeline/**"]
+  workflow_dispatch:
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        working-directory: benchmarks/pipeline
+        run: python3 -m unittest discover -s tests -v
+      - name: Baseline still parses and compares against itself
+        working-directory: benchmarks/pipeline
+        run: |
+          python3 detect_regression.py baseline/baseline-20261218.json baseline/baseline-20261218.json \
+            --thresholds baseline/thresholds.json

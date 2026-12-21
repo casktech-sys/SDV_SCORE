@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "run_id": "synthetic-baseline",
+  "timestamp": "2026-01-01T00:00:00+00:00",
+  "host": {},
+  "meta": {},
+  "sources": [],
+  "results": [
+    {"id": "lola/Fixture/Stable", "library": "lola", "benchmark": "Fixture/Stable", "params": {}, "unit": "ns",
+     "mean": 100.0, "median": 100.0, "stddev": 1.0, "cv": 0.01, "min": 98.0, "max": 102.0, "samples": 10},
+    {"id": "lola/Fixture/Regressed", "library": "lola", "benchmark": "Fixture/Regressed", "params": {}, "unit": "ns",
+     "mean": 200.0, "median": 200.0, "stddev": 2.0, "cv": 0.01, "min": 196.0, "max": 204.0, "samples": 10},
+    {"id": "lola/Fixture/Noisy", "library": "lola", "benchmark": "Fixture/Noisy", "params": {}, "unit": "ns",
+     "mean": 500.0, "median": 500.0, "stddev": 50.0, "cv": 0.1, "min": 420.0, "max": 590.0, "samples": 10},
+    {"id": "lola/Fixture/Faster", "library": "lola", "benchmark": "Fixture/Faster", "params": {}, "unit": "ns",
+     "mean": 1000.0, "median": 1000.0, "stddev": 10.0, "cv": 0.01, "min": 980.0, "max": 1020.0, "samples": 10},
+    {"id": "lola/Fixture/Gone", "library": "lola", "benchmark": "Fixture/Gone", "params": {}, "unit": "ns",
+     "mean": 50.0, "median": 50.0, "stddev": 0.5, "cv": 0.01, "min": 49.0, "max": 51.0, "samples": 10},
+    {"id": "iceoryx2/ipc/api/has_samples@payload_bytes=64", "library": "iceoryx2", "benchmark": "ipc/api/has_samples",
+     "params": {"payload_bytes": 64}, "unit": "ns",
+     "mean": 0.5, "median": 0.5, "stddev": 0.0, "cv": 0.0, "min": 0.5, "max": 0.5, "samples": 1}
+  ]
+}
