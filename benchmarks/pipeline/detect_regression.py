@@ -18,12 +18,17 @@ set per-benchmark rules (fnmatch patterns on the result id, first match wins):
      "rules": [{"match": "iceoryx2/*/api/*", "threshold": 0.20, "note": "derived by subtraction"},
                {"match": "lola/*SetAndUnset*", "ignore": true}]}
 
-Exit status: 1 if any regression (or any missing benchmark with --fail-on-missing), else 0.
+Baseline and run must come from the same target (meta.target.name, written by run_benchmarks.sh):
+comparing a board run with a laptop baseline is refused with exit status 2 unless
+--allow-cross-target is given. Runs without a target name (older runs) are accepted with a warning.
+
+Exit status: 1 if any regression (or any missing benchmark with --fail-on-missing), 2 on a
+target mismatch, else 0.
 
 Usage:
   detect_regression.py BASELINE.json CURRENT.json [--thresholds FILE] [--threshold 0.05]
       [--cv-factor 2] [--min-abs-ns 1] [--metric median|mean]
-      [--json-out report.json] [--md-out report.md] [--fail-on-missing]
+      [--json-out report.json] [--md-out report.md] [--fail-on-missing] [--allow-cross-target]
 """
 import argparse
 import fnmatch
@@ -32,6 +37,10 @@ import sys
 from benchlib import load_json, now_iso, save_json
 
 STATUS_ORDER = {"regression": 0, "missing": 1, "improved": 2, "ok": 3, "new": 4, "ignored": 5, "not_comparable": 6}
+
+
+def target_name(run):
+    return ((run.get("meta") or {}).get("target") or {}).get("name")
 
 
 def _value(r, metric):
@@ -93,6 +102,7 @@ def compare_runs(baseline, current, threshold=0.05, cv_factor=2.0, min_abs_ns=1.
     summary = {s: sum(1 for r in rows if r["status"] == s) for s in STATUS_ORDER}
     return {
         "generated": now_iso(),
+        "baseline_target": target_name(baseline), "current_target": target_name(current),
         "baseline_run": baseline.get("run_id"), "baseline_timestamp": baseline.get("timestamp"),
         "current_run": current.get("run_id"), "current_timestamp": current.get("timestamp"),
         "settings": {"metric": metric, "threshold": threshold, "cv_factor": cv_factor, "min_abs_ns": min_abs_ns},
@@ -113,6 +123,8 @@ def to_markdown(report):
     s = report["summary"]
     lines = [
         f"# Regression report: {report['current_run']} vs baseline {report['baseline_run']}",
+        "",
+        f"Target: {report.get('current_target') or 'unknown'} (baseline: {report.get('baseline_target') or 'unknown'}).",
         "",
         f"Metric: {report['settings']['metric']} (ns). Default threshold {report['settings']['threshold'] * 100:.0f} %, "
         f"noise band = max(threshold, {report['settings']['cv_factor']:g} x cv), "
@@ -156,11 +168,21 @@ def main(argv=None):
     ap.add_argument("--json-out")
     ap.add_argument("--md-out")
     ap.add_argument("--fail-on-missing", action="store_true")
+    ap.add_argument("--allow-cross-target", action="store_true")
     args = ap.parse_args(argv)
 
     cfg = load_json(args.thresholds) if args.thresholds else {}
+    baseline, current = load_json(args.baseline), load_json(args.current)
+    bt, ct = target_name(baseline), target_name(current)
+    if bt and ct and bt != ct and not args.allow_cross_target:
+        print(f"error: baseline is from target '{bt}', this run from '{ct}'. Use the baseline of the same "
+              f"target (baseline/{ct}/baseline.json) or pass --allow-cross-target.", file=sys.stderr)
+        return 2
+    if not (bt and ct):
+        print(f"warning: target unknown (baseline: {bt}, run: {ct}); make sure both come from the same machine",
+              file=sys.stderr)
     report = compare_runs(
-        load_json(args.baseline), load_json(args.current),
+        baseline, current,
         threshold=args.threshold if args.threshold is not None else cfg.get("default", 0.05),
         cv_factor=args.cv_factor if args.cv_factor is not None else cfg.get("cv_factor", 2.0),
         min_abs_ns=args.min_abs_ns if args.min_abs_ns is not None else cfg.get("min_abs_ns", 1.0),

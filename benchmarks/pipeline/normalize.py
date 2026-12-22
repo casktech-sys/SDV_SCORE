@@ -92,8 +92,15 @@ def normalize_dir(results_dir, run_id=None, timestamp=None, criterion=None, crit
     dups = sorted({i for i in ids if ids.count(i) > 1})
     if dups:
         print(f"warning: duplicate result ids: {dups}", file=sys.stderr)
-    host = host_info()
-    host.update(meta.pop("host", {}) or {})
+    # Host info describes the machine the benchmarks ran on: for a board or qemu run it comes from
+    # meta.json (collected on the target); for a local run it is this machine.
+    target_host = meta.pop("host", {}) or {}
+    kind = (meta.get("target") or {}).get("kind", "local")
+    if kind == "local":
+        host = host_info()
+        host.update(target_host)
+    else:
+        host = target_host
     return make_run(results,
                     run_id=run_id or meta.pop("run_id", None) or d.name,
                     timestamp=timestamp or meta.pop("timestamp", None) or (min(stamps) if stamps else None),

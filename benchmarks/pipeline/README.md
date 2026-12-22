@@ -2,9 +2,9 @@
 
 This folder turns real runs of the LoLa (S-CORE `mw::com`) and iceoryx2 API benchmarks from
 [`../lola-iceoryx2`](../lola-iceoryx2) into one normalized JSON format, keeps a history of runs,
-compares each run with a baseline and flags regressions, and prints a LoLa vs iceoryx2 table.
-Python 3 standard library only; the benchmarks themselves need the worktrees and builds that
-`../lola-iceoryx2/apply_and_run.sh` creates.
+compares each run with a baseline of the same target and flags regressions, and prints a LoLa vs
+iceoryx2 table. It runs on this machine, on a board over ssh or adb, or under qemu.
+Python 3 standard library only.
 
 Everything stays in this repository. Nothing here opens merge requests or pushes to
 eclipse-score or eclipse-iceoryx.
@@ -12,43 +12,116 @@ eclipse-score or eclipse-iceoryx.
 ## Flow
 
 ```
-run_benchmarks.sh ──> results/<run_id>/            raw: lola_*.json (+ .log), iox2_api_p<P>_r<n>.log, meta.json
+run_benchmarks.sh ──> results/<target>/<run_id>/       raw: lola_*.json (+ .log), iox2_api_p<P>_r<n>.log, meta.json
+        │                (local, TARGET=user@board, TARGET=adb:<serial>, TARGET=qemu-aarch64)
+normalize.py ───────> results/<target>/<run_id>/normalized.json   one schema for all libraries
+        │       └───> history/runs.jsonl                           one line per run (append only)
         │
-normalize.py ───────> results/<run_id>/normalized.json   one schema for all libraries
-        │       └───> history/runs.jsonl                 one line per run (append only)
+detect_regression.py  vs baseline/<target>/baseline.json  -> regression_report.{json,md}, exit 1 on regression
         │
-detect_regression.py  vs baseline/baseline-20261218.json  -> regression_report.{json,md}, exit 1 on regression
-        │
-compare_libraries.py ─> results/<run_id>/comparison.md   LoLa vs iceoryx2 for comparable APIs
+compare_libraries.py ─> results/<target>/<run_id>/comparison.md   LoLa vs iceoryx2 for comparable APIs
+
+make_baseline.py: several runs of one target -> baseline/<target>/baseline.json (values pooled)
 ```
 
-`pipeline.sh` runs all four steps.
+`pipeline.sh` runs run → normalize → history → comparison → regression check.
+
+## Versions: S-CORE 1.0
+
+Since 22 Dec 2026 the baselines use the S-CORE 1.0 versions:
+
+| Repository | Version | Worktree | Benchmark patches |
+|---|---|---|---|
+| eclipse-score/communication | `v0.7.0` (`e4fba937`) | `~/score/communication-1.0` | [`../lola-iceoryx2/patches/communication`](../lola-iceoryx2/patches/communication) (apply cleanly) |
+| eclipse-iceoryx/iceoryx2 | `v0.5.0` (`dfb22a39f`) | `~/score/iceoryx2-1.0` | [`../lola-iceoryx2/patches/iceoryx2-v0.5.0`](../lola-iceoryx2/patches/iceoryx2-v0.5.0) (port of the main patch: no `[lints]`/features in the v0.5.0 workspace, `iceoryx2-bb-log`, `ThreadBuilder::affinity(cpu)`) |
+
+The older worktrees `~/score/communication-pr` and `~/score/iceoryx2-pr` (upstream `main` of
+18 Dec 2026) are still the script defaults; set `COMM_WT`/`IOX_WT`/`LOLA_BIN_DIR`/`IOX_BIN` to use
+the 1.0 ones (see the commands below). iceoryx2 v0.5.0 needs libclang for bindgen at build time.
 
 ## Commands (WSL / Linux)
 
 ```bash
 cd benchmarks/pipeline
 
-bash pipeline.sh                         # run + normalize + history + regression check + comparison
-SKIP_RUN=1 OUT=results/<run_id> bash pipeline.sh    # reprocess an existing results folder
-BASELINE=results/<run_id>/normalized.json bash pipeline.sh   # compare against another run
+# S-CORE 1.0 binaries on this laptop
+export COMM_WT=~/score/communication-1.0 IOX_WT=~/score/iceoryx2-1.0 \
+       LOLA_BIN_DIR=~/score/bench-bin/x86_64-linux-score1.0 \
+       IOX_BIN=~/score/iceoryx2-1.0/target/release/benchmark-publish-subscribe-api
+bash pipeline.sh                         # run + normalize + history + comparison + regression check
 
-bash run_benchmarks.sh                   # only run (variables: CPU_CORE, IOX_REPEATS, IOX_PAYLOADS, BUILD=1, ...)
-python3 normalize.py results/<run_id> --history history/runs.jsonl
-python3 detect_regression.py baseline/baseline-20261218.json results/<run_id>/normalized.json \
+# a Linux board over ssh (aarch64 binaries; the LoLa config folder is copied along)
+TARGET=root@my-board TARGET_NAME=jetson-orin-nano \
+  LOLA_BIN_DIR=~/score/bench-bin/aarch64-linux-score1.0 \
+  IOX_BIN=~/score/iceoryx2-1.0/target/aarch64-unknown-linux-gnu/release/benchmark-publish-subscribe-api \
+  bash pipeline.sh
+# QNX board: add PIN_CMD="on -C {core}"; adb: TARGET=adb:<serial>
+
+SKIP_RUN=1 OUT=results/<target>/<run_id> bash pipeline.sh    # reprocess an existing results folder
+python3 make_baseline.py results/<target>/<id1>/normalized.json ... --out baseline/<target>/baseline.json
+python3 detect_regression.py baseline/<target>/baseline.json results/<target>/<run_id>/normalized.json \
         --thresholds baseline/thresholds.json --md-out report.md --json-out report.json
-python3 compare_libraries.py results/<run_id>/normalized.json --out comparison.md
+python3 compare_libraries.py results/<target>/<run_id>/normalized.json --out comparison.md
 python3 history.py list
 python3 history.py trend AllocateOnly
 
 make test                                # self-tests (python3 -m unittest discover -s tests -v)
-make baseline                            # rebuild baseline/baseline-20261218.json from the 18 Dec logs
 ```
 
-Defaults: LoLa worktree `~/score/communication-pr` (binaries in `bazel-bin`, `BUILD=1` builds
-missing ones), iceoryx2 worktree `~/score/iceoryx2-pr` (`target/release`), core 2, iceoryx2 at
-64 B / 4 KiB / 5 MiB with 5 repeats of 1 000 000 iterations each. The script warns when the load
-average is above `MAX_LOAD` (2).
+Defaults: core 2, iceoryx2 at 64 B / 4 KiB / 5 MiB with 5 repeats of 1 000 000 iterations each,
+warning when the target's load average is above `MAX_LOAD` (2). All variables are listed at the
+top of [`run_benchmarks.sh`](run_benchmarks.sh).
+
+## Targets and board mode
+
+`TARGET` selects where the binaries run; `TARGET_NAME` (derived from `TARGET` when not set) names
+the folders `results/<target>/` and `baseline/<target>/` and is written to `meta.json`.
+
+| TARGET | How |
+|---|---|
+| unset | this machine (`wsl2-x86_64` on this laptop) |
+| `user@host` | `scp` binaries and the LoLa config to `$REMOTE_DIR` (default `/tmp/sdv-bench`), run with `ssh` pinned by `$PIN_CMD` (default `taskset -c {core}`, QNX `on -C {core}`), `scp` the JSON back |
+| `adb` / `adb:<serial>` | the same with `adb push/shell/pull` |
+| `qemu-aarch64` | aarch64 binaries on this machine under `qemu-aarch64-static` (`QEMU_SYSROOT`, `QEMU_LIB_PATH`); smoke test only, timings are emulated |
+
+The LoLa benchmarks read `score/mw/com/performance_benchmarks/api_microbenchmarks/config/*.json`
+relative to their working folder, so locally they start in the communication worktree and on a
+board in `$REMOTE_DIR`, where that folder is copied first.
+
+On a board, `meta.json` records the board's `uname`, CPU and core count (collected there), and
+`normalize.py` uses that as the run's host. `detect_regression.py` refuses (exit 2) to compare a
+run with a baseline of another target unless `--allow-cross-target` is given, and
+`make_baseline.py` refuses to merge runs of different targets.
+
+### Cross-building for aarch64 Linux (no sudo needed)
+
+```bash
+# LoLa (Bazel downloads the S-CORE GCC 12.2 aarch64 toolchain)
+cd ~/score/communication-1.0
+bazel build --config=linux_arm64_gcc_12 -c opt //score/mw/com/performance_benchmarks/api_microbenchmarks:all
+mkdir -p ~/score/bench-bin/aarch64-linux-score1.0
+cp -L bazel-bin/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_*_benchmark ~/score/bench-bin/aarch64-linux-score1.0/
+
+# iceoryx2 v0.5.0, linked with the same toolchain; libclang from the Ubuntu package unpacked into ~/.local
+TC=$(bazel info output_base)/external/score_bazel_cpp_toolchains++gcc+score_gcc_aarch64_toolchain_pkg
+LLVM=~/.local/opt/sysroot-tools/usr/lib/llvm-18
+rustup target add aarch64-unknown-linux-gnu
+cd ~/score/iceoryx2-1.0
+LIBCLANG_PATH=$LLVM/lib \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=$TC/bin/aarch64-unknown-linux-gnu-gcc \
+CC_aarch64_unknown_linux_gnu=$TC/bin/aarch64-unknown-linux-gnu-gcc \
+BINDGEN_EXTRA_CLANG_ARGS_aarch64_unknown_linux_gnu="--sysroot=$TC/aarch64-unknown-linux-gnu/sysroot -I$LLVM/lib/clang/18/include" \
+  cargo build --release --target aarch64-unknown-linux-gnu -p benchmark-publish-subscribe-api
+
+# smoke test under qemu (qemu-user-static and libclang were fetched with `apt-get download` + `dpkg-deb -x`)
+PATH=~/.local/opt/sysroot-tools/usr/bin:$PATH TARGET=qemu-aarch64 \
+  QEMU_SYSROOT=$TC/aarch64-unknown-linux-gnu/sysroot QEMU_LIB_PATH=$TC/aarch64-unknown-linux-gnu/lib64 \
+  LOLA_ARGS=--benchmark_min_time=0.01s IOX_ITERS=20000 IOX_REPEATS=1 NO_HISTORY=1 bash pipeline.sh
+```
+
+The aarch64 binaries are dynamically linked against glibc (`/lib/ld-linux-aarch64.so.1`) and the
+toolchain's libstdc++; on a board without a matching libstdc++, copy
+`$TC/aarch64-unknown-linux-gnu/lib64/libstdc++.so.6` along and set `LD_LIBRARY_PATH`.
 
 ## What is measured
 
@@ -62,29 +135,30 @@ average is above `MAX_LOAD` (2).
 | LoLa | `lola_get_num_new_samples_available_benchmark` (upstream) | GetNumNewSamplesAvailable |
 | iceoryx2 | `benchmark-publish-subscribe-api` | `ipc`/`local` × composite L, LS, LSR, LSH and derived loan, send, receive, has_samples, per payload |
 
-LoLa benchmarks run 10 repetitions each (Google Benchmark, real time), so every LoLa result has
-mean/median/stddev/cv/min/max over 10 samples. iceoryx2 prints one value per metric and run, so
-the spread comes from `IOX_REPEATS` runs.
+LoLa benchmarks run 10 repetitions each (Google Benchmark, real time). iceoryx2 prints one value
+per metric and run, so its spread comes from `IOX_REPEATS` runs.
 
 ## Normalized schema
 
 ```json
 {
-  "schema_version": 1, "run_id": "20261221-190000", "timestamp": "2026-12-21T19:00:00+05:30",
+  "schema_version": 1, "run_id": "20261222-094048", "timestamp": "2026-12-22T09:40:48+05:30",
   "host": {"os": "Linux", "kernel": "...-WSL2", "cpu_model": "...", "logical_cpus": 24, "wsl": true},
-  "meta": {"cpu_core": 2, "load_avg_before": [..], "communication_rev": "...", "iceoryx2_rev": "...", ...},
+  "meta": {"target": {"name": "wsl2-x86_64", "kind": "local", "pin": "taskset -c 2", "emulated": false},
+           "cpu_core": 2, "load_avg_before": [..], "communication_rev": "v0.7.0-3-g9d3bcfae",
+           "iceoryx2_rev": "v0.5.0-1-gccb7eb97f", ...},
   "sources": ["lola_allocate_send_benchmark.json", "iox2_api_p64_r1.log", ...],
   "results": [
     {"id": "iceoryx2/ipc/api/send@payload_bytes=64", "library": "iceoryx2", "benchmark": "ipc/api/send",
      "params": {"payload_bytes": 64}, "unit": "ns",
-     "mean": 52.1, "median": 51.9, "stddev": 1.2, "cv": 0.023, "min": 50.8, "max": 53.9,
+     "mean": 33.4, "median": 33.2, "stddev": 1.2, "cv": 0.036, "min": 31.8, "max": 35.9,
      "samples": 5, "values": [..]}
   ]
 }
 ```
 
 `id` = `library/benchmark[@params]` is the key the regression check matches on. All times are
-ns, `cv` is a fraction. Google Benchmark name suffixes such as `repeats:10/process_time/real_time/threads:1`
+ns, `cv` is a fraction. Google Benchmark suffixes such as `repeats:10/process_time/real_time/threads:1`
 are dropped from the name. `min`, `max` and `values` are missing when only aggregates were
 available (console logs).
 
@@ -100,38 +174,68 @@ For each baseline result, on the median (fallback mean):
 - missing and new benchmarks are listed; `--fail-on-missing` makes missing ones fail too
 
 Default threshold 5 %. [`baseline/thresholds.json`](baseline/thresholds.json) sets 20 % for the
-iceoryx2 values derived by subtraction and 100 % for `has_samples` (close to the noise floor).
-Rules match the result id with `fnmatch` patterns; `"ignore": true` skips a benchmark.
+iceoryx2 values derived by subtraction and 100 % for `has_samples` (close to the noise floor);
+`baseline/<target>/thresholds.json` overrides it for one target. Rules match the result id with
+`fnmatch` patterns; `"ignore": true` skips a benchmark.
 
-## Baseline
+## Baselines
 
-[`baseline/baseline-20261218.json`](baseline/baseline-20261218.json) is built from the logs in
-`../lola-iceoryx2/results-20261218` (console output, before this pipeline existed): 5 LoLa results
-(aggregates over 10 repetitions) and 48 iceoryx2 results (one run each). The upstream
-`lola_allocate_send`, `lola_get_new_samples` and `lola_get_num_new_samples_available` benchmarks
-were not part of that run, so they show as "new" until a later run is made the baseline:
+| File | What |
+|---|---|
+| [`baseline/wsl2-x86_64/baseline.json`](baseline/wsl2-x86_64/baseline.json) | **active**: S-CORE 1.0 versions, 5 idle runs of 22 Dec 2026 merged (LoLa 50 samples, iceoryx2 25 samples per result) |
+| [`baseline/wsl2-x86_64/comparison.md`](baseline/wsl2-x86_64/comparison.md) | LoLa vs iceoryx2 table of that baseline |
+| [`baseline/wsl2-x86_64/baseline-20261218.json`](baseline/wsl2-x86_64/baseline-20261218.json) | first baseline: upstream `main` of 18 Dec, rebuilt from console logs (`make baseline`), loaded host, iceoryx2 single runs |
 
-```bash
-cp results/<run_id>/normalized.json baseline/baseline-<date>.json   # then BASELINE=... or update pipeline.sh
-```
+No board has a baseline yet; `pipeline.sh` prints the `make_baseline.py` command when it finds none.
 
-Caveats of this baseline: the 18 Dec LoLa runs were taken while Bazel builds loaded the machine
-(load average 7–19), and every iceoryx2 value is a single run, so its noise band falls back to the
-current run's cv or the 5 % threshold. Once a run on an idle machine looks right, make it the
-baseline.
+## Results so far
 
-## First real run: 21 Dec 2026
+### 22 Dec 2026: S-CORE 1.0 baseline on this laptop (idle WSL2, core 2)
 
-[`results/20261221-234154/`](results/20261221-234154): idle WSL2 host (load 0.13 before the run),
-core 2, all six LoLa binaries and iceoryx2 at 3 payloads × 5 repeats.
-Against the 18 Dec baseline: **8 regression, 44 ok, 5 new, 1 not comparable**
-([report](results/20261221-234154/regression_report.md), [comparison](results/20261221-234154/comparison.md)).
+Five runs, [`results/wsl2-x86_64/20261222-0940..0952`](results/wsl2-x86_64). The first run started
+right after the Bazel builds (load 6.6); the other four at load ≤ 1.3.
 
-The flagged results are 5–12 % slower (LoLa MethodCallRoundTrip +10.8 %, SetReceiveHandler +8.5 %,
-iceoryx2 `local` LS/LSR/LSH composites +6–12 %, one derived `local` send +34 %). The benchmark
-code is the same as on 18 Dec, so this is host variance (CPU frequency, WSL scheduling) against a
-baseline with single-sample iceoryx2 values, not a code regression. It shows the check works end
-to end and that a fresh multi-sample baseline from an idle run is the next step.
+- **No false alarms:** each of the 5 runs against the merged baseline: 58 ok. Leave one out
+  (run 5 against a baseline of runs 1–4): 58 ok.
+- LoLa cv per result is 1–3 % over 50 samples, so the 5 % threshold is the effective band for LoLa.
+
+LoLa vs iceoryx2 at S-CORE 1.0 (median ns, iceoryx2 `ipc` at 5 MiB):
+
+| API | LoLa v0.7.0 | iceoryx2 v0.5.0 | LoLa / iceoryx2 |
+|---|---:|---:|---:|
+| Allocate / loan | 90.3 | 94.9 | 0.95x |
+| Send | 71.3 | 33.9 | 2.10x |
+| Allocate + Send | 260.1 | 128.2 | 2.03x |
+| Receive (GetNewSamples) | 153.1 | 52.8 | 2.90x |
+| Has samples | 119.0 | 1.9 | n/a (iceoryx2 value at noise floor) |
+
+### 22 Dec 2026: control run of the `main` binaries (same session)
+
+[`results/wsl2-x86_64/20261222-095647`](results/wsl2-x86_64/20261222-095647) ran the 18 Dec
+`main` worktrees right after the baseline runs and was checked against the 1.0 baseline
+([report](results/wsl2-x86_64/20261222-095647/regression_report_vs_score1.0.md)): 32 regression,
+1 improved, 25 ok. Differences between versions, one run only, to be confirmed:
+
+- LoLa `main` vs v0.7.0: AllocateOnly +26.8 %, AllocateSend +12.5 %; GetNumNewSamplesAvailable
+  −8.0 %; the other LoLa results within ±2 %.
+- iceoryx2 `main` (Dec 2026) vs v0.5.0 (Dec 2024): LS composites +11–15 %, derived send +36–48 %;
+  loan, receive and LSR within the bands.
+
+### 21 Dec 2026: first run (`main`, before the 1.0 switch)
+
+[`results/wsl2-x86_64/20261221-234154`](results/wsl2-x86_64/20261221-234154): 8 regressions
+against the 18 Dec baseline. Every directly measured result of that run is 23–33 % slower
+(median 27 %) than the same `main` binaries in the 22 Dec control run, for LoLa and iceoryx2
+alike, so the 21 Dec numbers reflect the host state that evening
+(power or frequency state), not code. Run on mains power with a fixed power plan, and compare
+only runs taken under the same conditions.
+
+### 22 Dec 2026: qemu-aarch64 smoke test
+
+[`results/qemu-aarch64/20261222-093731`](results/qemu-aarch64/20261222-093731): all six aarch64
+LoLa binaries and the aarch64 iceoryx2 benchmark (v0.5.0) ran under qemu user mode through the
+board mode (`TARGET=qemu-aarch64`), 58 results normalized. Timings are emulated (3–15× slower)
+and are not a baseline; the run proves the cross-build and the board-mode flow.
 
 ## Hackathon requirements covered
 
@@ -141,12 +245,13 @@ Framework):
 | Requirement | Status |
 |---|---|
 | 4. Data pipeline: run benchmarks, parse results, one format, keep history | `run_benchmarks.sh`, `parse_*_results.py`, `normalize.py`, `history/runs.jsonl` |
-| 5. Regression detection: baseline, thresholds, report, CI-usable exit code | `detect_regression.py`, `baseline/`, reports in each results folder |
+| 5. Regression detection: baseline, thresholds, report, CI-usable exit code | `detect_regression.py`, `make_baseline.py`, `baseline/<target>/`, reports in each results folder |
 | Library comparison (LoLa vs iceoryx2) | `compare_libraries.py` |
+| Target platforms | board mode (ssh/adb/qemu), per-target baselines, aarch64 cross-build |
 | CI | `.github/workflows/benchmark-pipeline-selftest.yml` runs the self-tests only (no Bazel in CI) |
 
-Not covered yet: a dashboard over the history (the February notebook below draws one from mock
-data), SQLite storage, and running the benchmarks in CI on a dedicated, quiet machine.
+Not covered yet: a dashboard over the history (the February notebook draws one from mock data),
+SQLite storage, a run on real Arm hardware, QNX, and benchmark runs in CI on a dedicated machine.
 
 ## Origin of the files
 
@@ -163,24 +268,25 @@ Its numbers are hard-coded (section 1 from an earlier run, sections 2–4 mock d
 
 All Python files in this folder were written new in December 2026 and reuse the February file
 names. `parse_criterion_results.py` reads criterion's `estimates.json`/`sample.json` for any
-criterion benchmark; the current iceoryx2 benchmark prints text and is parsed by
+criterion benchmark; the iceoryx2 API benchmark prints text and is parsed by
 `parse_iceoryx2_results.py`.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `run_benchmarks.sh` | runs the benchmarks, writes raw results and `meta.json` |
-| `pipeline.sh` | run → normalize → history → regression check → comparison |
+| `run_benchmarks.sh` | runs the benchmarks locally, on a board (ssh/adb) or under qemu; writes raw results and `meta.json` |
+| `pipeline.sh` | run → normalize → history → comparison → regression check against `baseline/<target>/` |
 | `benchlib.py` | schema, statistics, host info, history helpers |
 | `parse_gbench_results.py` | Google Benchmark JSON and console table → normalized |
 | `parse_iceoryx2_results.py` | iceoryx2 `benchmark-publish-subscribe-api` text → normalized |
 | `parse_criterion_results.py` | criterion `estimates.json` → normalized |
 | `normalize.py` | one results folder → `normalized.json` (+ history) |
-| `detect_regression.py` | baseline vs current, report, exit code |
+| `make_baseline.py` | merges runs of one target into a baseline |
+| `detect_regression.py` | baseline vs current, report, exit code, cross-target guard |
 | `compare_libraries.py` | LoLa vs iceoryx2 markdown table with caveats |
 | `history.py` | list runs, trend of one benchmark |
-| `baseline/` | normalized baseline and thresholds |
+| `baseline/` | baselines per target and thresholds |
 | `history/runs.jsonl` | run history |
-| `results/<run_id>/` | committed real runs (raw + normalized + reports) |
-| `tests/` | self-tests with a synthetic baseline/current pair |
+| `results/<target>/<run_id>/` | committed runs (raw + normalized + reports) |
+| `tests/` | self-tests: parsers, regression rule, board-mode commands (dry run), baselines |

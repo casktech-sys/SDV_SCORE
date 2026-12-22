@@ -1,0 +1,103 @@
+{
+  "context": {
+    "date": "2026-12-22T09:37:50+05:30",
+    "host_name": "Kaliraj",
+    "executable": "/home/anikali/score/bench-bin/aarch64-linux-score1.0/lola_method_call_benchmark",
+    "num_cpus": 24,
+    "mhz_per_cpu": 100,
+    "cpu_scaling_enabled": false,
+    "aslr_enabled": false,
+    "caches": [
+      {
+        "type": "Data",
+        "level": 1,
+        "size": 49152,
+        "num_sharing": 2
+      },
+      {
+        "type": "Instruction",
+        "level": 1,
+        "size": 32768,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 2,
+        "size": 2097152,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 3,
+        "size": 31457280,
+        "num_sharing": 24
+      }
+    ],
+    "load_avg": [5.08,6.29,3.14],
+    "library_version": "1.9.5",
+    "library_build_type": "release",
+    "json_schema_version": 1
+  },
+  "benchmarks": [
+    {
+      "name": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_mean",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "mean",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 2.0170355280126237e+03,
+      "cpu_time": 2.0156474080153184e+03,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_median",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "median",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 2.0106111729198856e+03,
+      "cpu_time": 2.0087252085897931e+03,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_stddev",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "stddev",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 4.9792414357056359e+01,
+      "cpu_time": 5.0042032329730233e+01,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_cv",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "cv",
+      "aggregate_unit": "percentage",
+      "iterations": 10,
+      "real_time": 2.4685938182812575e-02,
+      "cpu_time": 2.4826778796100797e-02,
+      "time_unit": "ns"
+    }
+  ]
+}

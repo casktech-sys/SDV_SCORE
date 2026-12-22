@@ -1,0 +1,17 @@
+2026-12-22T09:37:43+05:30
+Running /home/anikali/score/bench-bin/aarch64-linux-score1.0/lola_event_latency_benchmark
+Run on (24 X 100 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x12)
+  L1 Instruction 32 KiB (x12)
+  L2 Unified 2048 KiB (x12)
+  L3 Unified 30720 KiB (x1)
+Load Average: 5.35, 6.37, 3.15
+mw::log initialization error: Error No logging configuration files could be found. occurred with context information: Failed to load configuration files. Fallback to console logging.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark                                                                                                         Time             CPU   Iterations UserCounters...
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1_mean        44061 ns        44043 ns           10 one_way_delivery_ns=30.4377k
+LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1_median      44234 ns        44214 ns           10 one_way_delivery_ns=30.3503k
+LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1_stddev      11125 ns        11122 ns           10 one_way_delivery_ns=10.5257k
+LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1_cv          25.25 %         25.25 %            10 one_way_delivery_ns=34.58%

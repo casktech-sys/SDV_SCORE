@@ -10,6 +10,7 @@ as patches and are not submitted upstream.
 |---|---|
 | `patches/communication/0001..0003` | 3 commits for eclipse-score/communication: `lola_set_receive_handler_benchmark`, `lola_event_latency_benchmark`, `lola_method_call_benchmark` (in `score/mw/com/performance_benchmarks/api_microbenchmarks`) |
 | `patches/iceoryx2/0001` | 1 commit for eclipse-iceoryx/iceoryx2: new crate `benchmarks/publish-subscribe-api` (`benchmark-publish-subscribe-api`) |
+| `patches/iceoryx2-v0.5.0/0001` | the same crate ported to iceoryx2 `v0.5.0` (S-CORE 1.0): no `[lints]`/features in the workspace, `iceoryx2-bb-log`, `ThreadBuilder::affinity(cpu)`. Used by [`../pipeline`](../pipeline) since 22 Dec 2026 |
 | `apply_and_run.sh` | Creates worktrees `<repo>-pr` from the latest upstream `main`, applies the patches, runs format/copyright checks, builds and runs all benchmarks, and writes logs to `results-<date>/` |
 | `results-20261218/` | Logs of the run on 18 Dec 2026 |
 

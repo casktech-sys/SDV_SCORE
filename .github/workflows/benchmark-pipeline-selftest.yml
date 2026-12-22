@@ -22,5 +22,5 @@ jobs:
       - name: Baseline still parses and compares against itself
         working-directory: benchmarks/pipeline
         run: |
-          python3 detect_regression.py baseline/baseline-20261218.json baseline/baseline-20261218.json \
+          python3 detect_regression.py baseline/wsl2-x86_64/baseline-20261218.json baseline/wsl2-x86_64/baseline-20261218.json \
             --thresholds baseline/thresholds.json
