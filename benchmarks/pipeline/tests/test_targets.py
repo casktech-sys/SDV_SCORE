@@ -66,6 +66,13 @@ class RunBenchmarksDryRun(unittest.TestCase):
             self.assertIn("on -C 2 ./lola_method_call_benchmark", out)
             self.assertEqual(json.loads((Path(d) / "meta.json").read_text())["target"]["name"], "rpi4-qnx8")
 
+    def test_remote_env(self):
+        with tempfile.TemporaryDirectory() as d:
+            rc, out = dry_run({"TARGET": "root@b", "REMOTE_ENV": "LD_LIBRARY_PATH=/x/lib"}, d)
+            self.assertEqual(rc, 0, out)
+            self.assertIn("env LD_LIBRARY_PATH=/x/lib taskset -c 2 ./lola_method_call_benchmark", out)
+            self.assertIn("env LD_LIBRARY_PATH=/x/lib ./benchmark-publish-subscribe-api --bench-all", out)
+
     def test_adb_target(self):
         with tempfile.TemporaryDirectory() as d:
             rc, out = dry_run({"TARGET": "adb:abc123"}, d)

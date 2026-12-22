@@ -34,6 +34,7 @@
 #   PIN_CMD       pin command on the target, {core} is replaced (default "taskset -c {core}";
 #                 QNX: "on -C {core}")
 #   REMOTE_DIR    working folder on the board (default /tmp/sdv-bench)
+#   REMOTE_ENV    environment for the binaries on a board, e.g. "LD_LIBRARY_PATH=/tmp/sdv-bench/lib"
 #   SSH_OPTS      extra ssh/scp options
 #   LOLA_BENCHMARKS  binary names (default: all six)  LOLA_ARGS  extra Google Benchmark flags
 #   IOX_PAYLOADS  (default "64 4096 5242880")   IOX_REPEATS (default 5)   IOX_ITERS (default 1000000)
@@ -54,6 +55,7 @@ DEFAULT_PIN="taskset -c {core}"
 PIN_CMD="${PIN_CMD:-$DEFAULT_PIN}"
 PIN="$(printf "%s" "$PIN_CMD" | sed "s/{core}/$CPU_CORE/g")"
 REMOTE_DIR="${REMOTE_DIR:-/tmp/sdv-bench}"
+REMOTE_ENV="${REMOTE_ENV:-}"
 SSH_OPTS="${SSH_OPTS:-}"
 QEMU="${QEMU:-qemu-aarch64-static}"
 QEMU_SYSROOT="${QEMU_SYSROOT:-}"
@@ -113,7 +115,7 @@ t_cmd() {
                [ -n "$QEMU_SYSROOT" ] && q="$q -L $QEMU_SYSROOT"
                [ -n "$QEMU_LIB_PATH" ] && q="$q -E LD_LIBRARY_PATH=$QEMU_LIB_PATH"
                echo "cd $LOLA_CWD && $PIN $q $exe $*" ;;
-        ssh|adb) echo "cd $REMOTE_DIR && $PIN ./$(basename "$exe") $*" ;;
+        ssh|adb) echo "cd $REMOTE_DIR && ${REMOTE_ENV:+env $REMOTE_ENV }$PIN ./$(basename "$exe") $*" ;;
     esac
 }
 # The LoLa benchmarks read their mw::com config from the RELATIVE path

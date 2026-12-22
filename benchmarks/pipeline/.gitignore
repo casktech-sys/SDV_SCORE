@@ -1,1 +1,4 @@
 __pycache__/
+
+# Board results stay local until the Qualcomm Device Cloud terms on publishing are checked
+results/qdc-*/

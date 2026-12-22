@@ -93,6 +93,22 @@ On a board, `meta.json` records the board's `uname`, CPU and core count (collect
 run with a baseline of another target unless `--allow-cross-target` is given, and
 `make_baseline.py` refuses to merge runs of different targets.
 
+### Qualcomm Device Cloud session
+
+[`qdc_session.sh`](qdc_session.sh) runs one session on a QDC Linux board (RB3 Gen 2, IQ-9075, RB5):
+a check that the binaries start, one full pass, an optional A/B check of two LoLa builds, then more
+full passes. Results are copied back after every benchmark, because QDC cleans the board afterwards.
+It opens the [SSH tunnel](https://qdc.qualcomm.com/support/user-guide/interactive-sessions/interact-with-devices/iot-session)
+itself and picks the fastest core, since these chips mix fast and slow cores.
+
+```bash
+bash qdc_session.sh prep      # before the session: checks the local files, uses no minutes
+KEY=/path/to/qdc.pem SESSION=<number after "sa" in the Connect dialog> BOARD=rb3gen2 bash qdc_session.sh run
+```
+
+`results/qdc-*/` is git-ignored until the Qualcomm terms on publishing results are checked.
+The flow was tested against a local ssh server with stub binaries, not yet on a QDC board.
+
 ### Cross-building for aarch64 Linux (no sudo needed)
 
 ```bash
