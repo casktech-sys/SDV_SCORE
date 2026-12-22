@@ -161,6 +161,10 @@ CPU_CORE=2 bash version_history.sh run   # 3 rounds, writes results/<target>/ver
 | 1.0 (Dec 2026) | 0.7.0 |
 | newest communication release | 0.8.0 |
 
+Older releases need explicit optimization flags for a fair comparison: the S-CORE GCC toolchain compiled without
+`-O2`, even with `-c opt`, until communication commit 0af797bb (Sep 2026). The script sets the same flags for all
+releases and records them in a `FLAGS` file next to the binaries.
+
 0.1.3 has no aarch64 toolchain, so a board run starts at 0.2.1. For a Qualcomm Device Cloud session, set
 `VERSIONS_DIR` in `qdc_session.sh`.
 

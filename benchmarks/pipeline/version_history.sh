@@ -6,6 +6,9 @@
 #
 # The benchmark source, its BUILD file and its config come from $BENCH_REF for every release, so only
 # the library (and its own dependencies) changes. A release that does not build is reported and skipped.
+# The S-CORE GCC toolchain compiled without -O2, even with "-c opt", until communication commit 0af797bb
+# (Sep 2026). $COPTS therefore gives every release the flags of the newer ones; each FLAGS file records
+# what the compiler really got.
 #
 # Environment (all optional):
 #   VERSIONS   communication tags, oldest first. The default is the tag each S-CORE release uses
@@ -13,6 +16,7 @@
 #   COMM_REPO  clone with all tags (default ~/score/communication)
 #   WT_ROOT    where the worktrees go (default ~/score/communication-versions)
 #   BIN_ROOT   where the binaries go (default ~/score/bench-bin/versions)
+#   COPTS      compiler flags for every release
 #   ROUNDS     default 3; every second round runs in reverse order, so drift hits all versions alike
 #   For a board: ARCH=aarch64 and the TARGET, SSH_OPTS, ... of run_benchmarks.sh
 set -euo pipefail
@@ -24,10 +28,12 @@ COMM_REPO="${COMM_REPO:-$HOME/score/communication}"
 WT_ROOT="${WT_ROOT:-$HOME/score/communication-versions}"
 BIN_ROOT="${BIN_ROOT:-$HOME/score/bench-bin/versions}"
 BENCHMARKS="lola_allocate_send_benchmark lola_get_new_samples_benchmark lola_get_num_new_samples_available_benchmark"
+COPTS="${COPTS:--O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -Wno-error}"
 PKG=score/mw/com/performance_benchmarks/api_microbenchmarks
 
 build() {
-    local arch="${1:-x86_64}" v wt out b targets="" failed=""
+    local arch="${1:-x86_64}" v wt out b targets="" failed="" copts=""
+    for b in $COPTS; do copts="$copts --copt=$b"; done
     for b in $BENCHMARKS; do targets="$targets //$PKG:$b"; done
     for v in $VERSIONS; do
         echo "=== build $v for $arch"
@@ -46,12 +52,17 @@ build() {
             echo "SKIPPED $v: no GCC 12 toolchain for $arch"; failed="$failed $v"; continue
         fi
         # shellcheck disable=SC2086
-        if ! (cd "$wt" && bazel build -c opt $config $targets); then
+        if ! (cd "$wt" && bazel build -c opt $config $copts $targets); then
             echo "FAILED $v"; failed="$failed $v"; continue
         fi
         mkdir -p "$out/$PKG"
         for b in $BENCHMARKS; do install -m 755 "$wt/bazel-bin/$PKG/$b" "$out/$b"; done
         rm -rf "${out:?}/$PKG/config"; cp -r "$wt/$PKG/config" "$out/$PKG/config"
+        # shellcheck disable=SC2086
+        (cd "$wt" && bazel aquery -c opt $config $copts "mnemonic(CppCompile, //$PKG:lola_interface)" 2>/dev/null) \
+            | grep -oE -- '-(O[0-3s]|DNDEBUG|U_FORTIFY_SOURCE|D_FORTIFY_SOURCE=[0-9]|flto|g[0-3]?|march=[^ ]*|std=[^ ]*)( |$)' \
+            | tr -d ' ' > "$out/FLAGS" || true
+        echo "flags of $v: $(tr '\n' ' ' < "$out/FLAGS")"
         git -C "$wt" rev-parse HEAD > "$out/REVISION"
     done
     echo "Binaries are in $BIN_ROOT/$arch.${failed:+ Not built:$failed}"
@@ -85,5 +96,5 @@ run() {
 case "${1:-}" in
     build) build "${2:-x86_64}" ;;
     run)   run ;;
-    *)     sed -n '2,20p' "$0"; exit 2 ;;
+    *)     sed -n '2,24p' "$0"; exit 2 ;;
 esac
