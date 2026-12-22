@@ -26,6 +26,8 @@
 #             board's own libraries are too old
 #   AB_DIR    folder with two subfolders "a-<name>" (reference) and "b-<name>", each holding
 #             lola_allocate_send_benchmark and its config/ folder
+#   VERSIONS_DIR  folder with aarch64/<version>/ from "version_history.sh build aarch64": runs all
+#             those releases ($VERSIONS, $ROUNDS) and skips the further full passes
 #   DIRECT=1  no QDC tunnel: connect to USER_NAME@localhost:PORT as is (any other ssh board, tests)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -58,6 +60,7 @@ prep() {
         for d in "$AB_DIR"/[ab]-*; do n=$((n+1)); [ -d "$d/config" ] || { echo "missing $d/config"; bad=1; }; done
         [ "$n" = 2 ] || { echo "AB_DIR needs exactly one a-* and one b-* folder"; bad=1; }
     else echo "note: AB_DIR not set, the A/B check will be skipped"; fi
+    [ -z "${VERSIONS_DIR:-}" ] || compgen -G "$VERSIONS_DIR/aarch64/*/REVISION" >/dev/null || { echo "no releases in $VERSIONS_DIR/aarch64"; bad=1; }
     [ -z "$LIB_DIR" ] || [ -f "$LIB_DIR/libstdc++.so.6" ] || { echo "missing $LIB_DIR/libstdc++.so.6"; bad=1; }
     [ -n "$LIB_DIR" ] || echo "note: LIB_DIR not set, the board must have a new enough libstdc++"
     [ "$bad" = 0 ] || die "fix the files above before you start a session"
@@ -149,6 +152,11 @@ run_session() {
             pairs+=(--pair "$root/ab-r$r-$(basename "$AB_DIR"/a-*)/normalized.json" "$root/ab-r$r-$(basename "$AB_DIR"/b-*)/normalized.json")
         done
         python3 "$HERE/compare_versions.py" "${pairs[@]}" --thresholds "$HERE/baseline/thresholds.json" --md-out "$root/ab-report.md" || true
+    fi
+    if [ -n "${VERSIONS_DIR:-}" ]; then
+        step "LoLa releases, interleaved"
+        ARCH=aarch64 BIN_ROOT="$VERSIONS_DIR" RUN_ID="$id-versions" OUT="$root/versions" bash "$HERE/version_history.sh" run
+        PASSES=1
     fi
     local p; for p in $(seq 2 "$PASSES"); do pass "$p"; done
     step "done. Results are in $root. End the session in the QDC page now to save your minutes."

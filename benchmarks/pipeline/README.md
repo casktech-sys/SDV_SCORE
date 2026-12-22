@@ -141,6 +141,29 @@ The aarch64 binaries are dynamically linked against glibc (`/lib/ld-linux-aarch6
 toolchain's libstdc++; on a board without a matching libstdc++, copy
 `$TC/aarch64-unknown-linux-gnu/lib64/libstdc++.so.6` along and set `LD_LIBRARY_PATH`.
 
+### LoLa over several releases
+
+`version_history.sh` builds the same benchmark source against older `communication` releases with one compiler
+(GCC 12.2) and runs them interleaved, so only the library and its own dependencies change:
+
+```bash
+bash version_history.sh build            # x86_64; add "aarch64" for a board
+CPU_CORE=2 bash version_history.sh run   # 3 rounds, writes results/<target>/versions-<time>/trend.md
+```
+
+| S-CORE release | communication |
+|---|---|
+| 0.6 (Feb 2026) | 0.1.3 |
+| 0.7 (May 2026) | 0.2.1 |
+| 0.8 (Jul 2026) | 0.3.0 |
+| 0.9 (Sep 2026) | 0.4.0 |
+| 0.10 (Nov 2026) | 0.6.0 |
+| 1.0 (Dec 2026) | 0.7.0 |
+| newest communication release | 0.8.0 |
+
+0.1.3 has no aarch64 toolchain, so a board run starts at 0.2.1. For a Qualcomm Device Cloud session, set
+`VERSIONS_DIR` in `qdc_session.sh`.
+
 ## What is measured
 
 | Library | Binary | Results |
@@ -342,6 +365,7 @@ criterion benchmark; the iceoryx2 API benchmark prints text and is parsed by
 | `normalize.py` | one results folder → `normalized.json` (+ history) |
 | `make_baseline.py` | merges runs of one target into a baseline |
 | `compare_versions.py` | two versions from interleaved run pairs: median change, range, which differences hold in every pair |
+| `version_history.sh`, `version_trend.py` | the same LoLa benchmarks on several releases, and the trend report |
 | `detect_regression.py` | baseline vs current, report, exit code, cross-target guard |
 | `compare_libraries.py` | LoLa vs iceoryx2 markdown table with caveats |
 | `history.py` | list runs, trend of one benchmark |
