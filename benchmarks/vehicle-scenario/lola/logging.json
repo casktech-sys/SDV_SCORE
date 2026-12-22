@@ -1,0 +1,8 @@
+{
+  "appId": "SCNL",
+  "appDesc": "vehicle scenario",
+  "logLevel": "kError",
+  "logLevelThresholdConsole": "kError",
+  "logMode": "kConsole",
+  "dynamicDatarouterIdentifiers": true
+}

@@ -1,0 +1,174 @@
+{
+  "serviceTypes": [
+    {
+      "serviceTypeName": "/scenario/camera",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 7001,
+          "events": [
+            {
+              "eventName": "data",
+              "eventId": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "serviceTypeName": "/scenario/radar",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 7002,
+          "events": [
+            {
+              "eventName": "data",
+              "eventId": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "serviceTypeName": "/scenario/state",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 7003,
+          "events": [
+            {
+              "eventName": "data",
+              "eventId": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "serviceTypeName": "/scenario/diag",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "bindings": [
+        {
+          "binding": "SHM",
+          "serviceId": 7004,
+          "events": [
+            {
+              "eventName": "data",
+              "eventId": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "serviceInstances": [
+    {
+      "instanceSpecifier": "scenario/camera",
+      "serviceTypeName": "/scenario/camera",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 1,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            {
+              "eventName": "data",
+              "numberOfSampleSlots": 10,
+              "maxSubscribers": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "instanceSpecifier": "scenario/radar",
+      "serviceTypeName": "/scenario/radar",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 1,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            {
+              "eventName": "data",
+              "numberOfSampleSlots": 7,
+              "maxSubscribers": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "instanceSpecifier": "scenario/state",
+      "serviceTypeName": "/scenario/state",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 1,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            {
+              "eventName": "data",
+              "numberOfSampleSlots": 193,
+              "maxSubscribers": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "instanceSpecifier": "scenario/diag",
+      "serviceTypeName": "/scenario/diag",
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "instances": [
+        {
+          "instanceId": 1,
+          "asil-level": "QM",
+          "binding": "SHM",
+          "events": [
+            {
+              "eventName": "data",
+              "numberOfSampleSlots": 65,
+              "maxSubscribers": 8
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "global": {
+    "asil-level": "QM",
+    "applicationID": 0
+  }
+}

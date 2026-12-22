@@ -3,9 +3,9 @@ name: benchmark pipeline self-tests
 # Runs only the Python self-tests of benchmarks/pipeline (no Bazel, no benchmark binaries).
 on:
   push:
-    paths: ["benchmarks/pipeline/**", ".github/workflows/benchmark-pipeline-selftest.yml"]
+    paths: ["benchmarks/pipeline/**", "benchmarks/vehicle-scenario/**", ".github/workflows/benchmark-pipeline-selftest.yml"]
   pull_request:
-    paths: ["benchmarks/pipeline/**"]
+    paths: ["benchmarks/pipeline/**", "benchmarks/vehicle-scenario/**"]
   workflow_dispatch:
 
 jobs:
@@ -18,6 +18,9 @@ jobs:
           python-version: "3.12"
       - name: Unit tests
         working-directory: benchmarks/pipeline
+        run: python3 -m unittest discover -s tests -v
+      - name: Vehicle scenario report tests
+        working-directory: benchmarks/vehicle-scenario
         run: python3 -m unittest discover -s tests -v
       - name: Baseline still parses and compares against itself
         working-directory: benchmarks/pipeline

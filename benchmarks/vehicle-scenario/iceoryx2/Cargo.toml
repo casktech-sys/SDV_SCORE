@@ -1,0 +1,15 @@
+[package]
+name = "scenario-iceoryx2"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+# Same version as S-CORE 1.0. Own workspace, so it does not need an iceoryx2 checkout.
+[workspace]
+
+[dependencies]
+iceoryx2 = "=0.5.0"
+libc = "0.2"
+
+[profile.release]
+debug = 1
