@@ -161,9 +161,28 @@ CPU_CORE=2 bash version_history.sh run   # 3 rounds, writes results/<target>/ver
 | 1.0 (Dec 2026) | 0.7.0 |
 | newest communication release | 0.8.0 |
 
-Older releases need explicit optimization flags for a fair comparison: the S-CORE GCC toolchain compiled without
-`-O2`, even with `-c opt`, until communication commit 0af797bb (Sep 2026). The script sets the same flags for all
-releases and records them in a `FLAGS` file next to the binaries.
+All releases get `-O2 -DNDEBUG` from `-c opt`. Newer releases also compile with `-D_FORTIFY_SOURCE=2`, so the
+script sets that for every release and records the flags in a `FLAGS` file next to the binaries. Without it the
+medians differ by at most 5 %. 0.1.3 uses an older toolchain package without `-fstack-protector`,
+`-fno-omit-frame-pointer` and `-ffunction-sections`; that difference remains.
+
+#### 22 Dec 2026: seven releases on a laptop (WSL2, core 2, mains power, 3 interleaved rounds)
+
+Median ns. A step is marked when every round was outside the noise band: **bold** = faster, *italic* = slower.
+
+| communication (S-CORE) | Allocate + Send | Allocate | Send | GetNewSamples | GetNumNewSamplesAvailable |
+|---|---:|---:|---:|---:|---:|
+| 0.1.3 (0.6) | 7,280.8 | 278.7 | 114.9 | 638.9 | 837.7 |
+| 0.2.1 (0.7) | **452.8** | **104.4** | **83.7** | **468.2** | **222.5** |
+| 0.3.0 (0.8) | 469.2 | 106.9 | 85.6 | **371.7** | 222.2 |
+| 0.4.0 (0.9) | 470.4 | *116.0* | 86.4 | 373.1 | 223.4 |
+| 0.6.0 (0.10) | **288.3** | *132.0* | **75.4** | **145.3** | **126.8** |
+| 0.7.0 (1.0) | **257.4** | **88.5** | **65.8** | 147.2 | 122.1 |
+| 0.8.0 | 273.6 | *101.0* | 66.0 | 153.6 | 127.5 |
+| 0.1.3 to 0.8.0 | -96.2 % | -63.8 % | -42.4 % | -75.8 % | -84.8 % |
+
+The 0.8.0 Allocate step (+14.7 %) matches commit ece42e28, see the bisect above. Which commits caused the other
+steps was not traced. GetNewSamples receives up to 25 samples per call while a sender runs on the same core.
 
 0.1.3 has no aarch64 toolchain, so a board run starts at 0.2.1. For a Qualcomm Device Cloud session, set
 `VERSIONS_DIR` in `qdc_session.sh`.

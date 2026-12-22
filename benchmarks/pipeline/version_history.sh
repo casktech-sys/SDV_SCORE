@@ -6,9 +6,8 @@
 #
 # The benchmark source, its BUILD file and its config come from $BENCH_REF for every release, so only
 # the library (and its own dependencies) changes. A release that does not build is reported and skipped.
-# The S-CORE GCC toolchain compiled without -O2, even with "-c opt", until communication commit 0af797bb
-# (Sep 2026). $COPTS therefore gives every release the flags of the newer ones; each FLAGS file records
-# what the compiler really got.
+# Newer releases add -D_FORTIFY_SOURCE=2 in their toolchain setup (communication commit 0af797bb, Sep 2026).
+# $COPTS gives every release those flags; each FLAGS file records what the compiler really got.
 #
 # Environment (all optional):
 #   VERSIONS   communication tags, oldest first. The default is the tag each S-CORE release uses
@@ -60,8 +59,8 @@ build() {
         rm -rf "${out:?}/$PKG/config"; cp -r "$wt/$PKG/config" "$out/$PKG/config"
         # shellcheck disable=SC2086
         (cd "$wt" && bazel aquery -c opt $config $copts "mnemonic(CppCompile, //$PKG:lola_interface)" 2>/dev/null) \
-            | grep -oE -- '-(O[0-3s]|DNDEBUG|U_FORTIFY_SOURCE|D_FORTIFY_SOURCE=[0-9]|flto|g[0-3]?|march=[^ ]*|std=[^ ]*)( |$)' \
-            | tr -d ' ' > "$out/FLAGS" || true
+            | grep -oE -- "-(O[0-3s]|DNDEBUG|U_FORTIFY_SOURCE|D_FORTIFY_SOURCE=[0-9]|flto|g[0-3]?|march=[^ ']*|std=[^ ']*)( |'|\$)" \
+            | tr -d " '" | sort -u > "$out/FLAGS" || true
         echo "flags of $v: $(tr '\n' ' ' < "$out/FLAGS")"
         git -C "$wt" rev-parse HEAD > "$out/REVISION"
     done
