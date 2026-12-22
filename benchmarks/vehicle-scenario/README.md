@@ -57,6 +57,8 @@ board; copy `results/` back and run `analyze.py` on the host. More settings are 
   milliseconds to the maximum. Real-time priorities are off by default; try `PREFIX="chrt -f 50"` (needs root).
 - Do not commit results from hardware whose terms do not allow it; `results/` is ignored by git.
 
+Results so far are in [RESULTS.md](RESULTS.md).
+
 ## Status
 
 Both versions build and pass a short run of all five cases on Linux x86_64 (iceoryx2 0.5.0, LoLa v0.7.0).
