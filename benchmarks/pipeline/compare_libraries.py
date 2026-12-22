@@ -27,7 +27,7 @@ PAIRS = [
 ]
 
 CAVEATS = [
-    "Benchmarks are pinned to one CPU core on WSL2; absolute numbers are host specific. Compare runs from the same host only.",
+    "Benchmarks are pinned to one CPU core; absolute numbers are host specific. Compare runs from the same host only.",
     "iceoryx2 send, receive and has_samples are not measured alone: they are differences of composite loops "
     "(L, LS, LSR, LSH), so their noise is the sum of two measurements. has_samples is close to the noise floor.",
     "LoLa AllocateOnly/SendOnly use manual timing around a single call; iceoryx2 times a loop of 1 000 000 iterations "
