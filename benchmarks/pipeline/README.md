@@ -181,7 +181,9 @@ Median ns. A step is marked when every round was outside the noise band: **bold*
 | 0.8.0 | 273.6 | *101.0* | 66.0 | 153.6 | 127.5 |
 | 0.1.3 to 0.8.0 | -96.2 % | -63.8 % | -42.4 % | -75.8 % | -84.8 % |
 
-The 0.8.0 Allocate step (+14.7 %) matches commit ece42e28, see the bisect above. Which commits caused the other
+The 0.8.0 Allocate step (+14.7 %) matches commit ece42e28, see the bisect above. Changing only the last line of
+`SkeletonEvent::Allocate()` in 0.8.0 removes it (AllocateOnly, median ns, 3 interleaved rounds: 0.7.0 90.0,
+0.8.0 101.2, with `return allocate_result;` 85.1, with an in-place `Result{std::in_place, ...}` 88.9). Which commits caused the other
 steps was not traced. GetNewSamples receives up to 25 samples per call while a sender runs on the same core.
 
 0.1.3 has no aarch64 toolchain, so a board run starts at 0.2.1. For a Qualcomm Device Cloud session, set
