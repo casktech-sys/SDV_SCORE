@@ -6,7 +6,8 @@
 #   3. optional A/B check of two LoLa builds, interleaved ($AB_DIR)
 #   4. further full passes
 # Every result is copied to this machine as soon as its benchmark ends, because QDC cleans the
-# board after the session. Nothing is committed or pushed.
+# board after the session. Nothing is committed or pushed, and results/qdc-*/ is git-ignored:
+# QDC marks device information as confidential under its access agreement.
 #
 #   bash qdc_session.sh prep          before the session: check the local files (uses no minutes)
 #   KEY=~/qdc.pem SESSION=203658 BOARD=rb3gen2 bash qdc_session.sh run
@@ -17,6 +18,8 @@
 #   USER_NAME board user (default root; "ubuntu" on Ubuntu images). ssh asks for the password once;
 #             the Connect dialog shows it.
 #   PORT      local port of the tunnel (default 2222)
+#   VIA       ssh (default) or adb, for a board that offers no ssh login. adb needs the "adb" program
+#             here, ideally the version the Connect dialog names. ADB_PORT: local port (default 5038)
 #   PASSES    full passes (default 3)        CPU_CORE  default: the fastest core of the board
 #   BIN_DIR / IOX_BIN / COMM_WT / IOX_WT     default: the S-CORE 1.0 aarch64 builds, see README
 #   LIB_DIR   folder with the toolchain's libstdc++.so.6 and libgcc_s.so.1, used only if the
@@ -28,6 +31,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MODE="${1:-}"
 BOARD="${BOARD:-board}"; USER_NAME="${USER_NAME:-root}"; PORT="${PORT:-2222}"; PASSES="${PASSES:-3}"
+VIA="${VIA:-ssh}"; ADB_PORT="${ADB_PORT:-5038}"
 export COMM_WT="${COMM_WT:-$HOME/score/communication-1.0}" IOX_WT="${IOX_WT:-$HOME/score/iceoryx2-1.0}"
 BIN_DIR="${BIN_DIR:-$HOME/score/bench-bin/aarch64-linux-score1.0}"
 export IOX_BIN="${IOX_BIN:-$IOX_WT/target/aarch64-unknown-linux-gnu/release/benchmark-publish-subscribe-api}"
@@ -41,6 +45,7 @@ die()  { echo "STOP: $*" >&2; exit 1; }
 
 prep() {
     local bad=0 f d n=0
+    case "$VIA" in ssh) ;; adb) command -v adb >/dev/null || { echo "adb is not installed here"; bad=1; } ;; *) die "VIA must be ssh or adb" ;; esac
     for f in "$BIN_DIR"/lola_*_benchmark "$IOX_BIN" ${AB_DIR:+"$AB_DIR"/[ab]-*/lola_allocate_send_benchmark}; do
         # ELF e_machine at offset 18: 0xb7 = aarch64
         if [ ! -x "$f" ]; then echo "missing or not executable: $f"; bad=1
@@ -63,10 +68,18 @@ run_session() {
     local ctl; ctl="$(mktemp -d /tmp/qdc.XXXXXX)"
     export SSH_OPTS="-o Port=$PORT -o ControlPath=$ctl/board -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ServerAliveInterval=20"
     export TARGET="$USER_NAME@localhost" TARGET_NAME="qdc-$BOARD" REMOTE_DIR="$RDIR"
-    trap 'ssh $SSH_OPTS -O exit "$TARGET" 2>/dev/null || true
+    [ "$VIA" = ssh ] || export TARGET=adb ANDROID_ADB_SERVER_PORT="$ADB_PORT"
+    trap '[ "$VIA" != ssh ] || ssh $SSH_OPTS -O exit "$TARGET" 2>/dev/null || true
           [ ! -S "'"$ctl"'/tunnel" ] || ssh -o ControlPath="'"$ctl"'/tunnel" -O exit sshtunnel@ssh.qdc.qualcomm.com 2>/dev/null || true
           rm -rf "'"$ctl"'"' EXIT
-    b() { ssh $SSH_OPTS "$TARGET" "$1"; }
+    # command on the board / copy local files or folders into a board folder
+    if [ "$VIA" = ssh ]; then
+        b() { ssh $SSH_OPTS "$TARGET" "$1"; }
+        put() { local to="${*: -1}"; scp -q -r $SSH_OPTS "${@:1:$#-1}" "$TARGET:$to/"; }
+    else
+        b() { adb shell "$1" < /dev/null; }
+        put() { local to="${*: -1}"; adb push "${@:1:$#-1}" "$to/" > /dev/null; }
+    fi
 
     step "connect"
     if [ "${DIRECT:-0}" != 1 ]; then
@@ -75,10 +88,16 @@ run_session() {
         # ssh refuses keys that others can read; files on /mnt/c always look that way
         install -m 600 "$KEY" "$ctl/key"
         ssh -i "$ctl/key" -M -S "$ctl/tunnel" -f -N -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=accept-new \
-            -L "$PORT:sa${SESSION#sa}.sa.svc.cluster.local:22" sshtunnel@ssh.qdc.qualcomm.com \
+            -L "$PORT:sa${SESSION#sa}.sa.svc.cluster.local:22" \
+            -L "$ADB_PORT:sa${SESSION#sa}.sa.svc.cluster.local:5037" sshtunnel@ssh.qdc.qualcomm.com \
             || die "the QDC tunnel did not open: check KEY and SESSION, and that the session is running"
     fi
-    ssh $SSH_OPTS -M -f -N "$TARGET" || die "could not log in as $USER_NAME: check USER_NAME and the password"
+    if [ "$VIA" = ssh ]; then
+        ssh $SSH_OPTS -M -f -N "$TARGET" || die "could not log in as $USER_NAME: check USER_NAME and the password, or try VIA=adb"
+    else
+        adb devices
+        [ "$(b 'echo ok' | tr -d '\r')" = ok ] || die "adb does not reach the board"
+    fi
 
     local id root; id="$(date +%Y%m%d-%H%M%S)"; root="$HERE/results/$TARGET_NAME/$id"; mkdir -p "$root"
     step "board check"
@@ -97,8 +116,8 @@ run_session() {
     else echo "could not set the performance governor: expect more noise" | tee -a "$root/board-info.txt"; fi
 
     b "mkdir -p $RDIR/lib $RDIR/$(dirname "$CFG")"
-    scp -q $SSH_OPTS "$BIN_DIR/$LOLA_CHECK" "$IOX_BIN" "$TARGET:$RDIR/"
-    scp -q -r $SSH_OPTS "$COMM_WT/$CFG" "$TARGET:$RDIR/$(dirname "$CFG")/"
+    put "$BIN_DIR/$LOLA_CHECK" "$IOX_BIN" "$RDIR"
+    put "$COMM_WT/$CFG" "$RDIR/$(dirname "$CFG")"
     smoke() { b "cd $RDIR && ${REMOTE_ENV:+env $REMOTE_ENV }taskset -c $CPU_CORE ./$LOLA_CHECK --benchmark_min_time=0.01s &&
                  ${REMOTE_ENV:+env $REMOTE_ENV }./$(basename "$IOX_BIN") --bench-ipc -i 1000 -p 64 --cpu-core $CPU_CORE" > "$root/smoke.log" 2>&1; }
     export REMOTE_ENV=""
@@ -106,7 +125,7 @@ run_session() {
         tail -5 "$root/smoke.log"
         [ -n "$LIB_DIR" ] || die "the binaries do not run on this board (see $root/smoke.log). End the session to save minutes."
         echo "retry with the toolchain's own libraries"
-        scp -q $SSH_OPTS "$LIB_DIR"/libstdc++.so.6 "$LIB_DIR"/libgcc_s.so.1 "$TARGET:$RDIR/lib/"
+        put "$LIB_DIR"/libstdc++.so.6 "$LIB_DIR"/libgcc_s.so.1 "$RDIR/lib"
         REMOTE_ENV="LD_LIBRARY_PATH=$RDIR/lib"
         smoke || { tail -20 "$root/smoke.log"; die "the binaries do not run on this board (see $root/smoke.log). End the session to save minutes."; }
     fi
@@ -138,5 +157,5 @@ run_session() {
 case "$MODE" in
     prep) prep ;;
     run)  prep; run_session ;;
-    *)    sed -n '2,33p' "$0"; exit 2 ;;
+    *)    awk 'NR>1 && !/^#/{exit} NR>1' "$0"; exit 2 ;;
 esac

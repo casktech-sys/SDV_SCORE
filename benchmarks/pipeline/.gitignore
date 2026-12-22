@@ -1,4 +1,5 @@
 __pycache__/
 
-# Board results stay local until the Qualcomm Device Cloud terms on publishing are checked
+# Qualcomm Device Cloud marks device information as confidential: never publish these
 results/qdc-*/
+baseline/qdc-*/

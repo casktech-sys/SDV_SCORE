@@ -106,8 +106,10 @@ bash qdc_session.sh prep      # before the session: checks the local files, uses
 KEY=/path/to/qdc.pem SESSION=<number after "sa" in the Connect dialog> BOARD=rb3gen2 bash qdc_session.sh run
 ```
 
-`results/qdc-*/` is git-ignored until the Qualcomm terms on publishing results are checked.
-The flow was tested against a local ssh server with stub binaries, not yet on a QDC board.
+If the board offers no ssh login, add `VIA=adb`. Qualcomm Device Cloud marks device information as
+confidential under its access agreement, so `results/qdc-*/` and `baseline/qdc-*/` are git-ignored
+and the runs are not added to `history/runs.jsonl`. Do not publish them without Qualcomm's approval.
+The flow was tested against a local ssh server and a stand-in `adb`, with stub binaries, not yet on a QDC board.
 
 ### Cross-building for aarch64 Linux (no sudo needed)
 
