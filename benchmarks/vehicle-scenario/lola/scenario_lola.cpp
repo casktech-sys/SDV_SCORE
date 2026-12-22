@@ -267,16 +267,23 @@ bool Subscribe(const std::uint64_t seconds, const std::uint64_t hold_ms, const s
     {
         return Fail<Topic>("cannot subscribe");
     }
-    const auto handler = [&event, &mutex, &arrived, &queue]() {
+    // EventReceiveHandler (score::cpp::callback) stores at most 32 bytes: capture two references only.
+    struct Inbox
+    {
+        std::mutex& mutex;
+        std::condition_variable& arrived;
+        std::deque<Received>& queue;
+    } inbox{mutex, arrived, queue};
+    const auto handler = [&event, &inbox]() {
         // Fails when this process already holds kDepth samples; analyze.py then sees them as lost.
         std::ignore = event.GetNewSamples(
-            [&mutex, &queue](com::SamplePtr<Payload<Topic>> sample) noexcept {
+            [&inbox](com::SamplePtr<Payload<Topic>> sample) noexcept {
                 const std::uint64_t t_recv = NowNs();
-                const std::lock_guard<std::mutex> lock{mutex};
-                queue.push_back(Received{std::move(sample), t_recv});
+                const std::lock_guard<std::mutex> lock{inbox.mutex};
+                inbox.queue.push_back(Received{std::move(sample), t_recv});
             },
             Topic::kDepth);
-        arrived.notify_one();
+        inbox.arrived.notify_one();
     };
     if (!event.SetReceiveHandler(handler).has_value())
     {

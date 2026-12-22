@@ -59,5 +59,6 @@ board; copy `results/` back and run `analyze.py` on the host. More settings are 
 
 ## Status
 
-- iceoryx2: built, and all five cases ran on Linux x86_64.
-- LoLa: written against v0.7.0, **not yet compiled against the real library or run**.
+Both versions build and pass a short run of all five cases on Linux x86_64 (iceoryx2 0.5.0, LoLa v0.7.0).
+When several LoLa subscribers start at the same moment, one may log "LockFile::Create failed ... File exists".
+They race to create the same lock file; no effect on the received data was seen.
