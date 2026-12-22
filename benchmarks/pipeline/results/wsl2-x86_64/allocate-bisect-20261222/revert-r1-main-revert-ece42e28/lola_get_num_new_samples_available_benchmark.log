@@ -1,0 +1,17 @@
+2026-12-22T11:02:00+05:30
+Running /home/anikali/score/bench-bin/main-revert-ece42e28/lola_get_num_new_samples_available_benchmark
+Run on (24 X 2419.2 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x12)
+  L1 Instruction 32 KiB (x12)
+  L2 Unified 2048 KiB (x12)
+  L3 Unified 30720 KiB (x1)
+Load Average: 1.52, 3.03, 2.46
+mw::log initialization error: Error No logging configuration files could be found. occurred with context information: Failed to load configuration files. Fallback to console logging.
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark                                                                                                                           Time             CPU   Iterations
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1_mean          108 ns          108 ns           10
+LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1_median        109 ns          108 ns           10
+LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1_stddev      0.984 ns        0.876 ns           10
+LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1_cv           0.91 %          0.81 %            10

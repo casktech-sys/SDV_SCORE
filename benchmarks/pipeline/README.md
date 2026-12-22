@@ -248,9 +248,12 @@ Unchanged within the bands: the other LoLa results (SendOnly, GetNewSamples, Eve
 MethodCallRoundTrip −4.7 %, SetReceiveHandler, SetAndUnsetReceiveHandler) and iceoryx2 loan
 (+3–5 %). iceoryx2 has_samples stays at the noise floor (1–6 ns) and is not a finding.
 
-So the single control run below was right about the direction and size. communication `main`
-(18 Dec) is 146 commits after v0.7.0; finding the commit behind the AllocateOnly change needs a
-bisect. iceoryx2 `main` is two years after v0.5.0, so its numbers describe a different library
+So the single control run below was right about the direction and size. The cause of the LoLa
+AllocateOnly step was then found by testing the two commits that touch the allocate path
+([`allocate-bisect-20261222/REPORT.md`](results/wsl2-x86_64/allocate-bisect-20261222/REPORT.md)):
+`ece42e28` "Make SamplePtr rebind constructors explicit" adds +26.9 % to AllocateOnly in all 3
+interleaved pairs, and reverting only that commit on main takes AllocateOnly from 114.6 to 92.6 ns
+(−19.3 %, all 3 pairs). `6884ab52` makes GetNumNewSamplesAvailable about 6 % faster. iceoryx2 `main` is two years after v0.5.0, so its numbers describe a different library
 generation.
 
 Script fix found by this run: `run_benchmarks.sh` now turns a relative `OUT` into an absolute

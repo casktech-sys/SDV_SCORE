@@ -1,0 +1,103 @@
+{
+  "context": {
+    "date": "2026-12-22T10:36:56+05:30",
+    "host_name": "Kaliraj",
+    "executable": "/home/anikali/score/bench-bin/bisect/6cf48db8/lola_get_num_new_samples_available_benchmark",
+    "num_cpus": 24,
+    "mhz_per_cpu": 2419,
+    "cpu_scaling_enabled": false,
+    "aslr_enabled": false,
+    "caches": [
+      {
+        "type": "Data",
+        "level": 1,
+        "size": 49152,
+        "num_sharing": 2
+      },
+      {
+        "type": "Instruction",
+        "level": 1,
+        "size": 32768,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 2,
+        "size": 2097152,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 3,
+        "size": 31457280,
+        "num_sharing": 24
+      }
+    ],
+    "load_avg": [1.09766,3.92334,2.94385],
+    "library_version": "1.9.5",
+    "library_build_type": "release",
+    "json_schema_version": 1
+  },
+  "benchmarks": [
+    {
+      "name": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1_mean",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "mean",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 1.1675557716799653e+02,
+      "cpu_time": 1.1616730808643607e+02,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1_median",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "median",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 1.1623366469953007e+02,
+      "cpu_time": 1.1596031734668952e+02,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1_stddev",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "stddev",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 1.3668326330797851e+00,
+      "cpu_time": 1.0162839183886851e+00,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1_cv",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "cv",
+      "aggregate_unit": "percentage",
+      "iterations": 10,
+      "real_time": 1.1706786658363099e-02,
+      "cpu_time": 8.7484502751196038e-03,
+      "time_unit": "ns"
+    }
+  ]
+}

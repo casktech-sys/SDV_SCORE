@@ -1,0 +1,76 @@
+2026-12-22T11:02:17+05:30
+Running /home/anikali/score/bench-bin/x86_64-linux-main/lola_allocate_send_benchmark
+Run on (24 X 2419.2 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x12)
+  L1 Instruction 32 KiB (x12)
+  L2 Unified 2048 KiB (x12)
+  L3 Unified 30720 KiB (x1)
+Load Average: 1.31, 2.88, 2.43
+mw::log initialization error: Error No logging configuration files could be found. occurred with context information: Failed to load configuration files. Fallback to console logging.
+AllocateSend Run: 0
+AllocateSend Run: 1
+AllocateSend Run: 2
+AllocateSend Run: 3
+AllocateSend Run: 4
+AllocateSend Run: 5
+AllocateSend Run: 6
+AllocateSend Run: 7
+AllocateSend Run: 8
+AllocateSend Run: 9
+AllocateSend Run: 10
+AllocateSend Run: 11
+AllocateSend Run: 12
+AllocateSend Run: 13
+AllocateSend Run: 14
+AllocateSend Run: 15
+AllocateSend Run: 16
+-------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark                                                                                                 Time             CPU   Iterations
+-------------------------------------------------------------------------------------------------------------------------------------------
+LolaAllocateSendBenchmarkFixture/AllocateSend/repeats:10/process_time/real_time/threads:1_mean        0.288 us        0.287 us           10
+LolaAllocateSendBenchmarkFixture/AllocateSend/repeats:10/process_time/real_time/threads:1_median      0.288 us        0.287 us           10
+LolaAllocateSendBenchmarkFixture/AllocateSend/repeats:10/process_time/real_time/threads:1_stddev      0.003 us        0.002 us           10
+LolaAllocateSendBenchmarkFixture/AllocateSend/repeats:10/process_time/real_time/threads:1_cv           1.10 %          0.64 %            10
+AllocateOnly Run: 17
+AllocateOnly Run: 18
+AllocateOnly Run: 19
+AllocateOnly Run: 20
+AllocateOnly Run: 21
+AllocateOnly Run: 22
+AllocateOnly Run: 23
+AllocateOnly Run: 24
+AllocateOnly Run: 25
+AllocateOnly Run: 26
+AllocateOnly Run: 27
+AllocateOnly Run: 28
+AllocateOnly Run: 29
+AllocateOnly Run: 30
+AllocateOnly Run: 31
+AllocateOnly Run: 32
+AllocateOnly Run: 33
+LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly/repeats:10/manual_time/threads:1_mean         0.115 us        0.153 us           10
+LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly/repeats:10/manual_time/threads:1_median       0.115 us        0.153 us           10
+LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly/repeats:10/manual_time/threads:1_stddev       0.002 us        0.002 us           10
+LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly/repeats:10/manual_time/threads:1_cv            1.35 %          1.10 %            10
+SendOnly Run: 34
+SendOnly Run: 35
+SendOnly Run: 36
+SendOnly Run: 37
+SendOnly Run: 38
+SendOnly Run: 39
+SendOnly Run: 40
+SendOnly Run: 41
+SendOnly Run: 42
+SendOnly Run: 43
+SendOnly Run: 44
+SendOnly Run: 45
+SendOnly Run: 46
+SendOnly Run: 47
+SendOnly Run: 48
+SendOnly Run: 49
+SendOnly Run: 50
+LolaAllocateSendManualTimeBenchmarkFixture/SendOnly/repeats:10/manual_time/threads:1_mean             0.072 us        0.317 us           10
+LolaAllocateSendManualTimeBenchmarkFixture/SendOnly/repeats:10/manual_time/threads:1_median           0.072 us        0.317 us           10
+LolaAllocateSendManualTimeBenchmarkFixture/SendOnly/repeats:10/manual_time/threads:1_stddev           0.001 us        0.003 us           10
+LolaAllocateSendManualTimeBenchmarkFixture/SendOnly/repeats:10/manual_time/threads:1_cv                1.01 %          1.02 %            10
