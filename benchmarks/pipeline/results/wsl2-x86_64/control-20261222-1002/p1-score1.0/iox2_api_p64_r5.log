@@ -1,0 +1,16 @@
+
+=== ipc::Service | payload 64 B | 1000000 iters | copy=false ===
+  composite (raw, ns/op):   L=92.6   LS=127.1   LSR=182.9   LSH=129.2
+  isolated API (derived, ns/op):
+    loan (incl. release)          92.6
+    send                          34.5
+    receive                       55.8
+    has_samples                    2.1
+
+=== local::Service | payload 64 B | 1000000 iters | copy=false ===
+  composite (raw, ns/op):   L=94.1   LS=123.0   LSR=177.6   LSH=127.1
+  isolated API (derived, ns/op):
+    loan (incl. release)          94.1
+    send                          28.9
+    receive                       54.6
+    has_samples                    4.1

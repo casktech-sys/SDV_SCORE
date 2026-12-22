@@ -84,6 +84,18 @@ class RunBenchmarksDryRun(unittest.TestCase):
             meta = json.loads((Path(d) / "meta.json").read_text())
             self.assertTrue(meta["target"]["emulated"])
 
+    def test_relative_out_becomes_absolute(self):
+        # the LoLa binaries start in the communication worktree, so a relative OUT would make
+        # --benchmark_out point into the wrong folder (bug seen on 22 Dec 2026)
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, DRY_RUN="1", OUT="rel/out", RUN_ID="t", COMM_WT="/comm",
+                       LOLA_BENCHMARKS="lola_method_call_benchmark", LOLA_BIN_DIR="/bins/lola", SKIP_ICEORYX="1")
+            env.pop("TARGET", None)
+            p = subprocess.run(["bash", str(PIPE / "run_benchmarks.sh")], env=env, cwd=d,
+                               capture_output=True, text=True, timeout=60)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertIn(f"--benchmark_out={os.path.realpath(d)}/rel/out/lola_method_call_benchmark.json", p.stdout)
+
     def test_local_default(self):
         with tempfile.TemporaryDirectory() as d:
             rc, out = dry_run({}, d)

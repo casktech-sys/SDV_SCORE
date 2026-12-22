@@ -209,7 +209,7 @@ LoLa vs iceoryx2 at S-CORE 1.0 (median ns, iceoryx2 `ipc` at 5 MiB):
 | Receive (GetNewSamples) | 153.1 | 52.8 | 2.90x |
 | Has samples | 119.0 | 1.9 | n/a (iceoryx2 value at noise floor) |
 
-### 22 Dec 2026: control run of the `main` binaries (same session)
+### 22 Dec 2026: single control run of the `main` binaries (same session)
 
 [`results/wsl2-x86_64/20261222-095647`](results/wsl2-x86_64/20261222-095647) ran the 18 Dec
 `main` worktrees right after the baseline runs and was checked against the 1.0 baseline
@@ -220,6 +220,43 @@ LoLa vs iceoryx2 at S-CORE 1.0 (median ns, iceoryx2 `ipc` at 5 MiB):
   −8.0 %; the other LoLa results within ±2 %.
 - iceoryx2 `main` (Dec 2026) vs v0.5.0 (Dec 2024): LS composites +11–15 %, derived send +36–48 %;
   loan, receive and LSR within the bands.
+
+### 22 Dec 2026: interleaved control, `main` vs S-CORE 1.0 (3 pairs)
+
+[`results/wsl2-x86_64/control-20261222-1002/`](results/wsl2-x86_64/control-20261222-1002):
+laptop on mains power (100 %, Windows "Balanced" plan), idle (load ≤ 1.1), core 2. The two
+versions ran alternately (1.0, main, 1.0, main, 1.0, main) so that drift hits both alike;
+iceoryx2 pairs at 10:02–10:21, LoLa pairs at 10:26–10:44 (a script bug skipped LoLa in the first
+pass, see below). `compare_versions.py` checks main against 1.0 in each pair with the regression
+rule and reports the median change and its range
+([full report](results/wsl2-x86_64/control-20261222-1002/main_vs_score1.0.md)).
+
+Differences that hold in all 3 pairs (main vs 1.0, median change, range):
+
+| Benchmark | 1.0 ns | main ns | Change | Range |
+|---|---:|---:|---:|---|
+| LoLa AllocateOnly | 88.3 | 115.4 | **+30.4 %** | +29.8 .. +30.9 % |
+| LoLa AllocateSend | 258.9 | 293.3 | **+13.8 %** | +13.0 .. +14.2 % |
+| LoLa GetNumNewSamplesAvailable | 118.6 | 110.1 | **−6.3 %** | −7.7 .. −6.0 % |
+| iceoryx2 LS (loan+send), 6 configs | 126–128 | 142–147 | +13 .. +16 % | +10 .. +16 % |
+| iceoryx2 LSH (loan+send+has_samples), 6 configs | 127–131 | 146–152 | +13 .. +17 % | +12 .. +18 % |
+| iceoryx2 LSR (loan+send+receive), 6 configs | 180–183 | 219–228 | +20 .. +27 % | +19 .. +27 % |
+| iceoryx2 derived send, 6 configs | 31–34 | 43–48 | +38 .. +46 % | +28 .. +54 % |
+| iceoryx2 derived receive, 6 configs | 53–56 | 77–81 | +38 .. +54 % | +33 .. +61 % |
+
+Unchanged within the bands: the other LoLa results (SendOnly, GetNewSamples, EventDeliveryLatency,
+MethodCallRoundTrip −4.7 %, SetReceiveHandler, SetAndUnsetReceiveHandler) and iceoryx2 loan
+(+3–5 %). iceoryx2 has_samples stays at the noise floor (1–6 ns) and is not a finding.
+
+So the single control run below was right about the direction and size. communication `main`
+(18 Dec) is 146 commits after v0.7.0; finding the commit behind the AllocateOnly change needs a
+bisect. iceoryx2 `main` is two years after v0.5.0, so its numbers describe a different library
+generation.
+
+Script fix found by this run: `run_benchmarks.sh` now turns a relative `OUT` into an absolute
+path. The LoLa binaries start in the communication worktree, so a relative `--benchmark_out`
+pointed to a folder that does not exist there and Google Benchmark refused to run. A self-test
+covers it.
 
 ### 21 Dec 2026: first run (`main`, before the 1.0 switch)
 
@@ -283,6 +320,7 @@ criterion benchmark; the iceoryx2 API benchmark prints text and is parsed by
 | `parse_criterion_results.py` | criterion `estimates.json` → normalized |
 | `normalize.py` | one results folder → `normalized.json` (+ history) |
 | `make_baseline.py` | merges runs of one target into a baseline |
+| `compare_versions.py` | two versions from interleaved run pairs: median change, range, which differences hold in every pair |
 | `detect_regression.py` | baseline vs current, report, exit code, cross-target guard |
 | `compare_libraries.py` | LoLa vs iceoryx2 markdown table with caveats |
 | `history.py` | list runs, trend of one benchmark |

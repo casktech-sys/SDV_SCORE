@@ -78,6 +78,7 @@ TARGET_NAME="${TARGET_NAME:-$DEFAULT_NAME}"
 RUN_ID="${RUN_ID:-$(date +%Y%m%d-%H%M%S)}"
 OUT="${OUT:-$HERE/results/$TARGET_NAME/$RUN_ID}"
 mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"   # absolute: the benchmarks start in another folder
 ADB=(adb); [ "$KIND" = adb ] && [ "$TARGET" != adb ] && ADB=(adb -s "${TARGET#adb:}")
 
 say() { echo "$*"; }

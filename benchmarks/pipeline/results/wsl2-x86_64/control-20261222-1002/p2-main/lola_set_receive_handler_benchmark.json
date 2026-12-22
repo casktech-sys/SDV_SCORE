@@ -1,0 +1,163 @@
+{
+  "context": {
+    "date": "2026-12-22T10:20:32+05:30",
+    "host_name": "Kaliraj",
+    "executable": "/home/anikali/score/bench-bin/x86_64-linux-main/lola_set_receive_handler_benchmark",
+    "num_cpus": 24,
+    "mhz_per_cpu": 2419,
+    "cpu_scaling_enabled": false,
+    "aslr_enabled": false,
+    "caches": [
+      {
+        "type": "Data",
+        "level": 1,
+        "size": 49152,
+        "num_sharing": 2
+      },
+      {
+        "type": "Instruction",
+        "level": 1,
+        "size": 32768,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 2,
+        "size": 2097152,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 3,
+        "size": 31457280,
+        "num_sharing": 24
+      }
+    ],
+    "load_avg": [1.02246,0.864746,1],
+    "library_version": "1.9.5",
+    "library_build_type": "release",
+    "json_schema_version": 1
+  },
+  "benchmarks": [
+    {
+      "name": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1_mean",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "mean",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 4.2637771518459357e+02,
+      "cpu_time": 4.2612589599450428e+02,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1_median",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "median",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 4.2669525869565348e+02,
+      "cpu_time": 4.2631668795000189e+02,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1_stddev",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "stddev",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 2.8071300154507641e+00,
+      "cpu_time": 2.9243851246683277e+00,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1_cv",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "cv",
+      "aggregate_unit": "percentage",
+      "iterations": 10,
+      "real_time": 6.5836696325356995e-03,
+      "cpu_time": 6.8627256690028593e-03,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1_mean",
+      "family_index": 1,
+      "per_family_instance_index": 0,
+      "run_name": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "mean",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 4.7227874542304846e+02,
+      "cpu_time": 4.7192839026733935e+02,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1_median",
+      "family_index": 1,
+      "per_family_instance_index": 0,
+      "run_name": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "median",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 4.7196481637517911e+02,
+      "cpu_time": 4.7194827926150481e+02,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1_stddev",
+      "family_index": 1,
+      "per_family_instance_index": 0,
+      "run_name": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "stddev",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 3.0269289943647020e+00,
+      "cpu_time": 2.6697520055811270e+00,
+      "time_unit": "ns"
+    },
+    {
+      "name": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1_cv",
+      "family_index": 1,
+      "per_family_instance_index": 0,
+      "run_name": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "cv",
+      "aggregate_unit": "percentage",
+      "iterations": 10,
+      "real_time": 6.4092001253482200e-03,
+      "cpu_time": 5.6571125209669160e-03,
+      "time_unit": "ns"
+    }
+  ]
+}

@@ -1,0 +1,1352 @@
+{
+  "schema_version": 1,
+  "run_id": "ctl-20261222-1002-p2-main",
+  "timestamp": "2026-12-22T10:20:32+05:30",
+  "host": {
+    "os": "Linux",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i7-14650HX",
+    "logical_cpus": 24,
+    "wsl": true,
+    "python": "3.12.3"
+  },
+  "meta": {
+    "run_id": "ctl-20261222-1002-p2-main",
+    "target": {
+      "name": "wsl2-x86_64",
+      "kind": "local",
+      "address": "",
+      "pin": "taskset -c 2",
+      "emulated": false
+    },
+    "cpu_core": 2,
+    "load_avg_before": [
+      1.02,
+      0.86,
+      1.0
+    ],
+    "communication_rev": "v0.8.0-16-gf7693dbc",
+    "iceoryx2_rev": "v0.10.0-1050-gb59f718a9",
+    "sdv_score_rev": "5a6fd0f",
+    "build_config": null,
+    "iceoryx2": {
+      "payloads": [
+        "64",
+        "4096",
+        "5242880"
+      ],
+      "repeats": 5,
+      "iterations": 1000000
+    },
+    "lola_benchmarks": [
+      "lola_set_receive_handler_benchmark",
+      "lola_event_latency_benchmark",
+      "lola_method_call_benchmark",
+      "lola_allocate_send_benchmark",
+      "lola_get_new_samples_benchmark",
+      "lola_get_num_new_samples_available_benchmark"
+    ],
+    "load_avg_at_start": {
+      "lola_allocate_send_benchmark": [
+        1.13818,
+        0.922363,
+        1.00977
+      ],
+      "lola_event_latency_benchmark": [
+        1.01221,
+        0.879395,
+        1
+      ],
+      "lola_get_new_samples_benchmark": [
+        1.04443,
+        0.941406,
+        1.00342
+      ],
+      "lola_get_num_new_samples_available_benchmark": [
+        1.03369,
+        0.944336,
+        1.00195
+      ],
+      "lola_method_call_benchmark": [
+        1.16357,
+        0.919434,
+        1.01074
+      ],
+      "lola_set_receive_handler_benchmark": [
+        1.02246,
+        0.864746,
+        1
+      ]
+    }
+  },
+  "sources": [
+    "lola_allocate_send_benchmark.json",
+    "lola_event_latency_benchmark.json",
+    "lola_get_new_samples_benchmark.json",
+    "lola_get_num_new_samples_available_benchmark.json",
+    "lola_method_call_benchmark.json",
+    "lola_set_receive_handler_benchmark.json",
+    "iox2_api_p4096_r1.log",
+    "iox2_api_p4096_r2.log",
+    "iox2_api_p4096_r3.log",
+    "iox2_api_p4096_r4.log",
+    "iox2_api_p4096_r5.log",
+    "iox2_api_p5242880_r1.log",
+    "iox2_api_p5242880_r2.log",
+    "iox2_api_p5242880_r3.log",
+    "iox2_api_p5242880_r4.log",
+    "iox2_api_p5242880_r5.log",
+    "iox2_api_p64_r1.log",
+    "iox2_api_p64_r2.log",
+    "iox2_api_p64_r3.log",
+    "iox2_api_p64_r4.log",
+    "iox2_api_p64_r5.log"
+  ],
+  "results": [
+    {
+      "id": "iceoryx2/ipc/api/has_samples@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/has_samples",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 6.66,
+      "median": 5.0,
+      "stddev": 2.606,
+      "cv": 0.39134,
+      "min": 4.4,
+      "max": 9.7,
+      "samples": 5,
+      "values": [
+        9.3,
+        4.9,
+        5.0,
+        9.7,
+        4.4
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/has_samples@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/has_samples",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 6.36,
+      "median": 6.1,
+      "stddev": 3.792,
+      "cv": 0.5962,
+      "min": 1.1,
+      "max": 11.8,
+      "samples": 5,
+      "values": [
+        6.7,
+        6.1,
+        6.1,
+        11.8,
+        1.1
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/has_samples@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/has_samples",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 7.28,
+      "median": 7.1,
+      "stddev": 2.72,
+      "cv": 0.37359,
+      "min": 5.0,
+      "max": 11.8,
+      "samples": 5,
+      "values": [
+        5.3,
+        11.8,
+        7.1,
+        5.0,
+        7.2
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/loan@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/loan",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 98.84,
+      "median": 97.3,
+      "stddev": 3.623,
+      "cv": 0.03665,
+      "min": 96.0,
+      "max": 104.9,
+      "samples": 5,
+      "values": [
+        104.9,
+        96.0,
+        96.6,
+        99.4,
+        97.3
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/loan@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/loan",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 97.84,
+      "median": 96.9,
+      "stddev": 2.003,
+      "cv": 0.02047,
+      "min": 96.2,
+      "max": 101.1,
+      "samples": 5,
+      "values": [
+        96.6,
+        96.9,
+        96.2,
+        98.4,
+        101.1
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/loan@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/loan",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 98.98,
+      "median": 100.3,
+      "stddev": 2.823,
+      "cv": 0.02852,
+      "min": 95.6,
+      "max": 102.1,
+      "samples": 5,
+      "values": [
+        95.6,
+        100.3,
+        96.4,
+        102.1,
+        100.5
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/receive@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/receive",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 78.94,
+      "median": 78.9,
+      "stddev": 0.976,
+      "cv": 0.01237,
+      "min": 77.7,
+      "max": 80.0,
+      "samples": 5,
+      "values": [
+        78.9,
+        80.0,
+        77.7,
+        79.8,
+        78.3
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/receive@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/receive",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 80.48,
+      "median": 79.9,
+      "stddev": 3.849,
+      "cv": 0.04782,
+      "min": 76.1,
+      "max": 86.7,
+      "samples": 5,
+      "values": [
+        80.2,
+        79.9,
+        86.7,
+        79.5,
+        76.1
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/receive@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/receive",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 79.66,
+      "median": 78.8,
+      "stddev": 2.309,
+      "cv": 0.02899,
+      "min": 77.1,
+      "max": 83.1,
+      "samples": 5,
+      "values": [
+        77.1,
+        80.7,
+        78.6,
+        78.8,
+        83.1
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/send@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/send",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 43.62,
+      "median": 46.0,
+      "stddev": 4.894,
+      "cv": 0.1122,
+      "min": 35.5,
+      "max": 47.4,
+      "samples": 5,
+      "values": [
+        35.5,
+        47.4,
+        46.6,
+        42.6,
+        46.0
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/send@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/send",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 48.22,
+      "median": 48.4,
+      "stddev": 2.002,
+      "cv": 0.04151,
+      "min": 45.1,
+      "max": 50.5,
+      "samples": 5,
+      "values": [
+        50.5,
+        45.1,
+        48.4,
+        49.2,
+        47.9
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/api/send@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/send",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 44.04,
+      "median": 42.6,
+      "stddev": 3.338,
+      "cv": 0.0758,
+      "min": 40.6,
+      "max": 48.4,
+      "samples": 5,
+      "values": [
+        48.4,
+        41.9,
+        46.7,
+        40.6,
+        42.6
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/L@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/L",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 98.84,
+      "median": 97.3,
+      "stddev": 3.623,
+      "cv": 0.03665,
+      "min": 96.0,
+      "max": 104.9,
+      "samples": 5,
+      "values": [
+        104.9,
+        96.0,
+        96.6,
+        99.4,
+        97.3
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/L@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/L",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 97.84,
+      "median": 96.9,
+      "stddev": 2.003,
+      "cv": 0.02047,
+      "min": 96.2,
+      "max": 101.1,
+      "samples": 5,
+      "values": [
+        96.6,
+        96.9,
+        96.2,
+        98.4,
+        101.1
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/L@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/L",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 98.98,
+      "median": 100.3,
+      "stddev": 2.823,
+      "cv": 0.02852,
+      "min": 95.6,
+      "max": 102.1,
+      "samples": 5,
+      "values": [
+        95.6,
+        100.3,
+        96.4,
+        102.1,
+        100.5
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LS@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LS",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 142.42,
+      "median": 143.1,
+      "stddev": 1.31,
+      "cv": 0.0092,
+      "min": 140.3,
+      "max": 143.4,
+      "samples": 5,
+      "values": [
+        140.3,
+        143.4,
+        143.1,
+        142.0,
+        143.3
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LS@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LS",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 146.06,
+      "median": 147.1,
+      "stddev": 2.759,
+      "cv": 0.01889,
+      "min": 142.0,
+      "max": 148.9,
+      "samples": 5,
+      "values": [
+        147.1,
+        142.0,
+        144.6,
+        147.7,
+        148.9
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LS@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LS",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 143.06,
+      "median": 143.2,
+      "stddev": 0.669,
+      "cv": 0.00468,
+      "min": 142.2,
+      "max": 144.0,
+      "samples": 5,
+      "values": [
+        144.0,
+        142.2,
+        143.2,
+        142.7,
+        143.2
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSH@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSH",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 149.08,
+      "median": 148.3,
+      "stddev": 1.628,
+      "cv": 0.01092,
+      "min": 147.7,
+      "max": 151.7,
+      "samples": 5,
+      "values": [
+        149.6,
+        148.3,
+        148.1,
+        151.7,
+        147.7
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSH@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSH",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 152.44,
+      "median": 150.7,
+      "stddev": 4.445,
+      "cv": 0.02916,
+      "min": 148.1,
+      "max": 159.5,
+      "samples": 5,
+      "values": [
+        153.8,
+        148.1,
+        150.7,
+        159.5,
+        150.1
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSH@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSH",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 150.34,
+      "median": 150.3,
+      "stddev": 2.316,
+      "cv": 0.0154,
+      "min": 147.7,
+      "max": 154.0,
+      "samples": 5,
+      "values": [
+        149.3,
+        154.0,
+        150.3,
+        147.7,
+        150.4
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSR@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSR",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 221.36,
+      "median": 221.6,
+      "stddev": 1.532,
+      "cv": 0.00692,
+      "min": 219.2,
+      "max": 223.4,
+      "samples": 5,
+      "values": [
+        219.2,
+        223.4,
+        220.8,
+        221.8,
+        221.6
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSR@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSR",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 226.52,
+      "median": 227.1,
+      "stddev": 3.444,
+      "cv": 0.0152,
+      "min": 221.9,
+      "max": 231.3,
+      "samples": 5,
+      "values": [
+        227.3,
+        221.9,
+        231.3,
+        227.1,
+        225.0
+      ]
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSR@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSR",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 222.72,
+      "median": 221.8,
+      "stddev": 2.11,
+      "cv": 0.00947,
+      "min": 221.1,
+      "max": 226.3,
+      "samples": 5,
+      "values": [
+        221.1,
+        222.9,
+        221.8,
+        221.5,
+        226.3
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/has_samples@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/api/has_samples",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 4.98,
+      "median": 4.2,
+      "stddev": 1.757,
+      "cv": 0.35281,
+      "min": 3.1,
+      "max": 7.0,
+      "samples": 5,
+      "values": [
+        4.2,
+        3.1,
+        6.7,
+        3.9,
+        7.0
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/has_samples@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/api/has_samples",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 4.6,
+      "median": 4.1,
+      "stddev": 1.71,
+      "cv": 0.3718,
+      "min": 2.3,
+      "max": 6.4,
+      "samples": 5,
+      "values": [
+        6.4,
+        6.2,
+        4.0,
+        2.3,
+        4.1
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/has_samples@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/api/has_samples",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 5.46,
+      "median": 5.1,
+      "stddev": 1.819,
+      "cv": 0.33311,
+      "min": 3.8,
+      "max": 8.4,
+      "samples": 5,
+      "values": [
+        5.1,
+        3.8,
+        8.4,
+        4.2,
+        5.8
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/loan@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/api/loan",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 98.2,
+      "median": 96.9,
+      "stddev": 3.052,
+      "cv": 0.03108,
+      "min": 95.7,
+      "max": 103.0,
+      "samples": 5,
+      "values": [
+        95.7,
+        96.9,
+        96.0,
+        103.0,
+        99.4
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/loan@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/api/loan",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 97.12,
+      "median": 96.8,
+      "stddev": 1.596,
+      "cv": 0.01643,
+      "min": 95.5,
+      "max": 99.4,
+      "samples": 5,
+      "values": [
+        95.5,
+        95.9,
+        98.0,
+        96.8,
+        99.4
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/loan@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/api/loan",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 97.64,
+      "median": 96.2,
+      "stddev": 3.509,
+      "cv": 0.03594,
+      "min": 94.9,
+      "max": 103.5,
+      "samples": 5,
+      "values": [
+        98.2,
+        103.5,
+        95.4,
+        94.9,
+        96.2
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/receive@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/api/receive",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 75.7,
+      "median": 75.1,
+      "stddev": 1.761,
+      "cv": 0.02326,
+      "min": 74.4,
+      "max": 78.8,
+      "samples": 5,
+      "values": [
+        75.0,
+        74.4,
+        75.2,
+        78.8,
+        75.1
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/receive@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/api/receive",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 77.18,
+      "median": 77.8,
+      "stddev": 2.668,
+      "cv": 0.03457,
+      "min": 74.3,
+      "max": 80.1,
+      "samples": 5,
+      "values": [
+        74.5,
+        80.1,
+        74.3,
+        79.2,
+        77.8
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/receive@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/api/receive",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 76.26,
+      "median": 76.4,
+      "stddev": 1.224,
+      "cv": 0.01605,
+      "min": 74.8,
+      "max": 78.1,
+      "samples": 5,
+      "values": [
+        75.6,
+        76.4,
+        76.4,
+        78.1,
+        74.8
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/send@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/api/send",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 42.22,
+      "median": 42.7,
+      "stddev": 2.774,
+      "cv": 0.06571,
+      "min": 38.9,
+      "max": 45.7,
+      "samples": 5,
+      "values": [
+        42.7,
+        45.7,
+        43.8,
+        38.9,
+        40.0
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/send@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/api/send",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 43.92,
+      "median": 43.5,
+      "stddev": 1.221,
+      "cv": 0.02781,
+      "min": 42.5,
+      "max": 45.7,
+      "samples": 5,
+      "values": [
+        43.4,
+        42.5,
+        45.7,
+        44.5,
+        43.5
+      ]
+    },
+    {
+      "id": "iceoryx2/local/api/send@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/api/send",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 41.44,
+      "median": 42.3,
+      "stddev": 2.73,
+      "cv": 0.06588,
+      "min": 37.3,
+      "max": 44.0,
+      "samples": 5,
+      "values": [
+        40.2,
+        37.3,
+        44.0,
+        43.4,
+        42.3
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/L@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/L",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 98.2,
+      "median": 96.9,
+      "stddev": 3.052,
+      "cv": 0.03108,
+      "min": 95.7,
+      "max": 103.0,
+      "samples": 5,
+      "values": [
+        95.7,
+        96.9,
+        96.0,
+        103.0,
+        99.4
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/L@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/L",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 97.12,
+      "median": 96.8,
+      "stddev": 1.596,
+      "cv": 0.01643,
+      "min": 95.5,
+      "max": 99.4,
+      "samples": 5,
+      "values": [
+        95.5,
+        95.9,
+        98.0,
+        96.8,
+        99.4
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/L@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/L",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 97.64,
+      "median": 96.2,
+      "stddev": 3.509,
+      "cv": 0.03594,
+      "min": 94.9,
+      "max": 103.5,
+      "samples": 5,
+      "values": [
+        98.2,
+        103.5,
+        95.4,
+        94.9,
+        96.2
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/LS@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LS",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 140.4,
+      "median": 139.8,
+      "stddev": 1.79,
+      "cv": 0.01275,
+      "min": 138.4,
+      "max": 142.7,
+      "samples": 5,
+      "values": [
+        138.4,
+        142.7,
+        139.8,
+        141.8,
+        139.3
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/LS@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LS",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 141.02,
+      "median": 141.3,
+      "stddev": 2.376,
+      "cv": 0.01685,
+      "min": 138.4,
+      "max": 143.7,
+      "samples": 5,
+      "values": [
+        138.8,
+        138.4,
+        143.7,
+        141.3,
+        142.9
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/LS@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LS",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 139.08,
+      "median": 138.5,
+      "stddev": 1.057,
+      "cv": 0.0076,
+      "min": 138.3,
+      "max": 140.8,
+      "samples": 5,
+      "values": [
+        138.4,
+        140.8,
+        139.4,
+        138.3,
+        138.5
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/LSH@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSH",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 145.42,
+      "median": 145.8,
+      "stddev": 1.564,
+      "cv": 0.01076,
+      "min": 142.7,
+      "max": 146.6,
+      "samples": 5,
+      "values": [
+        142.7,
+        145.8,
+        146.6,
+        145.7,
+        146.3
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/LSH@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSH",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 145.62,
+      "median": 145.2,
+      "stddev": 1.698,
+      "cv": 0.01166,
+      "min": 143.6,
+      "max": 147.7,
+      "samples": 5,
+      "values": [
+        145.2,
+        144.6,
+        147.7,
+        143.6,
+        147.0
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/LSH@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSH",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 144.58,
+      "median": 144.3,
+      "stddev": 2.024,
+      "cv": 0.014,
+      "min": 142.5,
+      "max": 147.9,
+      "samples": 5,
+      "values": [
+        143.6,
+        144.6,
+        147.9,
+        142.5,
+        144.3
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/LSR@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSR",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "unit": "ns",
+      "mean": 216.1,
+      "median": 215.0,
+      "stddev": 2.857,
+      "cv": 0.01322,
+      "min": 213.4,
+      "max": 220.6,
+      "samples": 5,
+      "values": [
+        213.4,
+        217.1,
+        215.0,
+        220.6,
+        214.4
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/LSR@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSR",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "unit": "ns",
+      "mean": 218.22,
+      "median": 218.5,
+      "stddev": 3.006,
+      "cv": 0.01378,
+      "min": 213.3,
+      "max": 220.7,
+      "samples": 5,
+      "values": [
+        213.3,
+        218.5,
+        218.0,
+        220.6,
+        220.7
+      ]
+    },
+    {
+      "id": "iceoryx2/local/composite/LSR@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSR",
+      "params": {
+        "payload_bytes": 64
+      },
+      "unit": "ns",
+      "mean": 215.38,
+      "median": 215.9,
+      "stddev": 1.616,
+      "cv": 0.0075,
+      "min": 213.4,
+      "max": 217.2,
+      "samples": 5,
+      "values": [
+        214.0,
+        217.2,
+        215.9,
+        216.4,
+        213.4
+      ]
+    },
+    {
+      "id": "lola/LolaAllocateSendBenchmarkFixture/AllocateSend",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendBenchmarkFixture/AllocateSend",
+      "params": {},
+      "unit": "ns",
+      "mean": 291.479,
+      "median": 292.671,
+      "stddev": 2.852,
+      "cv": 0.00979,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+      "params": {},
+      "unit": "ns",
+      "mean": 115.445,
+      "median": 115.436,
+      "stddev": 0.721,
+      "cv": 0.00625,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+      "params": {},
+      "unit": "ns",
+      "mean": 72.565,
+      "median": 72.566,
+      "stddev": 0.468,
+      "cv": 0.00645,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaEventLatencyBenchmarkFixture/EventDeliveryLatency",
+      "library": "lola",
+      "benchmark": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency",
+      "params": {},
+      "unit": "ns",
+      "mean": 13818.995,
+      "median": 13841.127,
+      "stddev": 139.967,
+      "cv": 0.01013,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/one_way_delivery_ns",
+      "library": "lola",
+      "benchmark": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/one_way_delivery_ns",
+      "params": {},
+      "unit": "ns",
+      "mean": 11569.694,
+      "median": 11589.599,
+      "stddev": 131.205,
+      "cv": 0.01134,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples",
+      "library": "lola",
+      "benchmark": "LolaGetNewSamplesBenchmarkFixture/GetNewSamples",
+      "params": {},
+      "unit": "ns",
+      "mean": 151.228,
+      "median": 151.128,
+      "stddev": 1.376,
+      "cv": 0.0091,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable",
+      "library": "lola",
+      "benchmark": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable",
+      "params": {},
+      "unit": "ns",
+      "mean": 110.183,
+      "median": 110.125,
+      "stddev": 1.246,
+      "cv": 0.01131,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaMethodCallBenchmarkFixture/MethodCallRoundTrip",
+      "library": "lola",
+      "benchmark": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip",
+      "params": {},
+      "unit": "ns",
+      "mean": 136.206,
+      "median": 135.509,
+      "stddev": 2.413,
+      "cv": 0.01771,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler",
+      "library": "lola",
+      "benchmark": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler",
+      "params": {},
+      "unit": "ns",
+      "mean": 472.279,
+      "median": 471.965,
+      "stddev": 3.027,
+      "cv": 0.00641,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler",
+      "library": "lola",
+      "benchmark": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler",
+      "params": {},
+      "unit": "ns",
+      "mean": 426.378,
+      "median": 426.695,
+      "stddev": 2.807,
+      "cv": 0.00658,
+      "min": null,
+      "max": null,
+      "samples": 10
+    }
+  ]
+}
