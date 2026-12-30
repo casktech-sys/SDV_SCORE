@@ -3,7 +3,8 @@
 #
 #   bash full_run.sh [target name]        default: linux-<cpu>, or wsl2-<cpu>
 #
-#   BIN     folder for the binaries (default ./bin): reference/, candidate/ (LoLa) and iceoryx2/.
+#   BIN     folder for the binaries (default ./bin): reference/, candidate/ (LoLa), iceoryx2/ and, if
+#           the candidate has another iceoryx2, iceoryx2-candidate/.
 #           Folders that already exist are used as they are; delete one to build it again.
 #   RUN_ID  name of the results folder (default: date and time)
 #   SKIP    words out of "scenario profile", for example SKIP=profile where perf is not allowed
@@ -22,6 +23,10 @@ skip() { case " ${SKIP:-} " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 [ -d "$BIN/reference" ] || bash "$HERE/build_lola.sh" "$REF_COMM" "$ARCH" "$BIN/reference"
 [ -d "$BIN/candidate" ] || SCENARIO=0 bash "$HERE/build_lola.sh" "$CAND_COMM" "$ARCH" "$BIN/candidate"
 [ -d "$BIN/iceoryx2" ] || bash "$HERE/build_iceoryx2.sh" "$BIN/iceoryx2"
+if [ "$CAND_IOX" != "$REF_IOX" ]; then
+    [ -d "$BIN/iceoryx2-candidate" ] || SCENARIO=0 IOX_VERSION="$CAND_IOX" bash "$HERE/build_iceoryx2.sh" "$BIN/iceoryx2-candidate"
+    export CAND_IOX_BIN="$BIN/iceoryx2-candidate/benchmark-publish-subscribe-api"
+fi
 
 if ! skip scenario; then
     TMP="$(mktemp -d)"

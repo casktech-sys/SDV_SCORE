@@ -8,6 +8,7 @@ Variables that are already set in the environment are left alone, so they win ov
 Needs Python 3.11 (tomllib).
 """
 import os
+import re
 import shlex
 import sys
 import tomllib
@@ -17,8 +18,13 @@ HERE = Path(__file__).resolve().parent
 DEFAULT = HERE / "config.toml"
 
 
-def load(path=None):
-    with open(path or os.environ.get("BENCH_CONFIG") or DEFAULT, "rb") as f:
+def short(ref):
+    """A commit id as people write it; tags and branches stay as they are."""
+    return "main@" + ref[:7] if re.fullmatch(r"[0-9a-f]{40}", ref) else ref
+
+
+def load(path=None, env=os.environ):
+    with open(path or env.get("BENCH_CONFIG") or DEFAULT, "rb") as f:
         cfg = tomllib.load(f)
     for key in ("reference", "candidate", "run", "lola", "iceoryx2", "gate"):
         if key not in cfg:
@@ -28,6 +34,11 @@ def load(path=None):
     for a in cfg["gate"].get("accepted", []):
         if not a.get("reason") or "match" not in a or "max_change" not in a:
             raise ValueError("config: every [[gate.accepted]] entry needs match, max_change and reason")
+    # versions from the environment (upstream.py) win over the file
+    for side, prefix in (("reference", "REF"), ("candidate", "CAND")):
+        new = {lib: env.get(f"{prefix}_{key}") or cfg[side][lib] for lib, key in (("communication", "COMM"), ("iceoryx2", "IOX"))}
+        if any(cfg[side][lib] != v for lib, v in new.items()):
+            cfg[side] |= new | {"name": f"LoLa {short(new['communication'])}, iceoryx2 {short(new['iceoryx2'])}"}
     return cfg
 
 

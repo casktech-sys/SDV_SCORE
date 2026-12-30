@@ -17,6 +17,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#private{margin:0;padding:10px 28px;background:#191919;color:#fff;font-weight:600;text-align:center}
 .andon{color:#fff;background:var(--pass)}
 .andon.fail{background:var(--fail)}.andon.undecided{background:var(--unsure);color:var(--on-unsure)}.andon.none{background:#4d5056}
 .andon .wrap{padding-top:44px;padding-bottom:36px}
@@ -76,6 +77,7 @@ footer{margin:56px 0 0;border-top:1px solid var(--line);padding:20px 0 44px;font
 </style>
 </head>
 <body>
+<p id="private" hidden>Private. This page contains confidential Qualcomm Device Cloud results. Do not share or publish it.</p>
 <header class="andon" id="top"><div class="wrap"><h1></h1><p></p><ul class="lamps"></ul></div></header>
 <div class="bar"><div class="wrap"><div class="pick" id="machine" role="group" aria-label="Machine"></div>
 <nav aria-label="Sections"><a href="#s-gate">Gate</a><a href="#s-libs">Libraries</a><a href="#s-load">Load</a><a href="#s-hist">Releases</a><a href="#s-flame">Profile</a><a href="#s-req">Coverage</a></nav></div></div>
@@ -108,8 +110,8 @@ const time=us=>us==null?"n/a":us>=1000?num(us/1000,us<1e4?2:1)+" ms":num(us)+" �
 const short=t=>t.label.split(" (")[0],LIB={lola:"LoLa",iceoryx2:"iceoryx2"},COL={lola:"var(--lola)",iceoryx2:"var(--iox)"};
 const names=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
-const ref=D.reference.communication,cand=D.candidate.communication;
-let T=D.targets.find(t=>t.gate)||D.targets[0],CASE="busy",PROF=null,ZOOM=[],FIND="";
+let ref,cand;
+let T=D.targets.find(t=>t.gate&&t.gate.candidate.communication===D.candidate.communication)||D.targets.find(t=>t.gate)||D.targets[0],CASE="busy",PROF=null,ZOOM=[],FIND="";
 
 // tooltips: any element with data-tip
 const tip=$("#tip");
@@ -123,14 +125,15 @@ function pick(el,items,value,on){el.innerHTML=items.map(([v,l])=>`<button type="
 const WORD={pass:"passes",fail:"fails",undecided:"undecided, too noisy"};
 const MARK={regression:"▲ Slower",missing:"✕ Missing",undecided:"? Undecided",accepted:"△ Slower, known",improved:"▼ Faster",ok:"In noise band"};
 
-function head(){const v=D.verdict,a=$("#top");a.classList.add(v.state);a.querySelector("h1").textContent=v.headline;a.querySelector("p").textContent=v.detail;
+function head(){$("#private").hidden=!D.private;const v=D.verdict,a=$("#top");a.classList.add(v.state);a.querySelector("h1").textContent=v.headline;a.querySelector("p").textContent=v.detail;
  a.querySelector("ul").innerHTML=D.targets.filter(t=>t.gate).map(t=>`<li><b>${esc(t.label)}</b> ${WORD[t.gate.verdict]}, ${t.gate.control_false_alarms} of ${t.gate.control_benchmarks} control checks moved</li>`).join("")}
 
 function gate(){const g=T.gate,box=$("#gate");
  if(!g){$("#gate-h").textContent=`${cand} was not measured against ${ref} here`;$("#gate-lead").textContent="";
   box.innerHTML=`<p class="empty">The gate runs on ${esc(names(D.targets.filter(t=>t.gate).map(t=>t.label)))||"no machine yet"}. Choose one of them above to see it.</p>`;return}
+ const both=g.reference.communication!==g.candidate.communication&&g.reference.iceoryx2!==g.candidate.iceoryx2,newN=both||g.reference.iceoryx2!==g.candidate.iceoryx2?"Candidate":cand,oldN=newN==="Candidate"?"Reference":ref;
  const cnt=s=>g.rows.filter(r=>r.status===s).length,parts=[["regression","slower"],["missing","missing"],["accepted","slower but known"],["improved","faster"],["undecided","undecided"],["ok","within the noise band"]].filter(([s])=>cnt(s)).map(([s,w])=>cnt(s)+" "+w);
- $("#gate-h").textContent=`LoLa ${cand} against ${ref} on ${short(T)}`;
+ $("#gate-h").textContent=`${g.reference.communication===g.candidate.communication?"iceoryx2 "+g.candidate.iceoryx2+" against "+g.reference.iceoryx2:"LoLa "+cand+" against "+ref}${both?`, iceoryx2 ${g.candidate.iceoryx2} against ${g.reference.iceoryx2}`:""} on ${short(T)}`;
  $("#gate-lead").textContent=`${plural(g.rows.length,"benchmark")}: ${names(parts)}. The grey bar shows how far the reference moved from itself, so only marks well outside it mean anything.`;
  const lim=Math.max(.1,...g.rows.flatMap(r=>[r.change_min,r.change_max,r.control_min,r.control_max]).filter(v=>v!=null).map(Math.abs))*1.08;
  const x=v=>Math.max(0,Math.min(100,50+50*v/lim)),step=lim>.6?.5:lim>.3?.2:lim>.15?.1:.05;
@@ -142,9 +145,11 @@ function gate(){const g=T.gate,box=$("#gate");
   <rect class="hit" width="100%" height="26"/>${ticks.map(v=>`<line x1="${x(v)}%" x2="${x(v)}%" y1="-9" y2="35" stroke="${v?"var(--line)":"var(--mute)"}"/>`).join("")}
   <rect x="${x(r.control_min)}%" width="${Math.max(.5,x(r.control_max)-x(r.control_min))}%" y="6" height="14" rx="3" fill="var(--band)"/>
   <line x1="${x(r.change_min)}%" x2="${x(r.change_max)}%" y1="13" y2="13" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${x(r.change_median)}%" cy="13" r="6" fill="${c}" stroke="var(--bg)" stroke-width="2"/></svg>`};
- box.innerHTML=`<div class="key"><span><i class="b" style="background:var(--band)"></i>${esc(ref)} against itself (control)</span><span><i style="background:var(--ink)"></i>${esc(cand)} against ${esc(ref)}: median, with the range over ${g.rounds} rounds</span></div>
- <div class="scroll"><table><thead><tr><th>Benchmark</th><th>Result</th><th class="r">${esc(ref)}, ns</th><th class="r">${esc(cand)}, ns</th><th class="ev">${axis}<span style="display:flex;justify-content:space-between"><span>Faster</span><span>Slower</span></span></th></tr></thead><tbody>
- ${g.rows.map(r=>`<tr><td><b style="font-weight:600">${esc(r.label)}</b>${r.reason?`<span class="why">${esc(r.reason)}</span>`:""}</td><td class="st ${r.watch?"accepted":r.status}">${r.watch?"○ Watch":MARK[r.status]}${r.change_median==null?"":" "+pct(r.change_median)}</td><td class="r">${num(r.reference_ns)}</td><td class="r">${num(r.candidate_ns)}</td><td class="ev">${plot(r)}</td></tr>`).join("")}</tbody></table></div>
+ const tr=r=>`<tr><td><b style="font-weight:600">${esc(r.label)}</b>${r.reason?`<span class="why">${esc(r.reason)}</span>`:""}</td><td class="st ${r.watch?"accepted":r.status}">${r.watch?"○ Watch":MARK[r.status]}${r.change_median==null?"":" "+pct(r.change_median)}</td><td class="r">${num(r.reference_ns)}</td><td class="r">${num(r.candidate_ns)}</td><td class="ev">${plot(r)}</td></tr>`;
+ const calm=r=>r.status==="ok"&&!r.watch,fold=g.rows.length>16,loud=fold?g.rows.filter(r=>!calm(r)||r.library==="lola"):g.rows,quiet=fold?g.rows.filter(r=>calm(r)&&r.library!=="lola"):[];
+ box.innerHTML=`<div class="key"><span><i class="b" style="background:var(--band)"></i>${esc(oldN)} against itself (control)</span><span><i style="background:var(--ink)"></i>${esc(newN)} against ${esc(oldN)}: median, with the range over ${g.rounds} rounds</span></div>
+ <div class="scroll"><table><thead><tr><th>Benchmark</th><th>Result</th><th class="r">${esc(oldN)}, ns</th><th class="r">${esc(newN)}, ns</th><th class="ev">${axis}<span style="display:flex;justify-content:space-between"><span>Faster</span><span>Slower</span></span></th></tr></thead><tbody>
+ ${loud.map(tr).join("")}</tbody></table></div>${quiet.length?`<details><summary>${quiet.length} more benchmarks within the noise band</summary><div class="scroll"><table><tbody>${quiet.map(tr).join("")}</tbody></table></div></details>`:""}
  <p class="note">${g.reference.iceoryx2===g.candidate.iceoryx2?`iceoryx2 is ${esc(g.reference.iceoryx2)} on both sides, so it is measured only as part of the control. `:""}Across both libraries ${g.control_false_alarms} of ${g.control_benchmarks} control checks moved in every round. That is the false alarm rate of this machine.</p>`}
 
 function libs(){const box=$("#libs"),C=T.comparison;
@@ -186,11 +191,11 @@ function load(){const box=$("#load"),S=T.scenario;
  <details><summary>All load figures as a table</summary><div class="scroll"><table><thead><tr><th>Case</th><th>Topic</th><th>Library</th><th class="r">P50</th><th class="r">P95</th><th class="r">P99</th><th class="r">Longest</th><th class="r">Lost</th></tr></thead><tbody>${S.rows.map(r=>`<tr><td>${CASES[r.load_case]}</td><td>${esc(r.topic)}</td><td>${LIB[r.library]}</td><td class="r">${time(r.p50_us)}</td><td class="r">${time(r.p95_us)}</td><td class="r">${time(r.p99_us)}</td><td class="r">${time(r.max_us)}</td><td class="r">${r.lost}${r.expected?` of ${num(r.expected,0)}`:""}</td></tr>`).join("")}</tbody></table></div></details>`;
  pick($("#cases"),have.map(c=>[c,CASES[c]]),CASE,v=>{CASE=v;load()})}
 
-function hist(){const box=$("#hist"),R=D.releases;if(!R.length){$("#s-hist").hidden=true;return}
+function hist(){const box=$("#hist"),own=T.releases.length,H0=own?T:D.targets.find(t=>t.releases.length);if(!H0){$("#s-hist").hidden=true;return}const R=H0.releases;
  const ids=["AllocateSend","AllocateOnly","SendOnly","GetNewSamples","GetNumNewSamplesAvailable"].map(k=>R.find(r=>r.id.endsWith("/"+k))?.id).filter(Boolean);
  const as=R.filter(r=>r.id===ids[0]),a=as[0],b=as[as.length-1];
- $("#hist-h").textContent=`Publishing got ${Math.round(a.median_ns/b.median_ns)} times faster from ${a.communication} to ${b.communication}`;
- $("#hist-lead").textContent="The same benchmark source, compiler and flags for seven LoLa releases, measured in turn on the laptop on 22 December 2026. The vertical scale is logarithmic and the same in all panels.";
+ $("#hist-h").textContent=`Publishing got ${num(a.median_ns/b.median_ns,a.median_ns/b.median_ns<10?1:0)} times faster from ${a.communication} to ${b.communication}`;
+ $("#hist-lead").textContent=`The same benchmark source, compiler and flags for ${as.length} LoLa releases, measured in turn on ${H0.label}${own?"":" (not measured on the machine chosen above)"}. The vertical scale is logarithmic and the same in all panels.`;
  const vs=R.map(r=>r.median_ns),lo=Math.log10(Math.min(...vs)*.7),hi=Math.log10(Math.max(...vs)*1.25),W=200,H=180,PL=34,PB=22;
  box.innerHTML=`<div class="panels">${ids.map(id=>{const p=R.filter(r=>r.id===id),x=i=>PL+8+(W-PL-22)*i/(p.length-1),y=v=>8+(H-PB-8)*(hi-Math.log10(v))/(hi-lo),z=p[p.length-1];
   return `<div><h4>${esc(p[0].label)}</h4><p>${num(p[0].median_ns)} to ${num(z.median_ns)} ns</p><svg class="c" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.map(r=>r.communication+" "+r.median_ns+" ns").join(", "))}">${[100,1000].map(v=>`<line x1="${PL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${PL-5}" y="${y(v)+4}" text-anchor="end" style="font-size:12px">${v===1000?"1 µs":v}</text>`).join("")}
@@ -229,9 +234,9 @@ function flame(p,base){const box=$("#flame"),W=box.clientWidth,out=[],q=FIND.toL
  box.onclick=e=>{const b=e.target.closest("button");if(!b)return;ZOOM=JSON.parse(b.dataset.p);$("#reset").disabled=!ZOOM.length;flame(p,base)}}
 
 function req(){$("#req").innerHTML=`<table><thead><tr><th></th><th>Requirement</th><th>State</th><th>How</th><th>Where</th></tr></thead><tbody>${D.requirements.map(r=>`<tr><td>${r.n}</td><td style="font-weight:600;min-width:150px">${esc(r.title)}</td><td class="st ${r.state==="done"?"improved":"ok"}">${r.state==="done"?"✓ Done":esc(r.state[0].toUpperCase()+r.state.slice(1))}</td><td style="min-width:260px">${esc(r.how)}</td><td>${r.files.map(f=>`<code>${esc(f.replace(/^benchmarks\//,"")).replace(/([/_-])/g,"$1<wbr>")}</code>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`}
-function all(){pick($("#machine"),D.targets.map(t=>[t.name,t.label]),T.name,v=>{T=D.targets.find(t=>t.name===v);ZOOM=[];all()});gate();libs();load();prof();
+function all(){const V=T.gate||D;ref=V.reference.communication;cand=V.candidate.communication;pick($("#machine"),D.targets.map(t=>[t.name,t.label]),T.name,v=>{T=D.targets.find(t=>t.name===v);ZOOM=[];all()});gate();libs();load();hist();prof();
  $("#foot").textContent=`Machine shown: ${T.cpu||"CPU model not reported"}, ${plural(T.cores||0,"CPU")}. Written by the pipeline on ${new Date(D.generated).toLocaleString("en-GB",{dateStyle:"long",timeStyle:"short"})} from ${D.runs} stored runs with ${num(D.results,0)} results.`}
-head();hist();req();all();let w=innerWidth;addEventListener("resize",()=>{if(w!==innerWidth){w=innerWidth;prof()}});
+head();req();all();let w=innerWidth;addEventListener("resize",()=>{if(w!==innerWidth){w=innerWidth;prof()}});
 </script>
 </body>
 </html>

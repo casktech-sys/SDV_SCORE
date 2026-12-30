@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Write the results dashboard: one HTML file that works offline, plus a short Markdown report.
 
-    dashboard.py [--db results.db] [--out report] [--no-build]
+    dashboard.py [--db results.db] [--out report] [--no-build] [--private]
 
 Rebuilds the database (store.py), reads the newest gate run, vehicle scenario and profile of every
 target from it, and puts the data into dashboard/template.html. Emulated targets are left out.
+--private adds the confidential Qualcomm Device Cloud results and writes to report-private/ instead,
+with a notice on the page. Both the folder and its database are git-ignored.
 Output: report/dashboard.html, report/report.md, report/data.json, report/csv/*.csv
 """
 import argparse
@@ -28,6 +30,8 @@ TARGETS = {  # order and names on the page; other targets follow under their own
     "github-x86_64": "x86-64 Linux (GitHub runner)",
     "github-arm64": "Arm64 Linux (GitHub runner)",
     "wsl2-x86_64": "x86-64 laptop (WSL2)",
+    "qdc-iq9075": "Qualcomm IQ-9075 (board)",
+    "qdc-rb3gen2": "Qualcomm RB3 Gen 2 (board)",
 }
 SHORT = {"AllocateSend": "Allocate and send", "AllocateOnly": "Allocate", "SendOnly": "Send",
          "GetNumNewSamplesAvailable": "Count new samples",
@@ -75,7 +79,11 @@ def gate_of(db, target):
             r["reason"] = "More than 5 % slower in every round, but inside the wider noise band of this benchmark. Worth watching."
         r.pop("target"), r.pop("run_id")
     rows.sort(key=lambda r: (ORDER.index(r["status"]), not r["watch"], -(r["change_median"] or 0)))
-    return g | {"rows": rows, "reference": json.loads(g["reference"]), "candidate": json.loads(g["candidate"])}
+    return g | {"rows": rows, "reference": versions(json.loads(g["reference"])), "candidate": versions(json.loads(g["candidate"]))}
+
+
+def versions(side):
+    return {k: config.short(v) if k in ("communication", "iceoryx2") else v for k, v in side.items()}
 
 
 def reference_medians(db, target, tag, gate):
@@ -128,7 +136,13 @@ def profiles_of(db, target):
 
 
 def collect(db, cfg):
-    known = [r[0] for r in db.execute("SELECT DISTINCT target FROM runs WHERE emulated=0 UNION SELECT target FROM scenario")]
+    def newest_releases(t):
+        run = newest(db, "releases", t)
+        return [dict(r) | {"label": label(r["id"])} for r in db.execute(
+            "SELECT position, communication, score, id, median_ns, step FROM releases WHERE target=? AND run_id=? ORDER BY id, position", (t, run))]
+
+    known = [r[0] for r in db.execute("SELECT DISTINCT target FROM runs WHERE emulated=0 UNION SELECT target FROM scenario "
+                                        "UNION SELECT target FROM releases")]
     order = [t for t in TARGETS if t in known] + sorted(set(known) - set(TARGETS))
     targets = []
     for t in order:
@@ -138,19 +152,23 @@ def collect(db, cfg):
         cpu = db.execute("SELECT cpu_model, logical_cpus, max(timestamp) FROM runs WHERE target=?", (t,)).fetchone()
         targets.append({"name": t, "label": TARGETS.get(t, t), "cpu": cpu[0], "cores": cpu[1], "date": cpu[2], "gate": gate,
                         "comparison": pairs, "sizes": sizes, "comparison_runs": n, "scenario": scenario_of(db, t),
-                        "profiles": profiles_of(db, t)})
-    releases = [dict(r) | {"label": label(r["id"])} for r in db.execute(
-        "SELECT target, position, communication, score, id, median_ns, step FROM releases ORDER BY id, position")]
-    return {"generated": now_iso(), "reference": cfg["reference"], "candidate": cfg["candidate"], "targets": targets,
-            "releases": releases, "requirements": json.loads((HERE / "dashboard" / "requirements.json").read_text()),
+                        "profiles": profiles_of(db, t), "releases": newest_releases(t)})
+    return {"generated": now_iso(), "reference": versions(cfg["reference"]), "candidate": versions(cfg["candidate"]), "targets": targets,
+            "private": any(t["name"].startswith("qdc-") for t in targets), "requirements": json.loads((HERE / "dashboard" / "requirements.json").read_text()),
             "runs": db.execute("SELECT count(*) FROM runs").fetchone()[0],
             "results": db.execute("SELECT count(*) FROM results").fetchone()[0]}
 
 
 def verdict(data):
     """(state, headline, detail) over all targets with a gate run."""
-    gates = [(t, t["gate"]) for t in data["targets"] if t["gate"]]
-    cand, ref = data["candidate"]["communication"], data["reference"]["communication"]
+    same = lambda side, other: all(side[k] == other[k] for k in ("communication", "iceoryx2"))
+    gates = [(t, t["gate"]) for t in data["targets"] if t["gate"]     # older runs may have compared other versions
+             and same(t["gate"]["reference"], data["reference"]) and same(t["gate"]["candidate"], data["candidate"])]
+    new, old = data["candidate"], data["reference"]
+    changed = [(lib, name) for lib, name in (("communication", "LoLa"), ("iceoryx2", "iceoryx2")) if new[lib] != old[lib]] \
+        or [("communication", "LoLa")]
+    cand, ref = (" and ".join(f"{name} {side[lib]}" for lib, name in changed) for side in (new, old))
+    is_, pass_ = ("is", "passes") if len(changed) == 1 else ("are", "pass")
     if not gates:
         return "none", "No gate run yet", "Run ab_run.sh to compare a candidate with the reference."
     states = {g["verdict"] for _, g in gates}
@@ -168,21 +186,22 @@ def verdict(data):
         for t, r in rows) + "." for name, rows in list(found.items())[:4])
     if "fail" in states:
         bad = listed("regression") | listed("missing")
-        return "fail", f"LoLa {cand} is slower than {ref} in {count(len(bad), 'benchmark')}", say(bad)
+        return "fail", f"{cand}: {count(len(bad), 'benchmark')} slower than {ref}", say(bad)
     if "undecided" in states:
-        return "undecided", f"This run cannot judge LoLa {cand}", "The reference differed from itself in too many benchmarks. Repeat it on a quieter machine."
+        return "undecided", f"This run cannot judge {cand}", "The reference differed from itself in too many benchmarks. Repeat it on a quieter machine."
     known = listed("accepted")
     watch = [f"{r['label']} on {short(t)} ({r['change_median'] * 100:+.0f} %)" for t, g in gates for r in g["rows"] if r["watch"]]
     watch = f" Worth watching: {', '.join(watch)}." if watch else ""
     if known:
-        return "pass", f"LoLa {cand} passes, with {count(len(known), 'known slowdown')}", say(known) + watch
-    return "pass", f"LoLa {cand} is as fast as {ref}", "No benchmark is outside its noise band in every round on any machine." + watch
+        return "pass", f"{cand} {pass_}, with {count(len(known), 'known slowdown')}", say(known) + watch
+    return "pass", f"{cand} {is_} as fast as {ref}", "No benchmark is outside its noise band in every round on any machine." + watch
 
 
 def markdown(data):
     num = lambda v: "-" if v is None else f"{v:,.1f}"
     v = data["verdict"]
-    out = [f"# {v['headline']}", "", v["detail"], "", f"Generated {data['generated']}. Reference {data['reference']['name']}, "
+    out = ["**Private: contains confidential Qualcomm Device Cloud results. Do not share.**", ""] if data["private"] else []
+    out += [f"# {v['headline']}", "", v["detail"], "", f"Generated {data['generated']}. Reference {data['reference']['name']}, "
            f"candidate {data['candidate']['name']}."]
     for t in data["targets"]:
         out += ["", f"## {t['label']}", "", f"{t['cpu'] or 'CPU unknown'}, {t['cores']} CPUs"]
@@ -215,12 +234,15 @@ def render(data):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--db", default=str(store.DEFAULT_DB))
-    ap.add_argument("--out", default=str(HERE / "report"))
+    ap.add_argument("--db")
+    ap.add_argument("--out")
+    ap.add_argument("--private", action="store_true", help="include the confidential qdc-* results")
     ap.add_argument("--no-build", action="store_true", help="use the database as it is")
     a = ap.parse_args(argv)
+    a.db = a.db or str(store.PRIVATE_DB if a.private else store.DEFAULT_DB)
+    a.out = a.out or str(HERE / ("report-private" if a.private else "report"))
     if not a.no_build:
-        store.build(a.db)
+        store.build(a.db, private=a.private)
     data = collect(store.connect(a.db), config.load())
     data["verdict"] = dict(zip(("state", "headline", "detail"), verdict(data)))
     out = Path(a.out)

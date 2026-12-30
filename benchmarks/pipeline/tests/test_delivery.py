@@ -15,6 +15,7 @@ import dashboard  # noqa: E402
 import flamegraph  # noqa: E402
 import gate  # noqa: E402
 import store  # noqa: E402
+import upstream  # noqa: E402
 from benchlib import make_result, make_run, save_json  # noqa: E402
 
 TH = {"default": 0.05, "cv_factor": 2.0, "min_abs_ns": 1.0}
@@ -36,6 +37,25 @@ class Config(unittest.TestCase):
         script = f'eval "$({" ".join(cmd)})"; echo "$CPU_CORE $REF_COMM"'
         out = subprocess.run(["bash", "-c", script], env={**os.environ, "CPU_CORE": "7"}, capture_output=True, text=True, check=True)
         self.assertEqual(out.stdout.split(), ["7", config.load()["reference"]["communication"]])
+
+
+class Upstream(unittest.TestCase):
+    def test_newest_release_and_main_commit(self):
+        tags = "a\trefs/tags/v0.9.3\nb\trefs/tags/v0.11.0\nc\trefs/tags/v0.12.0-rc1\nd\trefs/tags/v0.10.1\n"
+        self.assertEqual(upstream.newest_release(tags), "v0.11.0")
+        sha = "9" * 40
+        self.assertEqual(upstream.main_commit(f"{sha}\trefs/heads/main\n{'1' * 40}\trefs/heads/main-old\n"), sha)
+
+    def test_environment_wins_and_odd_versions_are_refused(self):
+        self.assertEqual(upstream.plan("config", {"CAND_COMM": "abc", "REF_COMM": ""})["CAND_COMM"], "abc")
+        for bad in ("--upload-pack=x", "v1; rm", "a b"):
+            with self.assertRaises(ValueError):
+                upstream.plan("config", {"CAND_COMM": bad})
+
+    def test_config_names_the_versions_from_the_environment(self):
+        cfg = config.load(env={"CAND_IOX": "a" * 40})
+        self.assertEqual(cfg["candidate"]["iceoryx2"], "a" * 40)
+        self.assertIn("iceoryx2 main@aaaaaaa", cfg["candidate"]["name"])
 
 
 class RunBenchmarks(unittest.TestCase):
@@ -129,6 +149,8 @@ class StoreAndDashboard(unittest.TestCase):
         self.assertEqual((self.counts["runs"], self.counts["gates"], self.counts["results"]), (9, 1, 18))
         db = store.connect(self.db)
         self.assertEqual([r[0] for r in db.execute("SELECT DISTINCT target FROM runs")], ["t1"])
+        private = store.build(self.dir / "p.db", self.dir / "results", self.dir / "none.jsonl", private=True)
+        self.assertEqual((private["runs"], private["gates"]), (18, 2))
         store.export_csv(self.db, self.dir / "csv")
         self.assertEqual(len((self.dir / "csv" / "results.csv").read_text().splitlines()), 19)
 

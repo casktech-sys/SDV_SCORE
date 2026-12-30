@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the LoLa benchmarks and the LoLa side of the vehicle scenario for one release.
 #
-#   bash build_lola.sh <communication tag> <x86_64|aarch64> <output dir>
+#   bash build_lola.sh <tag or commit> <x86_64|aarch64> <output dir>
 #
 # Needs git, bazel (bazelisk) and network access. aarch64 is cross-compiled on an x86_64 machine with
 # the S-CORE GCC 12.2 toolchain. The output folder can be used as REF_LOLA or CAND_LOLA in ab_run.sh.
@@ -17,7 +17,9 @@ PERF=score/mw/com/performance_benchmarks PKG=score/mw/com/performance_benchmarks
 mkdir -p "$DEST/$PKG" "$(dirname "$WT")"; DEST="$(cd "$DEST" && pwd)"
 
 if [ ! -d "$WT" ]; then
-    git clone -q --depth 1 -b "$TAG" https://github.com/eclipse-score/communication.git "$WT"
+    git init -q "$WT"
+    git -C "$WT" fetch -q --depth 1 https://github.com/eclipse-score/communication.git "$TAG"
+    git -C "$WT" checkout -q FETCH_HEAD
     git -C "$WT" apply "$BENCH"/lola-iceoryx2/patches/communication/*.patch
     mkdir -p "$WT/$PERF/vehicle_scenario"
     cp "$BENCH"/vehicle-scenario/lola/{BUILD,scenario_lola.cpp} "$WT/$PERF/vehicle_scenario/"
@@ -29,5 +31,13 @@ bazel build -c opt "--config=linux_${ARCH}_score_gcc_12_2_0_posix" "${targets[@]
 for b in $LOLA_BENCHMARKS; do install -m 755 "bazel-bin/$PKG/$b" "$DEST/$b"; done
 [ "${SCENARIO:-1}" = 0 ] || install -m 755 "bazel-bin/$PERF/vehicle_scenario/scenario_lola" "$DEST/scenario_lola"
 cp -r "$PKG/config" "$DEST/$PKG/"
+# the compiler's own C++ runtime, for boards with an older one
+LIBSTD="$(find -L "$(bazel info output_base)/external" -name libstdc++.so.6 -path "*${ARCH}*" 2>/dev/null | head -1 || true)"
+if [ -n "$LIBSTD" ]; then
+    mkdir -p "$DEST/../lib"
+    cp -L "$LIBSTD" "$DEST/../lib/"
+    LIBGCC="$(find -L "$(dirname "$LIBSTD")/.." -name libgcc_s.so.1 2>/dev/null | head -1 || true)"
+    [ -z "$LIBGCC" ] || cp -L "$LIBGCC" "$DEST/../lib/"
+fi
 git rev-parse HEAD > "$DEST/REVISION"
 echo "LoLa $TAG for $ARCH is in $DEST"

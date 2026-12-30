@@ -9,3 +9,8 @@ results.db
 results.db.new
 report/
 bin/
+bin-aarch64/
+bin-x86_64/
+results-private.db
+results-private.db.new
+report-private/
