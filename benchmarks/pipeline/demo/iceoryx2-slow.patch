@@ -7,7 +7,7 @@ index 3f1dc1b..9ef37a3 100644
          UserHeader: Default,
      {
 +        // Demo: a careless change that costs some time in every call
-+        for step in 0..60_u32 {
++        for step in 0..300_u32 {
 +            core::hint::black_box(step);
 +        }
          let shared_state = self.publisher_shared_state.lock();

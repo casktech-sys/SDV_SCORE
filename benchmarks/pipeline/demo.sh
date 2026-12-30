@@ -5,7 +5,7 @@
 #
 # Both changes are small patches in demo/, put on the newest commit of the library's main branch.
 # Nothing is pushed anywhere. Everything lands in ./results, /tmp/library-gate and ./bin.
-#   QUICK=1   without the library's own tests, small messages only (iceoryx2: about 10 minutes less)
+#   QUICK=1   without the library's own tests, small messages only (iceoryx2: about 8 minutes in total)
 # Needs: Linux with 4 or more CPUs, git, python3 (3.11); iceoryx2: cargo, libclang-dev; lola: bazelisk.
 # Exit status 0: both changes were judged as expected; 3: the machine was too noisy.
 set -euo pipefail

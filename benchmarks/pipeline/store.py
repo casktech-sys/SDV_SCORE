@@ -14,7 +14,7 @@ from them, so it can be deleted and rebuilt at any time. It is what dashboard.py
     scenario   vehicle scenario: latency percentiles (us) and losses per library, case and topic
     recovery   time until data flows again after a restart (ms)
     releases   LoLa release history             profiles   folded perf stacks
-Folders named qdc-* are skipped, because those results are confidential. "build --private" reads them too,
+Folders named qdc-* (confidential) and qnx-* (the free QNX licence forbids publishing results) are skipped. "build --private" reads them too,
 into results-private.db, which is git-ignored like them.
 """
 import argparse
@@ -32,6 +32,7 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_DB = HERE / "results.db"
 PRIVATE_DB = HERE / "results-private.db"
 SCORE = {"v0.1.3": "0.6", "v0.2.1": "0.7", "v0.3.0": "0.8", "v0.4.0": "0.9", "v0.6.0": "0.10", "v0.7.0": "1.0"}  # S-CORE releases
+PRIVATE = ("qdc-", "qnx-")     # confidential, or a licence that forbids publishing
 SCHEMA = """
 CREATE TABLE runs(run_key TEXT PRIMARY KEY, target TEXT, run_id TEXT, timestamp TEXT, variant TEXT, round INTEGER,
     communication TEXT, iceoryx2 TEXT, cpu_model TEXT, logical_cpus INTEGER, kernel TEXT, emulated INTEGER);
@@ -155,7 +156,7 @@ def build(db_path, results=HERE / "results", history=HERE / "history" / "runs.js
         db.executescript(SCHEMA)
         for run in read_history(history):
             add_run(db, run)
-        for target in sorted(p for p in Path(results).glob("*") if p.is_dir() and (private or not p.name.startswith("qdc-"))):
+        for target in sorted(p for p in Path(results).glob("*") if p.is_dir() and (private or not p.name.startswith(PRIVATE))):
             for folder in sorted(p for p in target.iterdir() if p.is_dir()):
                 add_folder(db, folder, target.name)
     counts = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tables(db)}
@@ -197,7 +198,7 @@ def main(argv=None):
     ap.add_argument("cmd", choices=["build", "export-csv", "query"])
     ap.add_argument("sql", nargs="?")
     ap.add_argument("--db")
-    ap.add_argument("--private", action="store_true", help="include the confidential qdc-* results")
+    ap.add_argument("--private", action="store_true", help="include the qdc-* and qnx-* results")
     ap.add_argument("--results", default=str(HERE / "results"))
     ap.add_argument("--history", default=str(HERE / "history" / "runs.jsonl"))
     ap.add_argument("--out")

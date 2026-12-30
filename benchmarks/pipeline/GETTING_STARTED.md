@@ -68,7 +68,7 @@ The dashboard with the board next to the other machines is `report-private/dashb
 results are confidential: they stay in git-ignored folders and appear only on this private page.
 `python3 dashboard.py --private` builds it again at any time, also from older sessions.
 
-A QNX board needs LoLa and iceoryx2 built with the QNX SDK first. The scripts do not do that yet.
+For QNX see [QNX.md](QNX.md): LoLa only, prepared but not run yet.
 
 ## 4. Check another version
 

@@ -5,7 +5,7 @@
 
 Rebuilds the database (store.py), reads the newest gate run, vehicle scenario and profile of every
 target from it, and puts the data into dashboard/template.html. Emulated targets are left out.
---private adds the confidential Qualcomm Device Cloud results and writes to report-private/ instead,
+--private adds the Qualcomm Device Cloud and QNX results, which must not be published, and writes to report-private/ instead,
 with a notice on the page. --results shows only the runs in another folder (library_gate.sh). Both the folder and its database are git-ignored.
 Output: report/dashboard.html, report/report.md, report/data.json, report/csv/*.csv
 """
@@ -31,6 +31,7 @@ TARGETS = {  # order and names on the page; other targets follow under their own
     "github-arm64": "Arm64 Linux (GitHub runner)",
     "wsl2-x86_64": "x86-64 laptop (WSL2)",
     "qdc-iq9075": "Qualcomm IQ-9075 (board)",
+    "qnx-vm": "QNX 8.0 (virtual machine)",
     "qdc-rb3gen2": "Qualcomm RB3 Gen 2 (board)",
 }
 SHORT = {"AllocateSend": "Allocate and send", "AllocateOnly": "Allocate", "SendOnly": "Send",
@@ -157,7 +158,7 @@ def collect(db, cfg):
                         "comparison": pairs, "sizes": sizes, "comparison_runs": n, "scenario": scenario_of(db, t),
                         "profiles": profiles_of(db, t), "releases": newest_releases(t)})
     return {"generated": now_iso(), "reference": versions(cfg["reference"]), "candidate": versions(cfg["candidate"]), "targets": targets, "only": cfg.get("only", ""),
-            "private": any(t["name"].startswith("qdc-") for t in targets), "requirements": json.loads((HERE / "dashboard" / "requirements.json").read_text()),
+            "private": any(t["name"].startswith(store.PRIVATE) for t in targets), "requirements": json.loads((HERE / "dashboard" / "requirements.json").read_text()),
             "runs": db.execute("SELECT count(*) FROM runs").fetchone()[0],
             "results": db.execute("SELECT count(*) FROM results").fetchone()[0]}
 
@@ -211,7 +212,7 @@ def verdict(data):
 def markdown(data):
     num = lambda v: "-" if v is None else f"{v:,.1f}"
     v = data["verdict"]
-    out = ["**Private: contains confidential Qualcomm Device Cloud results. Do not share.**", ""] if data["private"] else []
+    out = ["**Private: contains Qualcomm Device Cloud or QNX results. Do not share.**", ""] if data["private"] else []
     out += [f"# {v['headline']}", "", v["detail"], "", f"Generated {data['generated']}. Reference {data['reference']['name']}, "
            f"candidate {data['candidate']['name']}."]
     for t in data["targets"]:
@@ -247,7 +248,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db")
     ap.add_argument("--out")
-    ap.add_argument("--private", action="store_true", help="include the confidential qdc-* results")
+    ap.add_argument("--private", action="store_true", help="include the qdc-* and qnx-* results")
     ap.add_argument("--results", help="read only this results folder, and no history")
     ap.add_argument("--no-build", action="store_true", help="use the database as it is")
     a = ap.parse_args(argv)
