@@ -137,7 +137,10 @@ def profiles_of(db, target):
 
 def collect(db, cfg):
     def newest_releases(t):
-        run = newest(db, "releases", t)
+        # the run that covers most releases, the newest of those
+        run = db.execute("SELECT run_id FROM releases WHERE target=? GROUP BY run_id ORDER BY count(DISTINCT communication) DESC, run_id DESC",
+                         (t,)).fetchone()
+        run = run and run[0]
         return [dict(r) | {"label": label(r["id"])} for r in db.execute(
             "SELECT position, communication, score, id, median_ns, step FROM releases WHERE target=? AND run_id=? ORDER BY id, position", (t, run))]
 

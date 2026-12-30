@@ -154,6 +154,20 @@ class StoreAndDashboard(unittest.TestCase):
         store.export_csv(self.db, self.dir / "csv")
         self.assertEqual(len((self.dir / "csv" / "results.csv").read_text().splitlines()), 19)
 
+    def test_board_sessions_show_library_comparison_and_release_history(self):
+        d = self.dir / "results" / "qdc-board"
+        save_json(run({"LolaAllocateSendBenchmarkFixture/AllocateSend": 200}, "s-p1", "qdc-board", self.tag), d / "20261222-1" / "p1" / "normalized.json")
+        for name, tags in (("20261222-1", {"v0.6.0": 300, "v0.7.0": 200, "v0.8.0": 260}), ("20261223-1", {"v0.7.0": 200, "v0.8.0": 260})):
+            for tag, ns in tags.items():
+                for r in (1, 2, 3):
+                    save_json(run({"F/AllocateSend": ns}, f"{name}-{r}-{tag}", "qdc-board", tag), d / name / "versions" / f"r{r}" / tag / "normalized.json")
+        store.build(self.db, self.dir / "results", self.dir / "none.jsonl", private=True)
+        data = dashboard.collect(store.connect(self.db), config.load())
+        board = next(t for t in data["targets"] if t["name"] == "qdc-board")
+        self.assertTrue(data["private"])
+        self.assertEqual([(r["communication"], r["median_ns"], r["step"]) for r in board["releases"]],
+                         [("v0.6.0", 300, 0), ("v0.7.0", 200, 1), ("v0.8.0", 260, 1)])
+
     def test_dashboard_names_the_slow_benchmark_and_embeds_data_safely(self):
         data = dashboard.collect(store.connect(self.db), config.load())
         data["verdict"] = dict(zip(("state", "headline", "detail"), dashboard.verdict(data)))

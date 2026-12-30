@@ -17,6 +17,7 @@ eclipse-score or eclipse-iceoryx.
 ```
 config.toml          versions, core, rounds, accepted slowdowns
 full_run.sh          build, load scenario, profile, gate, dashboard
+board_run.sh         the same on a board over ssh: build here, copy, measure there
   ab_run.sh          reference, control (the reference again) and candidate in turn, several rounds
   gate.py            pass / fail / too noisy to decide     -> results/<target>/<run_id>/gate.{json,md}
   profile.sh         perf and flamegraphs                   -> results/<target>/<run_id>/profile/
@@ -25,7 +26,7 @@ full_run.sh          build, load scenario, profile, gate, dashboard
 ```
 
 `.github/workflows/benchmark-regression.yml` does the same on GitHub's x86-64 and Arm64 runners when
-`config.toml` changes. A benchmark fails the gate only if it is outside its noise band in every round
+`config.toml` changes, and every night for the newest upstream commits (`upstream.py`). A benchmark fails the gate only if it is outside its noise band in every round
 while the control was quiet.
 
 ## Flow of a single run
@@ -414,6 +415,8 @@ criterion benchmark; the iceoryx2 API benchmark prints text and is parsed by
 |---|---|
 | `config.toml`, `config.py` | the settings of all scripts |
 | `full_run.sh`, `build_lola.sh`, `build_iceoryx2.sh` | everything in one command, and the builds |
+| `board_run.sh`, `zig_tools.py` | cross-build for Arm64 and run on a board |
+| `upstream.py` | which versions a run compares |
 | `ab_run.sh`, `gate.py` | reference, control and candidate in turn, and the decision |
 | `profile.sh`, `flamegraph.py` | perf recording, folded stacks, flamegraph SVG |
 | `store.py` | SQLite database and CSV export |

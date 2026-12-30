@@ -52,13 +52,36 @@ SCENARIO=0 bash build_lola.sh v0.8.0 aarch64 bin/candidate
 **WSL2:** if perf is not available, use `SKIP=profile bash full_run.sh`. On a laptop connect the
 power supply and close other programs.
 
-## 3. Check another version
+## 3. Measure on a board
+
+Everything is built on the PC and copied to the board over ssh. The board needs Linux and a shell, but
+no compiler, no Python and no internet.
+
+```bash
+bash board_run.sh prep                                                     # on the PC, builds for Arm64
+BOARD=my-board BOARD_SSH=root@192.168.1.20 bash board_run.sh run           # any Linux board
+BOARD=iq9075 KEY=~/qdc.pem SESSION=203658 bash board_run.sh run            # Qualcomm Device Cloud
+```
+
+The run takes about 40 minutes: the gate, the load scenario and, if the board has perf, the profile.
+The dashboard with the board next to the other machines is `report-private/dashboard.html`. Qualcomm Device Cloud
+results are confidential: they stay in git-ignored folders and appear only on this private page.
+`python3 dashboard.py --private` builds it again at any time, also from older sessions.
+
+A QNX board needs LoLa and iceoryx2 built with the QNX SDK first. The scripts do not do that yet.
+
+## 4. Check another version
 
 Change `[candidate]` in [`config.toml`](config.toml), delete `bin/candidate`, and run again. A
 version tag of [eclipse-score/communication](https://github.com/eclipse-score/communication/tags)
 is all it needs. Pushing the change to GitHub does the same on an x86-64 and an Arm64 runner.
 
-## 4. Look at the data
+**Upstream changes** need no edit: every night the workflow compares the newest commit of LoLa and
+iceoryx2 with their newest releases and opens an issue in this repository when something got slower.
+"Run workflow" on the Actions page checks any tag, branch or commit at once. Both need the workflow
+on the default branch.
+
+## 5. Look at the data
 
 | Path | Content |
 |---|---|
