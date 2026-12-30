@@ -1,0 +1,58 @@
+# One configuration for both libraries. Every script reads its settings from here, so LoLa and
+# iceoryx2 always run with the same core, the same rounds and the same decision rule.
+# An environment variable of the same name wins, for example CPU_CORE=7 bash ab_run.sh.
+
+[reference]                       # what we compare against
+name = "S-CORE 1.0"
+communication = "v0.7.0"          # LoLa
+iceoryx2 = "v0.5.0"
+
+[candidate]                       # what is being checked
+name = "communication 0.8.0"
+communication = "v0.8.0"
+iceoryx2 = "v0.5.0"               # same version as the reference: measured in the control run only
+
+[run]
+cpu_core = 2
+rounds = 3                        # each round measures reference, control and candidate once
+max_load = 2.0                    # warn above this load average
+
+[lola]
+benchmarks = [
+  "lola_set_receive_handler_benchmark",
+  "lola_event_latency_benchmark",
+  "lola_method_call_benchmark",
+  "lola_allocate_send_benchmark",
+  "lola_get_new_samples_benchmark",
+  "lola_get_num_new_samples_available_benchmark",
+]
+args = ""
+
+[iceoryx2]
+payloads = [64, 4096, 5242880]
+repeats = 5
+iterations = 1000000
+
+[scenario]                        # multi-process load test, ../vehicle-scenario
+duration_s = 20
+rounds = 2
+cases = ["idle", "busy", "slow_sub", "crash_sub", "crash_pub"]
+
+[profile]
+frequency_hz = 999
+lola_filter = "AllocateSend/"
+lola_min_time_s = 8
+iceoryx2_iterations = 12000000
+iceoryx2_payload = 64
+
+[gate]
+thresholds = "baseline/thresholds.json"
+
+# A known slowdown does not fail the gate, but it stays visible in every report. It fails again
+# when it grows beyond max_change.
+[[gate.accepted]]
+match = "lola/LolaAllocateSend*"
+candidate = "v0.8.0"
+max_change = 0.35
+reason = "Commit ece42e28 (explicit SamplePtr constructors) makes Allocate() slower"
+evidence = "results/wsl2-x86_64/allocate-bisect-20261222/REPORT.md"

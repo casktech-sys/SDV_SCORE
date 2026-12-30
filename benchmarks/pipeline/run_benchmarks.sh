@@ -38,12 +38,14 @@
 #   SSH_OPTS      extra ssh/scp options
 #   LOLA_BENCHMARKS  binary names (default: all six)  LOLA_ARGS  extra Google Benchmark flags
 #   IOX_PAYLOADS  (default "64 4096 5242880")   IOX_REPEATS (default 5)   IOX_ITERS (default 1000000)
+#   COMM_REV / IOX_REV  version names for meta.json when the binaries have no worktree here
 #   SKIP_LOLA=1 / SKIP_ICEORYX=1   MAX_LOAD (default 2)   RUN_ID   OUT
 #   DRY_RUN=1     print the commands instead of running them (used by the self-tests)
 set -euo pipefail
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
+CONF="$(python3 "$HERE/config.py" env)"; eval "$CONF"   # config.toml; the environment wins
 TARGET="${TARGET:-}"
 COMM_WT="${COMM_WT:-$HOME/score/communication-pr}"
 IOX_WT="${IOX_WT:-$HOME/score/iceoryx2-pr}"
@@ -164,8 +166,8 @@ json.dump({
              "logical_cpus": int("${T_NPROC:-0}" or 0) or None} if "$KIND" != "local" else {},
     "cpu_core": $CPU_CORE,
     "load_avg_before": [float(x) for x in load] if load else None,
-    "communication_rev": "$(rev "$COMM_WT")",
-    "iceoryx2_rev": "$(rev "$IOX_WT")",
+    "communication_rev": "${COMM_REV:-$(rev "$COMM_WT")}",
+    "iceoryx2_rev": "${IOX_REV:-$(rev "$IOX_WT")}",
     "sdv_score_rev": "$(rev "$HERE")",
     "build_config": "${BUILD_CONFIG:-}" or None,
     "iceoryx2": {"payloads": "$IOX_PAYLOADS".split(), "repeats": $IOX_REPEATS, "iterations": $IOX_ITERS},
