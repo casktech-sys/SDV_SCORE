@@ -6,6 +6,8 @@
 # Needs git, bazel (bazelisk) and network access. aarch64 is cross-compiled on an x86_64 machine with
 # the S-CORE GCC 12.2 toolchain. The output folder can be used as REF_LOLA or CAND_LOLA in ab_run.sh.
 #   SCENARIO=0  leave out the vehicle scenario (only the reference needs it)
+#   SOURCE      repository to build from, a URL or a local clone (default: the S-CORE one)
+#   EXTRA_PATCH a patch to put on top; <tag or commit> may then carry a suffix, <commit>+slow
 #   WORK   folder for the checkouts (default /tmp/lola-build)
 set -euo pipefail
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
@@ -17,9 +19,7 @@ PERF=score/mw/com/performance_benchmarks PKG=score/mw/com/performance_benchmarks
 mkdir -p "$DEST/$PKG" "$(dirname "$WT")"; DEST="$(cd "$DEST" && pwd)"
 
 if [ ! -d "$WT" ]; then
-    git init -q "$WT"
-    git -C "$WT" fetch -q --depth 1 https://github.com/eclipse-score/communication.git "$TAG"
-    git -C "$WT" checkout -q FETCH_HEAD
+    bash "$HERE/checkout.sh" "${SOURCE:-https://github.com/eclipse-score/communication.git}" "$TAG" "$WT"
     git -C "$WT" apply "$BENCH"/lola-iceoryx2/patches/communication/*.patch
     mkdir -p "$WT/$PERF/vehicle_scenario"
     cp "$BENCH"/vehicle-scenario/lola/{BUILD,scenario_lola.cpp} "$WT/$PERF/vehicle_scenario/"

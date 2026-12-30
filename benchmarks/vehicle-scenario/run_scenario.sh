@@ -14,7 +14,7 @@
 #   diagnostics (state, diag)           recorder (all four)
 #
 # Environment:
-#   IOX_BIN    scenario-iceoryx2 (always needed: it also provides the clock and the CPU load)
+#   IOX_BIN    scenario-iceoryx2 (iceoryx2 is skipped if unset)
 #   LOLA_BIN   scenario_lola (LoLa is skipped if unset); its two config files are read from lola/
 #   DURATION   seconds the publishers run (default 20)    ROUNDS (default 1)    HOLD_MS (default 200)
 #   PREFIX     put in front of every publisher and subscriber, e.g. "chrt -f 50" or "taskset -c 4-7"
@@ -22,9 +22,9 @@ set -u
 OUT="${1:?usage: run_scenario.sh <out_dir> [case ...]}"; shift
 CASES="${*:-idle busy slow_sub crash_sub crash_pub}"
 DURATION="${DURATION:-20}"; ROUNDS="${ROUNDS:-1}"; HOLD_MS="${HOLD_MS:-200}"; PREFIX="${PREFIX:-}"
-: "${IOX_BIN:?set IOX_BIN to the scenario-iceoryx2 binary}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-LOLA_BIN="${LOLA_BIN:-}"
+LOLA_BIN="${LOLA_BIN:-}" IOX_BIN="${IOX_BIN:-}"
+[ -n "$IOX_BIN$LOLA_BIN" ] || { echo "set IOX_BIN, LOLA_BIN or both" >&2; exit 2; }
 export MW_LOG_CONFIG_FILE="$HERE/lola/logging.json"
 CORES="$(getconf _NPROCESSORS_ONLN)"
 THIRD=$((DURATION / 3)); [ "$THIRD" -ge 1 ] || { echo "DURATION is too short" >&2; exit 2; }
@@ -45,7 +45,13 @@ start() {  # name, args for the scenario binary...; sets PID
 }
 pub() { start "pub_$1" pub "$1" "$2" "$3" "$DIR/pub_$1.$3.rec"; }
 sub() { start "$1" sub "$2" "$3" "$4" "$DIR/sub_$1.$5"; }
-mark() { echo "$1 $("$IOX_BIN" now)" >> "$DIR/events.txt"; }
+now() {  # CLOCK_MONOTONIC in ns, the clock of the records
+    if [ -n "$IOX_BIN" ]; then "$IOX_BIN" now; else python3 -c 'import time; print(time.monotonic_ns())'; fi
+}
+burn() {
+    if [ -n "$IOX_BIN" ]; then exec "$IOX_BIN" burn "$1"; else timeout "$1" sh -c 'while :; do :; done'; [ $? = 124 ]; fi
+}
+mark() { echo "$1 $(now)" >> "$DIR/events.txt"; }
 
 run_case() {  # library, case, round
     DIR="$OUT/$1/$2/r$3"; mkdir -p "$DIR"; rm -f "$DIR"/*
@@ -55,7 +61,7 @@ run_case() {  # library, case, round
     [ "$2" = slow_sub ] && hold="$HOLD_MS"
     if [ "$2" = busy ]; then
         i=0; while [ "$i" -lt "$CORES" ]; do
-            "$IOX_BIN" burn "$((DURATION + 2))" & PIDS="$PIDS $!"; i=$((i + 1))
+            burn "$((DURATION + 2))" & PIDS="$PIDS $!"; i=$((i + 1))
         done
     fi
     pub camera "$DURATION" 0
@@ -94,7 +100,7 @@ r=1
 while [ "$r" -le "$ROUNDS" ]; do
     for c in $CASES; do   # both libraries back to back, so slow drift of the machine hits both
         case "$c" in idle|busy|slow_sub|crash_sub|crash_pub) ;; *) echo "unknown case $c" >&2; exit 2 ;; esac
-        run_case iceoryx2 "$c" "$r"
+        [ -z "$IOX_BIN" ] || run_case iceoryx2 "$c" "$r"
         [ -z "$LOLA_BIN" ] || run_case lola "$c" "$r"
     done
     r=$((r + 1))

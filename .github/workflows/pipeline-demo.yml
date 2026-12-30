@@ -1,0 +1,61 @@
+name: pipeline demo
+
+# Shows that the LoLa pipeline and the iceoryx2 pipeline let a normal change through and stop a slow
+# one. The changes are the patches in benchmarks/pipeline/demo, put on the newest upstream commit.
+# Runs when the pipeline itself changes, or by hand.
+on:
+  push:
+    paths: [".github/workflows/library-gate.yml", ".github/workflows/pipeline-demo.yml", "benchmarks/pipeline/library_gate.sh", "benchmarks/pipeline/checkout.sh", "benchmarks/pipeline/demo/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  newest:
+    name: Newest upstream commits
+    runs-on: ubuntu-24.04
+    outputs:
+      CAND_COMM: ${{ steps.v.outputs.CAND_COMM }}
+      CAND_IOX: ${{ steps.v.outputs.CAND_IOX }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: python3 benchmarks/pipeline/upstream.py upstream | tee -a "$GITHUB_OUTPUT"
+
+  lola:
+    name: LoLa, ${{ matrix.change }} change
+    needs: newest
+    strategy: &both
+      fail-fast: false
+      matrix:
+        include:
+          - {change: harmless, expect: pass}
+          - {change: slow, expect: fail}
+    uses: ./.github/workflows/library-gate.yml
+    with:
+      library: lola
+      repository: eclipse-score/communication
+      before: ${{ needs.newest.outputs.CAND_COMM }}
+      after: ${{ needs.newest.outputs.CAND_COMM }}+${{ matrix.change }}-change
+      patch: lola-${{ matrix.change }}.patch
+      expect: ${{ matrix.expect }}
+      pipeline_ref: ${{ github.sha }}
+
+  iceoryx2:
+    name: iceoryx2, ${{ matrix.change }} change
+    needs: newest
+    strategy: *both
+    uses: ./.github/workflows/library-gate.yml
+    with:
+      library: iceoryx2
+      repository: eclipse-iceoryx/iceoryx2
+      before: ${{ needs.newest.outputs.CAND_IOX }}
+      after: ${{ needs.newest.outputs.CAND_IOX }}+${{ matrix.change }}-change
+      patch: iceoryx2-${{ matrix.change }}.patch
+      expect: ${{ matrix.expect }}
+      pipeline_ref: ${{ github.sha }}

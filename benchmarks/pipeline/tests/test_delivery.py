@@ -55,7 +55,9 @@ class Upstream(unittest.TestCase):
     def test_config_names_the_versions_from_the_environment(self):
         cfg = config.load(env={"CAND_IOX": "a" * 40})
         self.assertEqual(cfg["candidate"]["iceoryx2"], "a" * 40)
-        self.assertIn("iceoryx2 main@aaaaaaa", cfg["candidate"]["name"])
+        self.assertIn("iceoryx2 aaaaaaa", cfg["candidate"]["name"])
+        cfg = config.load(env={"ONLY": "iceoryx2", "REF_IOX": "a" * 40, "CAND_IOX": "a" * 40 + "+slow"})
+        self.assertEqual((cfg["reference"]["name"], cfg["candidate"]["name"]), ("iceoryx2 aaaaaaa", "iceoryx2 aaaaaaa+slow"))
 
 
 class RunBenchmarks(unittest.TestCase):

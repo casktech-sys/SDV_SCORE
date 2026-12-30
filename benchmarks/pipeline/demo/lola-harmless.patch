@@ -1,0 +1,15 @@
+diff --git a/score/mw/com/impl/skeleton_event.h b/score/mw/com/impl/skeleton_event.h
+index ebc2b89..08d4b96 100644
+--- a/score/mw/com/impl/skeleton_event.h
++++ b/score/mw/com/impl/skeleton_event.h
+@@ -265,7 +265,9 @@ Result<void> SkeletonEvent<SampleDataType>::Send(SampleAllocateePtr<EventType> s
+ template <typename SampleDataType>
+ Result<SampleAllocateePtr<SampleDataType>> SkeletonEvent<SampleDataType>::Allocate() noexcept
+ {
+-    if (skeleton_event_mock_ != nullptr)
++    // Demo: a change that only improves readability
++    const bool is_mocked = skeleton_event_mock_ != nullptr;
++    if (is_mocked)
+     {
+         return skeleton_event_mock_->Allocate();
+     }

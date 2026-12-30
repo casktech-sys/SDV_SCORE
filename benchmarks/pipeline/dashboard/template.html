@@ -131,7 +131,7 @@ function head(){$("#private").hidden=!D.private;const v=D.verdict,a=$("#top");a.
 function gate(){const g=T.gate,box=$("#gate");
  if(!g){$("#gate-h").textContent=`${cand} was not measured against ${ref} here`;$("#gate-lead").textContent="";
   box.innerHTML=`<p class="empty">The gate runs on ${esc(names(D.targets.filter(t=>t.gate).map(t=>t.label)))||"no machine yet"}. Choose one of them above to see it.</p>`;return}
- const both=g.reference.communication!==g.candidate.communication&&g.reference.iceoryx2!==g.candidate.iceoryx2,newN=both||g.reference.iceoryx2!==g.candidate.iceoryx2?"Candidate":cand,oldN=newN==="Candidate"?"Reference":ref;
+ const both=g.reference.communication!==g.candidate.communication&&g.reference.iceoryx2!==g.candidate.iceoryx2,newN=!D.only&&(both||g.reference.iceoryx2!==g.candidate.iceoryx2)?"Candidate":cand,oldN=newN==="Candidate"?"Reference":ref;
  const cnt=s=>g.rows.filter(r=>r.status===s).length,parts=[["regression","slower"],["missing","missing"],["accepted","slower but known"],["improved","faster"],["undecided","undecided"],["ok","within the noise band"]].filter(([s])=>cnt(s)).map(([s,w])=>cnt(s)+" "+w);
  $("#gate-h").textContent=`${g.reference.communication===g.candidate.communication?"iceoryx2 "+g.candidate.iceoryx2+" against "+g.reference.iceoryx2:"LoLa "+cand+" against "+ref}${both?`, iceoryx2 ${g.candidate.iceoryx2} against ${g.reference.iceoryx2}`:""} on ${short(T)}`;
  $("#gate-lead").textContent=`${plural(g.rows.length,"benchmark")}: ${names(parts)}. The grey bar shows how far the reference moved from itself, so only marks well outside it mean anything.`;
@@ -150,7 +150,7 @@ function gate(){const g=T.gate,box=$("#gate");
  box.innerHTML=`<div class="key"><span><i class="b" style="background:var(--band)"></i>${esc(oldN)} against itself (control)</span><span><i style="background:var(--ink)"></i>${esc(newN)} against ${esc(oldN)}: median, with the range over ${g.rounds} rounds</span></div>
  <div class="scroll"><table><thead><tr><th>Benchmark</th><th>Result</th><th class="r">${esc(oldN)}, ns</th><th class="r">${esc(newN)}, ns</th><th class="ev">${axis}<span style="display:flex;justify-content:space-between"><span>Faster</span><span>Slower</span></span></th></tr></thead><tbody>
  ${loud.map(tr).join("")}</tbody></table></div>${quiet.length?`<details><summary>${quiet.length} more benchmarks within the noise band</summary><div class="scroll"><table><tbody>${quiet.map(tr).join("")}</tbody></table></div></details>`:""}
- <p class="note">${g.reference.iceoryx2===g.candidate.iceoryx2?`iceoryx2 is ${esc(g.reference.iceoryx2)} on both sides, so it is measured only as part of the control. `:""}Across both libraries ${g.control_false_alarms} of ${g.control_benchmarks} control checks moved in every round. That is the false alarm rate of this machine.</p>`}
+ <p class="note">${!D.only&&g.reference.iceoryx2===g.candidate.iceoryx2?`iceoryx2 is ${esc(g.reference.iceoryx2)} on both sides, so it is measured only as part of the control. `:""}${D.only?"":"Across both libraries "}${g.control_false_alarms} of ${g.control_benchmarks} control checks moved in every round. That is the false alarm rate of this machine.</p>`}
 
 function libs(){const box=$("#libs"),C=T.comparison;
  if(!C.length){$("#libs-h").textContent="LoLa and iceoryx2 side by side";$("#libs-lead").textContent="";box.innerHTML=`<p class="empty">No run on this machine has both libraries.</p>`;return}
@@ -234,9 +234,11 @@ function flame(p,base){const box=$("#flame"),W=box.clientWidth,out=[],q=FIND.toL
  box.onclick=e=>{const b=e.target.closest("button");if(!b)return;ZOOM=JSON.parse(b.dataset.p);$("#reset").disabled=!ZOOM.length;flame(p,base)}}
 
 function req(){$("#req").innerHTML=`<table><thead><tr><th></th><th>Requirement</th><th>State</th><th>How</th><th>Where</th></tr></thead><tbody>${D.requirements.map(r=>`<tr><td>${r.n}</td><td style="font-weight:600;min-width:150px">${esc(r.title)}</td><td class="st ${r.state==="done"?"improved":"ok"}">${r.state==="done"?"✓ Done":esc(r.state[0].toUpperCase()+r.state.slice(1))}</td><td style="min-width:260px">${esc(r.how)}</td><td>${r.files.map(f=>`<code>${esc(f.replace(/^benchmarks\//,"")).replace(/([/_-])/g,"$1<wbr>")}</code>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`}
-function all(){const V=T.gate||D;ref=V.reference.communication;cand=V.candidate.communication;pick($("#machine"),D.targets.map(t=>[t.name,t.label]),T.name,v=>{T=D.targets.find(t=>t.name===v);ZOOM=[];all()});gate();libs();load();hist();prof();
+function all(){const V=T.gate||D,K=D.only==="iceoryx2"?"iceoryx2":"communication";ref=V.reference[K];cand=V.candidate[K];pick($("#machine"),D.targets.map(t=>[t.name,t.label]),T.name,v=>{T=D.targets.find(t=>t.name===v);ZOOM=[];all()});gate();load();if(!D.only){libs();hist();prof()}
  $("#foot").textContent=`Machine shown: ${T.cpu||"CPU model not reported"}, ${plural(T.cores||0,"CPU")}. Written by the pipeline on ${new Date(D.generated).toLocaleString("en-GB",{dateStyle:"long",timeStyle:"short"})} from ${D.runs} stored runs with ${num(D.results,0)} results.`}
-head();req();all();let w=innerWidth;addEventListener("resize",()=>{if(w!==innerWidth){w=innerWidth;prof()}});
+// the check of one change in one library: only what was measured for it
+if(D.only)for(const s of ["libs","hist","flame","req"]){$("#s-"+s).remove();$(`nav a[href="#s-${s}"]`).remove()}
+head();if(!D.only)req();all();let w=innerWidth;addEventListener("resize",()=>{if(w!==innerWidth){w=innerWidth;if(!D.only)prof()}});
 </script>
 </body>
 </html>

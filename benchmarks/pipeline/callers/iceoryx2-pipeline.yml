@@ -1,0 +1,46 @@
+name: iceoryx2 pipeline
+
+# Copy this file to .github/workflows/ of the iceoryx2 repository. It runs for every pull request to main,
+# again for every commit pushed to that pull request, and once more after the merge.
+# To block the merge: Settings > Rules > Rulesets, target main, "Require status checks to pass",
+# add the check "iceoryx2 / 5 Gate".
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iceoryx2-pipeline-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  versions:
+    name: 0 What changed
+    runs-on: ubuntu-24.04
+    outputs:
+      before: ${{ steps.v.outputs.before }}
+      after: ${{ steps.v.outputs.after }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # the point where the change left main, so other people's merges are not blamed on it
+          before=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq .merge_base_commit.sha)
+          printf 'before=%s\nafter=%s\n' "$before" "$HEAD" | tee -a "$GITHUB_OUTPUT"
+
+  iceoryx2:
+    name: iceoryx2
+    needs: versions
+    uses: casktech-sys/SDV_SCORE/.github/workflows/library-gate.yml@main
+    with:
+      library: iceoryx2
+      repository: ${{ github.repository }}
+      before: ${{ needs.versions.outputs.before }}
+      after: ${{ needs.versions.outputs.after }}

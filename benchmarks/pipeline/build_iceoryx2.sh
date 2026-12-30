@@ -5,7 +5,11 @@
 #                                                    reference.iceoryx2 in config.toml
 #
 # With "aarch64" on an x86_64 machine it cross-compiles for an Arm64 board (zig_tools.py fetches the linker).
-# Needs git, cargo and libclang (Ubuntu: apt install libclang-dev).  WORK: checkout folder. SCENARIO=0: without the scenario
+# Needs git, cargo and libclang (Ubuntu: apt install libclang-dev).
+#   SCENARIO=0        without the scenario    SCENARIO=current  the scenario on this version of iceoryx2
+#                     (0.11 and newer) instead of the 0.5.0 of S-CORE 1.0
+#   PROFILE=0         without the profiling binary
+#   SOURCE, EXTRA_PATCH, WORK   as in build_lola.sh
 set -euo pipefail
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
 ARCH="${2:-$(uname -m)}"
@@ -17,9 +21,7 @@ WT="${WORK:-/tmp/iceoryx2-build}/$VERSION"; mkdir -p "$(dirname "$WT")"
 PATCHES="$BENCH/lola-iceoryx2/patches/iceoryx2-$VERSION"
 [ -d "$PATCHES" ] || PATCHES="$BENCH/lola-iceoryx2/patches/iceoryx2"      # made for main, fits 0.11 and newer
 if [ ! -d "$WT" ]; then
-    git init -q "$WT"
-    git -C "$WT" fetch -q --depth 1 https://github.com/eclipse-iceoryx/iceoryx2.git "$VERSION"
-    git -C "$WT" checkout -q FETCH_HEAD
+    bash "$HERE/checkout.sh" "${SOURCE:-https://github.com/eclipse-iceoryx/iceoryx2.git}" "$VERSION" "$WT"
     git -C "$WT" apply --exclude='doc/*' --exclude=Cargo.lock "$PATCHES"/*.patch     # both change with every release
 fi
 B=benchmark-publish-subscribe-api
@@ -38,10 +40,19 @@ fi
 cd "$WT"
 "${BUILD[@]}" -p $B
 install -m 755 "target/$REL/$B" "$DEST/$B"
-CARGO_PROFILE_RELEASE_STRIP=false RUSTFLAGS="-C force-frame-pointers=yes" "${BUILD[@]}" -p $B --target-dir target-prof
-install -m 755 "target-prof/$REL/$B" "$DEST/$B-profile"
+if [ "${PROFILE:-1}" != 0 ]; then
+    CARGO_PROFILE_RELEASE_STRIP=false RUSTFLAGS="-C force-frame-pointers=yes" "${BUILD[@]}" -p $B --target-dir target-prof
+    install -m 755 "target-prof/$REL/$B" "$DEST/$B-profile"
+fi
+git rev-parse HEAD > "$DEST/REVISION"
 if [ "${SCENARIO:-1}" = 0 ]; then echo "iceoryx2 $VERSION for $ARCH is in $DEST"; exit 0; fi
-cd "$BENCH/vehicle-scenario/iceoryx2"
+SCEN="$BENCH/vehicle-scenario/iceoryx2"
+if [ "${SCENARIO:-1}" = current ]; then     # same program, with the names of the newer API
+    SCEN="$WT.scenario"; rm -rf "${SCEN:?}"; cp -r "$BENCH/vehicle-scenario/iceoryx2" "$SCEN"; rm -f "$SCEN/Cargo.lock"
+    sed -i "s#^iceoryx2 = .*#iceoryx2 = { path = \"$WT/iceoryx2\" }#" "$SCEN/Cargo.toml"
+    sed -i -f "$BENCH/vehicle-scenario/iceoryx2/current-api.sed" "$SCEN/src/main.rs"
+fi
+cd "$SCEN"
 "${BUILD[@]}" --target-dir "$(dirname "$WT")/scenario-target"
 install -m 755 "$(dirname "$WT")/scenario-target/$REL/scenario-iceoryx2" "$DEST/scenario-iceoryx2"
 echo "iceoryx2 $VERSION for $ARCH is in $DEST"

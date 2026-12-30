@@ -19,8 +19,8 @@ DEFAULT = HERE / "config.toml"
 
 
 def short(ref):
-    """A commit id as people write it; tags and branches stay as they are."""
-    return "main@" + ref[:7] if re.fullmatch(r"[0-9a-f]{40}", ref) else ref
+    """A commit id as people write it, also with a suffix like +slow; tags and branches stay as they are."""
+    return re.sub(r"^([0-9a-f]{7})[0-9a-f]{33}(?=$|\+)", r"\1", ref)
 
 
 def load(path=None, env=os.environ):
@@ -34,11 +34,17 @@ def load(path=None, env=os.environ):
     for a in cfg["gate"].get("accepted", []):
         if not a.get("reason") or "match" not in a or "max_change" not in a:
             raise ValueError("config: every [[gate.accepted]] entry needs match, max_change and reason")
-    # versions from the environment (upstream.py) win over the file
+    # versions from the environment (upstream.py, library_gate.sh) win over the file
     for side, prefix in (("reference", "REF"), ("candidate", "CAND")):
         new = {lib: env.get(f"{prefix}_{key}") or cfg[side][lib] for lib, key in (("communication", "COMM"), ("iceoryx2", "IOX"))}
         if any(cfg[side][lib] != v for lib, v in new.items()):
             cfg[side] |= new | {"name": f"LoLa {short(new['communication'])}, iceoryx2 {short(new['iceoryx2'])}"}
+        # one library alone (library_gate.sh): do not name a version of the other one
+        if env.get("ONLY") == "lola":
+            cfg[side]["name"] = f"LoLa {short(new['communication'])}"
+        elif env.get("ONLY") == "iceoryx2":
+            cfg[side]["name"] = f"iceoryx2 {short(new['iceoryx2'])}"
+    cfg["only"] = env.get("ONLY") or ""
     return cfg
 
 

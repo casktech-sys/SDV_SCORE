@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Write the results dashboard: one HTML file that works offline, plus a short Markdown report.
 
-    dashboard.py [--db results.db] [--out report] [--no-build] [--private]
+    dashboard.py [--db results.db] [--out report] [--no-build] [--private] [--results DIR]
 
 Rebuilds the database (store.py), reads the newest gate run, vehicle scenario and profile of every
 target from it, and puts the data into dashboard/template.html. Emulated targets are left out.
 --private adds the confidential Qualcomm Device Cloud results and writes to report-private/ instead,
-with a notice on the page. Both the folder and its database are git-ignored.
+with a notice on the page. --results shows only the runs in another folder (library_gate.sh). Both the folder and its database are git-ignored.
 Output: report/dashboard.html, report/report.md, report/data.json, report/csv/*.csv
 """
 import argparse
@@ -156,7 +156,7 @@ def collect(db, cfg):
         targets.append({"name": t, "label": TARGETS.get(t, t), "cpu": cpu[0], "cores": cpu[1], "date": cpu[2], "gate": gate,
                         "comparison": pairs, "sizes": sizes, "comparison_runs": n, "scenario": scenario_of(db, t),
                         "profiles": profiles_of(db, t), "releases": newest_releases(t)})
-    return {"generated": now_iso(), "reference": versions(cfg["reference"]), "candidate": versions(cfg["candidate"]), "targets": targets,
+    return {"generated": now_iso(), "reference": versions(cfg["reference"]), "candidate": versions(cfg["candidate"]), "targets": targets, "only": cfg.get("only", ""),
             "private": any(t["name"].startswith("qdc-") for t in targets), "requirements": json.loads((HERE / "dashboard" / "requirements.json").read_text()),
             "runs": db.execute("SELECT count(*) FROM runs").fetchone()[0],
             "results": db.execute("SELECT count(*) FROM results").fetchone()[0]}
@@ -169,7 +169,7 @@ def verdict(data):
              and same(t["gate"]["reference"], data["reference"]) and same(t["gate"]["candidate"], data["candidate"])]
     new, old = data["candidate"], data["reference"]
     changed = [(lib, name) for lib, name in (("communication", "LoLa"), ("iceoryx2", "iceoryx2")) if new[lib] != old[lib]] \
-        or [("communication", "LoLa")]
+        or [("iceoryx2", "iceoryx2") if data.get("only") == "iceoryx2" else ("communication", "LoLa")]
     cand, ref = (" and ".join(f"{name} {side[lib]}" for lib, name in changed) for side in (new, old))
     is_, pass_ = ("is", "passes") if len(changed) == 1 else ("are", "pass")
     if not gates:
@@ -240,12 +240,13 @@ def main(argv=None):
     ap.add_argument("--db")
     ap.add_argument("--out")
     ap.add_argument("--private", action="store_true", help="include the confidential qdc-* results")
+    ap.add_argument("--results", help="read only this results folder, and no history")
     ap.add_argument("--no-build", action="store_true", help="use the database as it is")
     a = ap.parse_args(argv)
     a.db = a.db or str(store.PRIVATE_DB if a.private else store.DEFAULT_DB)
     a.out = a.out or str(HERE / ("report-private" if a.private else "report"))
     if not a.no_build:
-        store.build(a.db, private=a.private)
+        store.build(a.db, private=a.private, **({"results": a.results, "history": Path(a.results) / "none"} if a.results else {}))
     data = collect(store.connect(a.db), config.load())
     data["verdict"] = dict(zip(("state", "headline", "detail"), verdict(data)))
     out = Path(a.out)
