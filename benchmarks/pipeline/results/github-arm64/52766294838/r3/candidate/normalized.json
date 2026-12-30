@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "run_id": "52766294838-r3-candidate",
+  "timestamp": "2026-12-30T14:47:59+00:00",
+  "host": {
+    "os": "Linux",
+    "kernel": "7.0.0-1020-azure",
+    "machine": "aarch64",
+    "cpu_model": "Neoverse-N2",
+    "logical_cpus": 4,
+    "wsl": false,
+    "python": "3.12.3"
+  },
+  "meta": {
+    "target": {
+      "name": "github-arm64",
+      "kind": "local",
+      "address": "",
+      "pin": "taskset -c 2",
+      "emulated": false
+    },
+    "cpu_core": 2,
+    "load_avg_before": [
+      1.06,
+      1.1,
+      1.08
+    ],
+    "communication_rev": "v0.8.0",
+    "iceoryx2_rev": "v0.5.0",
+    "sdv_score_rev": "eef5f42",
+    "build_config": null,
+    "iceoryx2": {
+      "payloads": [
+        "64",
+        "4096",
+        "5242880"
+      ],
+      "repeats": 5,
+      "iterations": 1000000
+    },
+    "lola_benchmarks": [
+      "lola_set_receive_handler_benchmark",
+      "lola_event_latency_benchmark",
+      "lola_method_call_benchmark",
+      "lola_allocate_send_benchmark",
+      "lola_get_new_samples_benchmark",
+      "lola_get_num_new_samples_available_benchmark"
+    ],
+    "load_avg_at_start": {
+      "lola_allocate_send_benchmark": [
+        1.05957,
+        1.09766,
+        1.08203
+      ],
+      "lola_event_latency_benchmark": [
+        1.09131,
+        1.10742,
+        1.08447
+      ],
+      "lola_get_new_samples_benchmark": [
+        1.02197,
+        1.0791,
+        1.07666
+      ],
+      "lola_get_num_new_samples_available_benchmark": [
+        1.15869,
+        1.10791,
+        1.08691
+      ],
+      "lola_method_call_benchmark": [
+        1.07715,
+        1.10352,
+        1.0835
+      ],
+      "lola_set_receive_handler_benchmark": [
+        1.06494,
+        1.10205,
+        1.08154
+      ]
+    }
+  },
+  "sources": [
+    "lola_allocate_send_benchmark.json",
+    "lola_event_latency_benchmark.json",
+    "lola_get_new_samples_benchmark.json",
+    "lola_get_num_new_samples_available_benchmark.json",
+    "lola_method_call_benchmark.json",
+    "lola_set_receive_handler_benchmark.json"
+  ],
+  "results": [
+    {
+      "id": "lola/LolaAllocateSendBenchmarkFixture/AllocateSend",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendBenchmarkFixture/AllocateSend",
+      "params": {},
+      "unit": "ns",
+      "mean": 216.309,
+      "median": 216.296,
+      "stddev": 0.325,
+      "cv": 0.0015,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+      "params": {},
+      "unit": "ns",
+      "mean": 119.678,
+      "median": 119.691,
+      "stddev": 0.04,
+      "cv": 0.00034,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+      "params": {},
+      "unit": "ns",
+      "mean": 72.898,
+      "median": 72.898,
+      "stddev": 0.012,
+      "cv": 0.00016,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaEventLatencyBenchmarkFixture/EventDeliveryLatency",
+      "library": "lola",
+      "benchmark": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency",
+      "params": {},
+      "unit": "ns",
+      "mean": 11077.552,
+      "median": 11084.958,
+      "stddev": 35.953,
+      "cv": 0.00325,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/one_way_delivery_ns",
+      "library": "lola",
+      "benchmark": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/one_way_delivery_ns",
+      "params": {},
+      "unit": "ns",
+      "mean": 9028.74,
+      "median": 9031.93,
+      "stddev": 29.126,
+      "cv": 0.00323,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples",
+      "library": "lola",
+      "benchmark": "LolaGetNewSamplesBenchmarkFixture/GetNewSamples",
+      "params": {},
+      "unit": "ns",
+      "mean": 145.987,
+      "median": 145.984,
+      "stddev": 0.107,
+      "cv": 0.00073,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable",
+      "library": "lola",
+      "benchmark": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable",
+      "params": {},
+      "unit": "ns",
+      "mean": 92.577,
+      "median": 92.548,
+      "stddev": 0.145,
+      "cv": 0.00157,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaMethodCallBenchmarkFixture/MethodCallRoundTrip",
+      "library": "lola",
+      "benchmark": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip",
+      "params": {},
+      "unit": "ns",
+      "mean": 139.069,
+      "median": 139.102,
+      "stddev": 0.136,
+      "cv": 0.00098,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler",
+      "library": "lola",
+      "benchmark": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler",
+      "params": {},
+      "unit": "ns",
+      "mean": 517.395,
+      "median": 517.407,
+      "stddev": 0.147,
+      "cv": 0.00028,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler",
+      "library": "lola",
+      "benchmark": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler",
+      "params": {},
+      "unit": "ns",
+      "mean": 470.451,
+      "median": 470.457,
+      "stddev": 0.346,
+      "cv": 0.00074,
+      "min": null,
+      "max": null,
+      "samples": 10
+    }
+  ]
+}

@@ -275,6 +275,15 @@ No board has a baseline yet; `pipeline.sh` prints the `make_baseline.py` command
 
 ## Results so far
 
+### 30 Dec 2026: gate run on GitHub runners, LoLa v0.8.0 against v0.7.0 (S-CORE 1.0)
+
+[`results/github-x86_64/52766294838`](results/github-x86_64/52766294838/gate.md) (Xeon 8573C) and
+[`results/github-arm64/52766294838`](results/github-arm64/52766294838/gate.md) (Neoverse-N2), 3 rounds.
+The control moved in 0 of 58 benchmarks on both machines. AllocateOnly is slower by 14.8 % (x86-64) and
+12.1 % (Arm64) and AllocateSend by 5.8 % on Arm64; `config.toml` lists them as known (commit ece42e28), so
+the gate passes. GetNewSamples on x86-64 is 7.0 % slower in the median, inside its wider noise band: worth watching.
+No message was lost in the load scenario.
+
 ### 22 Dec 2026: S-CORE 1.0 baseline on this laptop (idle WSL2, core 2)
 
 Five runs, [`results/wsl2-x86_64/20261222-0940..0952`](results/wsl2-x86_64). The first run started

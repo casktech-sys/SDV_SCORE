@@ -32,6 +32,8 @@ TARGETS = {  # order and names on the page; other targets follow under their own
 SHORT = {"AllocateSend": "Allocate and send", "AllocateOnly": "Allocate", "SendOnly": "Send",
          "GetNumNewSamplesAvailable": "Count new samples",
          "one_way_delivery_ns": "Event delivery, one way", "EventDeliveryLatency": "Event delivery"}
+CASES = ["idle", "busy", "slow_sub", "crash_sub", "crash_pub"]
+TOPICS = ["camera", "radar", "state", "diag"]
 LIKE_FOR_LIKE = {"Allocate / loan", "Send", "Allocate + Send"}
 
 
@@ -67,8 +69,12 @@ def gate_of(db, target):
     rows = [dict(r) for r in db.execute("SELECT * FROM gate_rows WHERE target=? AND run_id=?", (target, run))]
     for r in rows:
         r["label"] = label(r["id"])
+        # not flagged, because this benchmark scatters more than others, but the shift was there in every round
+        r["watch"] = r["status"] == "ok" and (r["change_min"] or 0) > 0.05 and abs(r["control_change"] or 0) < 0.02
+        if r["watch"]:
+            r["reason"] = "More than 5 % slower in every round, but inside the wider noise band of this benchmark. Worth watching."
         r.pop("target"), r.pop("run_id")
-    rows.sort(key=lambda r: (ORDER.index(r["status"]), -(r["change_median"] or 0)))
+    rows.sort(key=lambda r: (ORDER.index(r["status"]), not r["watch"], -(r["change_median"] or 0)))
     return g | {"rows": rows, "reference": json.loads(g["reference"]), "candidate": json.loads(g["candidate"])}
 
 
@@ -103,6 +109,7 @@ def scenario_of(db, target):
         return None
     rows = [dict(r) for r in db.execute("SELECT library, load_case, topic, p50_us, p95_us, p99_us, max_us, expected, lost, "
                                         "not_sent, damaged, rounds, failed_rounds FROM scenario WHERE target=? AND run_id=?", (target, run))]
+    rows.sort(key=lambda r: (CASES.index(r["load_case"]), TOPICS.index(r["topic"]), r["library"] != "lola"))
     rec = [dict(r) for r in db.execute("SELECT library, load_case, process, round, ms FROM recovery WHERE target=? AND run_id=?",
                                        (target, run))]
     return {"run_id": run, "rows": rows, "recovery": rec}
@@ -165,9 +172,11 @@ def verdict(data):
     if "undecided" in states:
         return "undecided", f"This run cannot judge LoLa {cand}", "The reference differed from itself in too many benchmarks. Repeat it on a quieter machine."
     known = listed("accepted")
+    watch = [f"{r['label']} on {short(t)} ({r['change_median'] * 100:+.0f} %)" for t, g in gates for r in g["rows"] if r["watch"]]
+    watch = f" Worth watching: {', '.join(watch)}." if watch else ""
     if known:
-        return "pass", f"LoLa {cand} passes, with {count(len(known), 'known slowdown')}", say(known)
-    return "pass", f"LoLa {cand} is as fast as {ref}", "No benchmark is slower in every round on any machine."
+        return "pass", f"LoLa {cand} passes, with {count(len(known), 'known slowdown')}", say(known) + watch
+    return "pass", f"LoLa {cand} is as fast as {ref}", "No benchmark is outside its noise band in every round on any machine." + watch
 
 
 def markdown(data):
@@ -182,7 +191,7 @@ def markdown(data):
             out += ["", f"Gate: **{g['verdict']}**, {g['rounds']} rounds. The reference measured against itself: "
                     f"{g['control_false_alarms']} of {g['control_benchmarks']} benchmarks moved.", "",
                     "| Status | Benchmark | Reference ns | Candidate ns | Change |", "|---|---|---:|---:|---:|"]
-            out += [f"| {r['status']} | {r['label']} | {num(r['reference_ns'])} | {num(r['candidate_ns'])} | "
+            out += [f"| {'watch' if r['watch'] else r['status']} | {r['label']} | {num(r['reference_ns'])} | {num(r['candidate_ns'])} | "
                     + ("-" if r["change_median"] is None else f"{r['change_median'] * 100:+.1f} %") + " |" for r in g["rows"]]
         if t["comparison"]:
             out += ["", "| API (median ns) | LoLa | iceoryx2 | Like for like |", "|---|---:|---:|---|"]

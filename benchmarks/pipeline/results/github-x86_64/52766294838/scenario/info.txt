@@ -1,0 +1,6 @@
+uname: Linux 7.0.0-1020-azure x86_64
+cores: 4
+duration_s: 20
+hold_ms: 200
+prefix: 
+loadavg_before: 3.39 1.23 0.50 1/251 6582
