@@ -34,8 +34,8 @@ jobs:
           SCENARIO: ${{ matrix.side == 'reference' && '1' || '0' }}
         run: |
           tag=$(python3 benchmarks/pipeline/config.py get ${{ matrix.side }}.communication)
-          bash benchmarks/pipeline/build_lola.sh "$tag" ${{ matrix.arch }} out/lola
-          tar -C out -czf lola.tar.gz lola
+          bash benchmarks/pipeline/build_lola.sh "$tag" ${{ matrix.arch }} out
+          tar -C out -czf lola.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
           name: lola-${{ matrix.side }}-${{ matrix.arch }}
@@ -72,33 +72,32 @@ jobs:
           lscpu | grep -E "Model name|^CPU\(s\)"; free -h | head -2
       - name: Build iceoryx2
         run: bash benchmarks/pipeline/build_iceoryx2.sh bin/iceoryx2
-      - name: Vehicle scenario
-        working-directory: benchmarks/vehicle-scenario
+      - name: Load scenario, profile, gate and dashboard
+        run: RUN_ID=$GITHUB_RUN_ID bash benchmarks/pipeline/full_run.sh "$TARGET_NAME"
+      - name: Results as text, to copy them out of the log
+        if: always()
+        working-directory: benchmarks/pipeline/results/${{ matrix.target }}
         run: |
-          eval "$(python3 ../pipeline/config.py env)"
-          OUT=../pipeline/results/$TARGET_NAME/$GITHUB_RUN_ID/scenario
-          DURATION=$SCENARIO_DURATION ROUNDS=$SCENARIO_ROUNDS IOX_BIN=$BIN/iceoryx2/scenario-iceoryx2 \
-            LOLA_BIN=$BIN/reference/lola/scenario_lola sh run_scenario.sh /tmp/scenario $SCENARIO_CASES
-          python3 analyze.py /tmp/scenario
-          mkdir -p "$OUT" && cp /tmp/scenario/{results.json,report.md,info.txt} "$OUT/"
-      - name: Profile
-        working-directory: benchmarks/pipeline
-        run: |
-          REF_LOLA=$BIN/reference/lola CAND_LOLA=$BIN/candidate/lola \
-            IOX_PROF_BIN=$BIN/iceoryx2/benchmark-publish-subscribe-api-profile \
-            OUT=results/$TARGET_NAME/$GITHUB_RUN_ID/profile bash profile.sh
-      - name: Measure and decide
-        working-directory: benchmarks/pipeline
-        run: |
-          RUN_ID=$GITHUB_RUN_ID REF_LOLA=$BIN/reference/lola CAND_LOLA=$BIN/candidate/lola \
-            IOX_BIN=$BIN/iceoryx2/benchmark-publish-subscribe-api bash ab_run.sh
+          # base64 -d | tar -xJ in results/<target> puts them back
+          find "$GITHUB_RUN_ID" \( -name '*.json' -path '*/r[0-9]*/normalized.json' -o -name 'gate.*' -o -name '*.folded' \
+            -o -path '*/scenario/*' \) -print0 | tar --null -T - -cJf /tmp/results.tar.xz
+          echo "BEGIN-RESULTS"; base64 -w 1000 /tmp/results.tar.xz; echo "END-RESULTS"
       - name: Summary
         if: always()
         working-directory: benchmarks/pipeline
-        run: cat results/$TARGET_NAME/$GITHUB_RUN_ID/{gate.md,scenario/report.md} >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          for f in gate.md scenario/report.md; do
+            [ ! -f "results/$TARGET_NAME/$GITHUB_RUN_ID/$f" ] || cat "results/$TARGET_NAME/$GITHUB_RUN_ID/$f" >> "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: results-${{ matrix.target }}
           path: benchmarks/pipeline/results/${{ matrix.target }}/${{ github.run_id }}
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dashboard-${{ matrix.target }}
+          path: benchmarks/pipeline/report
           retention-days: 90

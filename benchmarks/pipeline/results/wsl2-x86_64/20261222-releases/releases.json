@@ -1,0 +1,114 @@
+{
+ "date": "2026-12-22",
+ "target": "wsl2-x86_64",
+ "rounds": 3,
+ "method": "same benchmark source, GCC 12.2 and flags for every release, interleaved",
+ "releases": [
+  {
+   "communication": "v0.1.3",
+   "score": "0.6",
+   "median_ns": {
+    "lola/LolaAllocateSendBenchmarkFixture/AllocateSend": 7280.8,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly": 278.7,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly": 114.9,
+    "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples": 638.9,
+    "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable": 837.7
+   },
+   "step": []
+  },
+  {
+   "communication": "v0.2.1",
+   "score": "0.7",
+   "median_ns": {
+    "lola/LolaAllocateSendBenchmarkFixture/AllocateSend": 452.8,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly": 104.4,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly": 83.7,
+    "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples": 468.2,
+    "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable": 222.5
+   },
+   "step": [
+    "lola/LolaAllocateSendBenchmarkFixture/AllocateSend",
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+    "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples",
+    "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable"
+   ]
+  },
+  {
+   "communication": "v0.3.0",
+   "score": "0.8",
+   "median_ns": {
+    "lola/LolaAllocateSendBenchmarkFixture/AllocateSend": 469.2,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly": 106.9,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly": 85.6,
+    "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples": 371.7,
+    "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable": 222.2
+   },
+   "step": [
+    "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples"
+   ]
+  },
+  {
+   "communication": "v0.4.0",
+   "score": "0.9",
+   "median_ns": {
+    "lola/LolaAllocateSendBenchmarkFixture/AllocateSend": 470.4,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly": 116.0,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly": 86.4,
+    "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples": 373.1,
+    "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable": 223.4
+   },
+   "step": [
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly"
+   ]
+  },
+  {
+   "communication": "v0.6.0",
+   "score": "0.10",
+   "median_ns": {
+    "lola/LolaAllocateSendBenchmarkFixture/AllocateSend": 288.3,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly": 132.0,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly": 75.4,
+    "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples": 145.3,
+    "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable": 126.8
+   },
+   "step": [
+    "lola/LolaAllocateSendBenchmarkFixture/AllocateSend",
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+    "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples",
+    "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable"
+   ]
+  },
+  {
+   "communication": "v0.7.0",
+   "score": "1.0",
+   "median_ns": {
+    "lola/LolaAllocateSendBenchmarkFixture/AllocateSend": 257.4,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly": 88.5,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly": 65.8,
+    "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples": 147.2,
+    "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable": 122.1
+   },
+   "step": [
+    "lola/LolaAllocateSendBenchmarkFixture/AllocateSend",
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly"
+   ]
+  },
+  {
+   "communication": "v0.8.0",
+   "score": null,
+   "median_ns": {
+    "lola/LolaAllocateSendBenchmarkFixture/AllocateSend": 273.6,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly": 101.0,
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly": 66.0,
+    "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples": 153.6,
+    "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable": 127.5
+   },
+   "step": [
+    "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly"
+   ]
+  }
+ ]
+}

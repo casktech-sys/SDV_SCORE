@@ -1,0 +1,5 @@
+uname: Linux WSL2 x86_64
+cores: 24
+duration_s: 20
+date: 2026-12-22
+source: rounded figures from vehicle-scenario/RESULTS.md, the records stayed on the laptop

@@ -6,10 +6,29 @@ compares each run with a baseline of the same target and flags regressions, and 
 iceoryx2 table. It runs on this machine, on a board over ssh or adb, or under qemu.
 Python 3 standard library only.
 
+**Start here:** [`GETTING_STARTED.md`](GETTING_STARTED.md) goes from an empty machine to the dashboard,
+[`EXTENDING.md`](EXTENDING.md) adds a benchmark, a library or a machine.
+
 Everything stays in this repository. Nothing here opens merge requests or pushes to
 eclipse-score or eclipse-iceoryx.
 
-## Flow
+## The gate: is a new release slower?
+
+```
+config.toml          versions, core, rounds, accepted slowdowns
+full_run.sh          build, load scenario, profile, gate, dashboard
+  ab_run.sh          reference, control (the reference again) and candidate in turn, several rounds
+  gate.py            pass / fail / too noisy to decide     -> results/<target>/<run_id>/gate.{json,md}
+  profile.sh         perf and flamegraphs                   -> results/<target>/<run_id>/profile/
+  store.py           all results in SQLite, CSV export      -> results.db
+  dashboard.py       one HTML file that works offline       -> report/dashboard.html
+```
+
+`.github/workflows/benchmark-regression.yml` does the same on GitHub's x86-64 and Arm64 runners when
+`config.toml` changes. A benchmark fails the gate only if it is outside its noise band in every round
+while the control was quiet.
+
+## Flow of a single run
 
 ```
 run_benchmarks.sh ──> results/<target>/<run_id>/       raw: lola_*.json (+ .log), iox2_api_p<P>_r<n>.log, meta.json
@@ -350,14 +369,17 @@ Framework):
 
 | Requirement | Status |
 |---|---|
-| 4. Data pipeline: run benchmarks, parse results, one format, keep history | `run_benchmarks.sh`, `parse_*_results.py`, `normalize.py`, `history/runs.jsonl` |
-| 5. Regression detection: baseline, thresholds, report, CI-usable exit code | `detect_regression.py`, `make_baseline.py`, `baseline/<target>/`, reports in each results folder |
-| Library comparison (LoLa vs iceoryx2) | `compare_libraries.py` |
-| Target platforms | board mode (ssh/adb/qemu), per-target baselines, aarch64 cross-build |
-| CI | `.github/workflows/benchmark-pipeline-selftest.yml` runs the self-tests only (no Bazel in CI) |
+| 1. iceoryx2 micro-benchmarks | `../lola-iceoryx2/patches/iceoryx2-v0.5.0` |
+| 2. LoLa micro-benchmarks | `../lola-iceoryx2/patches/communication` and three upstream benchmarks |
+| 3. Load and macro benchmarks | [`../vehicle-scenario`](../vehicle-scenario), with P50, P95 and P99 of every message |
+| 4. Data pipeline | `config.toml`, `run_benchmarks.sh`, `normalize.py`, `store.py` (SQLite, CSV), `history/runs.jsonl` |
+| 5. Regression detection in CI | `ab_run.sh`, `gate.py`, `.github/workflows/benchmark-regression.yml` on x86-64 and Arm64; `detect_regression.py` against a stored baseline |
+| 6. Profiling and flamegraphs | `profile.sh`, `flamegraph.py`, both libraries |
+| 7. Documentation | `GETTING_STARTED.md`, `EXTENDING.md`, this file |
+| 8. PCAPNG capture | left out on purpose: a debugging aid, it does not help to find a slowdown |
 
-Not covered yet: a dashboard over the history (the February notebook draws one from mock data),
-SQLite storage, a run on real Arm hardware, QNX, and benchmark runs in CI on a dedicated machine.
+Not covered: QNX (its non-commercial licence does not allow publishing results) and a dedicated
+machine for CI. The GitHub runners are shared virtual machines, which is why every run carries a control.
 
 ## Origin of the files
 
@@ -381,6 +403,12 @@ criterion benchmark; the iceoryx2 API benchmark prints text and is parsed by
 
 | File | Purpose |
 |---|---|
+| `config.toml`, `config.py` | the settings of all scripts |
+| `full_run.sh`, `build_lola.sh`, `build_iceoryx2.sh` | everything in one command, and the builds |
+| `ab_run.sh`, `gate.py` | reference, control and candidate in turn, and the decision |
+| `profile.sh`, `flamegraph.py` | perf recording, folded stacks, flamegraph SVG |
+| `store.py` | SQLite database and CSV export |
+| `dashboard.py`, `dashboard/` | HTML dashboard and Markdown report |
 | `run_benchmarks.sh` | runs the benchmarks locally, on a board (ssh/adb) or under qemu; writes raw results and `meta.json` |
 | `pipeline.sh` | run → normalize → history → comparison → regression check against `baseline/<target>/` |
 | `benchlib.py` | schema, statistics, host info, history helpers |

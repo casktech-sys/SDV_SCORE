@@ -50,7 +50,8 @@ def decide(reference, control, candidate, thresholds, accepted=(), candidate_ver
             continue  # library not part of the candidate, or a benchmark the reference does not have
         row = {k: r[k] for k in ("id", "library", "change_median", "change_min", "change_max", "note")}
         row |= {"reference_ns": r["a_median"], "candidate_ns": r["b_median"],
-                "control_change": c["change_median"], "control_verdict": c["verdict"], "reason": ""}
+                "control_change": c["change_median"], "control_min": c["change_min"],
+                "control_max": c["change_max"], "control_verdict": c["verdict"], "reason": ""}
         if r["verdict"] == "incomplete":
             gone = "missing" in r["statuses"]
             row["status"] = "missing" if gone else "ok"

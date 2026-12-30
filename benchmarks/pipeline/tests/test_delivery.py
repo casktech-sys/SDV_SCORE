@@ -1,0 +1,136 @@
+"""Tests for config.py, gate.py, flamegraph.py, store.py and dashboard.py."""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE))
+import config  # noqa: E402
+import dashboard  # noqa: E402
+import flamegraph  # noqa: E402
+import gate  # noqa: E402
+import store  # noqa: E402
+from benchlib import make_result, make_run, save_json  # noqa: E402
+
+TH = {"default": 0.05, "cv_factor": 2.0, "min_abs_ns": 1.0}
+
+
+def run(values, run_id="r", target="t1", tag="v1"):
+    res = [make_result("lola", n, samples=[v, v * 1.001, v * 0.999]) for n, v in values.items()]
+    return make_run(res, run_id=run_id, timestamp="2026-12-30T10:00:00+00:00", host={"cpu_model": "cpu", "logical_cpus": 4},
+                    meta={"target": {"name": target}, "communication_rev": tag, "iceoryx2_rev": "v0.5.0"})
+
+
+def decide(ref, ctrl, cand, **kw):
+    return gate.decide([run(r) for r in ref], [run(r) for r in ctrl], [run(r) for r in cand], TH, **kw)
+
+
+class Config(unittest.TestCase):
+    def test_file_is_valid_and_environment_wins(self):
+        cmd = [sys.executable, str(HERE / "config.py"), "env"]
+        script = f'eval "$({" ".join(cmd)})"; echo "$CPU_CORE $REF_COMM"'
+        out = subprocess.run(["bash", "-c", script], env={**os.environ, "CPU_CORE": "7"}, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout.split(), ["7", config.load()["reference"]["communication"]])
+
+
+class Gate(unittest.TestCase):
+    def status(self, g, name):
+        return next(r for r in g["rows"] if r["id"] == f"lola/{name}")["status"]
+
+    def test_same_speed_passes(self):
+        g = decide([{"a": 100}] * 3, [{"a": 101}] * 3, [{"a": 99}] * 3)
+        self.assertEqual((g["verdict"], self.status(g, "a")), ("pass", "ok"))
+
+    def test_slower_in_every_round_fails_but_two_of_three_does_not(self):
+        same = [{"a": 100, "b": 100}] * 3
+        g = decide(same, same, [{"a": 120, "b": 120}, {"a": 120, "b": 120}, {"a": 120, "b": 100}])
+        self.assertEqual(g["verdict"], "fail")
+        self.assertEqual((self.status(g, "a"), self.status(g, "b")), ("regression", "ok"))
+
+    def test_known_slowdown_is_accepted_only_up_to_its_limit_and_for_its_version(self):
+        same = [{"a": 100}] * 3
+        known = [{"match": "lola/a", "candidate": "v2", "max_change": 0.3, "reason": "known"}]
+        verdict = lambda ns, version: decide(same, same, [{"a": ns}] * 3, accepted=known, candidate_version=version)["verdict"]
+        self.assertEqual([verdict(120, "v2"), verdict(140, "v2"), verdict(120, "v3")], ["pass", "fail", "fail"])
+
+    def test_noisy_control_blames_the_machine(self):
+        g = decide([{"a": 100}] * 3, [{"a": 120}] * 3, [{"a": 120}] * 3)
+        self.assertEqual((g["verdict"], self.status(g, "a")), ("undecided", "undecided"))
+
+    def test_missing_benchmark_fails_and_zero_does_not(self):
+        same = [{"a": 100, "z": 0}] * 3
+        self.assertEqual(self.status(decide(same, same, [{"a": 100, "z": 0}] * 3), "z"), "ok")
+        self.assertEqual(decide(same, same, [{"z": 0}] * 3)["verdict"], "fail")
+
+    def test_command_line_exit_status(self):
+        for ns, status in ((100, 0), (150, 1)):
+            with tempfile.TemporaryDirectory() as d:
+                for r in (1, 2, 3):
+                    for v in ("reference", "control", "candidate"):
+                        save_json(run({"a": ns if v == "candidate" else 100}), Path(d, f"r{r}", v, "normalized.json"))
+                p = subprocess.run([sys.executable, str(HERE / "gate.py"), d], capture_output=True, text=True)
+                self.assertEqual(p.returncode, status, p.stderr)
+                self.assertTrue(Path(d, "gate.md").exists())
+
+
+class Flamegraph(unittest.TestCase):
+    PERF = ("bench 12 1.0: 1 cpu-clock:\n\t  55 ns::Leaf<int>::run(int)+0x5 (/bin/bench)\n\t  44 main+0x1 (/bin/bench)\n\n"
+            "bench 12 1.1: 1 cpu-clock:\n\t  44 main+0x9 (/bin/bench)\n\n")
+
+    def test_fold_and_own_time(self):
+        stacks = flamegraph.fold(self.PERF.splitlines())
+        self.assertEqual(dict(stacks), {("main", "Leaf::run"): 1, ("main",): 1})
+        self.assertEqual(flamegraph.self_time(stacks)["main"], 1)
+        self.assertIn("Leaf::run", flamegraph.to_svg(stacks, "t"))
+
+    def test_shorten(self):
+        self.assertEqual(flamegraph.shorten("<a::b::Pub<T> as a::Send>::send::h0123456789abcdef"), "Pub::send")
+        self.assertEqual(flamegraph.shorten("void x::y::Z<int, W<2>>::f(int const&) const"), "Z::f")
+
+
+class StoreAndDashboard(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.tag = config.load()["reference"]["communication"]
+        names = {"F/AllocateSend": 200, "F/AllocateOnly": 100}
+        for target in ("t1", "qdc-board"):
+            folder = self.dir / "results" / target / "100"
+            for r in (1, 2, 3):
+                for v in ("reference", "control", "candidate"):
+                    n = {**names, "F/AllocateOnly": 150} if v == "candidate" else names
+                    save_json(run(n, f"100-r{r}-{v}", target, self.tag), folder / f"r{r}" / v / "normalized.json")
+            subprocess.run([sys.executable, str(HERE / "gate.py"), str(folder)], capture_output=True, check=False)
+            (folder / "profile").mkdir()
+            (folder / "profile" / "lola-reference.folded").write_text("main;</script>x 3\nmain 1\n")
+        self.db = self.dir / "x.db"
+        self.counts = store.build(self.db, self.dir / "results", self.dir / "none.jsonl")
+
+    def test_store_keeps_everything_but_confidential_targets(self):
+        self.assertEqual((self.counts["runs"], self.counts["gates"], self.counts["results"]), (9, 1, 18))
+        db = store.connect(self.db)
+        self.assertEqual([r[0] for r in db.execute("SELECT DISTINCT target FROM runs")], ["t1"])
+        store.export_csv(self.db, self.dir / "csv")
+        self.assertEqual(len((self.dir / "csv" / "results.csv").read_text().splitlines()), 19)
+
+    def test_dashboard_names_the_slow_benchmark_and_embeds_data_safely(self):
+        data = dashboard.collect(store.connect(self.db), config.load())
+        data["verdict"] = dict(zip(("state", "headline", "detail"), dashboard.verdict(data)))
+        self.assertEqual(data["verdict"]["state"], "fail")
+        self.assertIn("Allocate: +50 % on t1", data["verdict"]["detail"])
+        page = dashboard.render(data)
+        payload = re.search(r'<script id="data" type="application/json">(.*?)</script>', page, re.S).group(1)
+        self.assertEqual(json.loads(payload)["targets"][0]["profiles"]["lola-reference"]["samples"], 4)
+        self.assertNotIn("__DATA__", page)
+        self.assertNotRegex(page, r'(src|href)="https?://')
+        self.assertIn("| regression | Allocate |", dashboard.markdown(data))
+
+
+if __name__ == "__main__":
+    unittest.main()
