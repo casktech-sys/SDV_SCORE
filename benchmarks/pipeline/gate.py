@@ -7,7 +7,7 @@ A benchmark counts as slower only if it is outside its noise band in EVERY round
 (compare_versions.py). Before that, the control (the reference measured twice) is checked the same
 way: a benchmark that moved there as well cannot be judged on this machine.
 
-    regression     slower in every round, and the control was quiet         -> fails the gate
+    regression     slower in every round by at least min_change (config.toml), and the control was quiet  -> fails the gate
     accepted       a regression listed in config.toml, still within max_change
     undecided      the control moved too                                     -> fails nothing, is reported
     improved, ok
@@ -39,7 +39,7 @@ def accepted_entry(rid, version, change, entries):
     return None
 
 
-def decide(reference, control, candidate, thresholds, accepted=(), candidate_version=None):
+def decide(reference, control, candidate, thresholds, accepted=(), candidate_version=None, min_change=0.0):
     """Each of the first three is a list of normalized runs, one per round, in the same order."""
     def pairs(other):
         return compare_pairs(list(zip(reference, other)), thresholds.get("default", 0.05),
@@ -65,7 +65,7 @@ def decide(reference, control, candidate, thresholds, accepted=(), candidate_ver
             row["reason"] = "the reference differs from itself on this machine"
         elif r["verdict"] == "slower in all pairs":
             e = accepted_entry(r["id"], candidate_version, r["change_max"], accepted)
-            row["status"] = "accepted" if e else "regression"
+            row["status"] = "accepted" if e else "regression" if r["change_median"] >= min_change else "ok"
             if e:
                 row["reason"], row["evidence"] = e["reason"], e.get("evidence", "")
         elif r["verdict"] == "faster in all pairs":
@@ -124,7 +124,7 @@ def main(argv=None):
         return 2
     g = decide(runs["reference"], runs["control"], runs["candidate"],
                load_json(config.HERE / cfg["gate"]["thresholds"]), cfg["gate"].get("accepted", []),
-               cfg["candidate"]["communication"])
+               cfg["candidate"]["communication"], cfg["gate"].get("min_change", 0.0))
     first = runs["reference"][0]
     g |= {"run_id": d.resolve().name, "timestamp": first["timestamp"], "rounds": len(rounds),
           "target": (first["meta"].get("target") or {}).get("name"), "host": first["host"],

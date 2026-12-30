@@ -50,6 +50,9 @@ iceoryx2_payload = 64
 
 [gate]
 thresholds = "baseline/thresholds.json"
+# Only a slowdown of at least this much stops a change. Without any change in the measured code, a new build alone
+# moved LoLa benchmarks by up to 8 %, because the compiler placed the code elsewhere. Smaller ones are shown as "Watch".
+min_change = 0.10
 
 # A known slowdown does not fail the gate, but it stays visible in every report. It fails again
 # when it grows beyond max_change.

@@ -91,6 +91,7 @@ footer{margin:56px 0 0;border-top:1px solid var(--line);padding:20px 0 44px;font
 <section id="s-method"><h2>How to read these numbers</h2><ul class="method">
 <li>Three versions run in turn in every round: the reference, the reference again as a control, and the candidate. The order flips every second round, so slow drift of the machine hits all three.</li>
 <li>A benchmark is slower only if it is outside its noise band in every round. The band is 5 % or twice the spread of the reference, whichever is larger. Values that iceoryx2 derives by subtraction get a wider band.</li>
+<li>A slowdown stops a change from 10 % on. Smaller ones are marked Watch, because a new build alone can move a benchmark by several percent: the compiler places the same code elsewhere in memory.</li>
 <li>If the control moves as well, the machine cannot judge that benchmark, and the page says so.</li>
 <li>Compare numbers from the same machine only. GitHub runners are shared virtual machines, so their absolute numbers vary from day to day.</li>
 <li>The micro-benchmarks report medians of repeated averages. True P95 and P99 values come from the load scenario, where every single message is timed.</li>
@@ -239,7 +240,7 @@ function all(){const V=T.gate||D,K=D.only==="iceoryx2"?"iceoryx2":"communication
 // the check of one change in one library: only what was measured for it
 const COMPARE=D.only==="comparison";
 if(D.only)for(const s of COMPARE?["gate","hist","flame","req"]:["libs","hist","flame","req"]){$("#s-"+s).remove();$(`nav a[href="#s-${s}"]`).remove()}
-if(COMPARE)document.querySelectorAll("#s-method li:nth-child(-n+3)").forEach(e=>e.remove());     // they explain the gate
+if(COMPARE)document.querySelectorAll("#s-method li:nth-child(-n+4)").forEach(e=>e.remove());     // they explain the gate
 head();if(!D.only)req();all();let w=innerWidth;addEventListener("resize",()=>{if(w!==innerWidth){w=innerWidth;if(!D.only)prof()}});
 </script>
 </body>

@@ -77,7 +77,7 @@ def gate_of(db, target):
         # not flagged, because this benchmark scatters more than others, but the shift was there in every round
         r["watch"] = r["status"] == "ok" and (r["change_min"] or 0) > 0.05 and abs(r["control_change"] or 0) < 0.02
         if r["watch"]:
-            r["reason"] = "More than 5 % slower in every round, but inside the wider noise band of this benchmark. Worth watching."
+            r["reason"] = "More than 5 % slower in every round, but not enough to stop a change: a new build alone can do this. Worth watching."
         r.pop("target"), r.pop("run_id")
     rows.sort(key=lambda r: (ORDER.index(r["status"]), not r["watch"], -(r["change_median"] or 0)))
     return g | {"rows": rows, "reference": versions(json.loads(g["reference"])), "candidate": versions(json.loads(g["candidate"]))}

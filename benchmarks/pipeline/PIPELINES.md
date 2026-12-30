@@ -43,7 +43,7 @@ SOURCE=~/iceoryx2 bash library_gate.sh iceoryx2 main my-branch       # or: lola 
 | 2 Functional tests | the library's own tests of the communication part, on the changed code as it is | a test fails |
 | 3 Integration tests | eight processes exchange camera, radar, state and diagnosis data; one sender is killed and restarted | a process fails, a message is damaged, data does not come back, or more than 1 % of a topic is lost |
 | 4 Benchmark | before, before again as a control, and after, measured in turn in three rounds, on x86-64 and Arm64 | a benchmark cannot run |
-| 5 Gate | the decision over both machines | a benchmark is slower in every round, or missing |
+| 5 Gate | the decision over both machines | a benchmark is at least 10 % slower and outside its noise band in every round, or missing |
 | 6 Report | one dashboard for this change; it is written when the gate says no as well | |
 
 Stage 2 runs `//score/mw/com/impl:all` and `//score/mw/com/impl/bindings/lola:all` for LoLa, and the packages
@@ -66,9 +66,10 @@ skipped check as passed.
 
 ## What it does not see
 
-- Changes below the noise band: 5 %, or twice the spread of the benchmark if that is more.
-- A small slowdown can come from the place where the compiler puts the code and not from what the code does. The control
-  cannot show that, because it is the same binary. Look at the profile before blaming a commit for a few percent.
+- Slowdowns below 10 % do not stop a change (`min_change` in [config.toml](config.toml)). From 5 % on the report marks them "Watch".
+  The reason: a new build alone can move a benchmark by several percent, because the compiler places the same code
+  elsewhere in memory. LoLa 925a2c4 looked 7.5 % slower than v0.8.0 in one run, with no change in the measured code. The
+  control cannot show this, because it is the same binary. LoLa is therefore also built with fixed alignment.
 - QNX. GitHub has no QNX machines. Linux boards are measured with [`board_run.sh`](GETTING_STARTED.md#3-measure-on-a-board).
 - A change that renames a function used by the benchmarks stops in stage 1. The benchmarks then need the new name first.
 

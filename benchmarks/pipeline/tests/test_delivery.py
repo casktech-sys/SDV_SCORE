@@ -102,6 +102,11 @@ class Gate(unittest.TestCase):
         wild = [{"a": 130, "b": 70}, {"a": 70, "b": 130}, {"a": 100, "b": 100}]
         self.assertEqual(decide(same, wild, same)["verdict"], "undecided")
 
+    def test_small_slowdown_does_not_stop_a_change(self):
+        same = [{"a": 100, "b": 100}] * 3
+        g = decide(same, same, [{"a": 108, "b": 112}] * 3, min_change=0.1)
+        self.assertEqual((self.status(g, "a"), self.status(g, "b")), ("ok", "regression"))
+
     def test_missing_benchmark_fails_and_zero_does_not(self):
         same = [{"a": 100, "z": 0}] * 3
         self.assertEqual(self.status(decide(same, same, [{"a": 100, "z": 0}] * 3), "z"), "ok")
