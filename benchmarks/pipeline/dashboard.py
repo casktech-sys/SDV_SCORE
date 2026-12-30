@@ -30,7 +30,8 @@ TARGETS = {  # order and names on the page; other targets follow under their own
     "wsl2-x86_64": "x86-64 laptop (WSL2)",
 }
 SHORT = {"AllocateSend": "Allocate and send", "AllocateOnly": "Allocate", "SendOnly": "Send",
-         "GetNumNewSamplesAvailable": "Count new samples"}
+         "GetNumNewSamplesAvailable": "Count new samples",
+         "one_way_delivery_ns": "Event delivery, one way", "EventDeliveryLatency": "Event delivery"}
 LIKE_FOR_LIKE = {"Allocate / loan", "Send", "Allocate + Send"}
 
 
@@ -45,6 +46,11 @@ def label(rid):
         return SHORT[parts[-1]]
     words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", parts[-1]).split()
     return " ".join([words[0]] + [w.lower() for w in words[1:]])
+
+
+def count(n, noun):
+    word = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] if n < 10 else str(n)
+    return f"{word} {noun}{'' if n == 1 else 's'}"
 
 
 def newest(db, table, target):
@@ -155,14 +161,12 @@ def verdict(data):
         for t, r in rows) + "." for name, rows in list(found.items())[:4])
     if "fail" in states:
         bad = listed("regression") | listed("missing")
-        n = len(bad)
-        return "fail", f"LoLa {cand} is slower than {ref} in {n} benchmark{'s' if n != 1 else ''}", say(bad)
+        return "fail", f"LoLa {cand} is slower than {ref} in {count(len(bad), 'benchmark')}", say(bad)
     if "undecided" in states:
         return "undecided", f"This run cannot judge LoLa {cand}", "The reference differed from itself in too many benchmarks. Repeat it on a quieter machine."
     known = listed("accepted")
     if known:
-        n = len(known)
-        return "pass", f"LoLa {cand} passes, with {n} known slowdown{'s' if n != 1 else ''}", say(known)
+        return "pass", f"LoLa {cand} passes, with {count(len(known), 'known slowdown')}", say(known)
     return "pass", f"LoLa {cand} is as fast as {ref}", "No benchmark is slower in every round on any machine."
 
 

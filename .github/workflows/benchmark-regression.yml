@@ -5,9 +5,7 @@ name: benchmark regression gate
 # benchmarks/pipeline/config.toml: change the candidate there and push to check another release.
 on:
   push:
-    paths: ["benchmarks/pipeline/config.toml", ".github/workflows/benchmark-regression.yml"]
-  pull_request:
-    paths: ["benchmarks/pipeline/config.toml", "benchmarks/lola-iceoryx2/patches/**"]
+    paths: ["benchmarks/pipeline/config.toml", "benchmarks/lola-iceoryx2/patches/**", ".github/workflows/benchmark-regression.yml"]
   workflow_dispatch:
 
 permissions:

@@ -42,7 +42,7 @@ h3{font-size:17px;font-weight:650;margin:34px 0 8px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{font-weight:500;color:var(--mute);text-align:left;font-size:14px;font-stretch:92%;padding:7px 14px 7px 0;border-bottom:1px solid var(--ink);vertical-align:bottom}
 td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
-.r{text-align:right}
+.r{text-align:right}th.r{white-space:nowrap}
 .st{font-weight:600;font-stretch:92%;white-space:nowrap}
 .st.regression,.st.missing{color:var(--bad)}.st.accepted{color:var(--known)}.st.improved{color:var(--good)}.st.undecided,.st.ok{color:var(--mute);font-weight:500}
 .ev{min-width:340px;width:44%;padding-right:0}.ev svg,svg.c{display:block;width:100%;overflow:visible}
@@ -55,7 +55,7 @@ svg text{font-family:inherit;fill:var(--mute);font-size:13px}svg text.k{fill:var
 .hit{fill:transparent}.hit:hover{fill:color-mix(in srgb,var(--ink) 6%,transparent)}
 #tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:6px;font-size:14px;line-height:1.4;max-width:340px;white-space:pre-line;opacity:0}
 #tip.on{opacity:1}
-.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px 26px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px 22px}
 .panels h4{margin:0;font-size:15px;font-weight:600}.panels p{margin:0 0 6px;font-size:14px;color:var(--mute)}
 #flame{position:relative;font-size:12.5px;font-stretch:86%;background:var(--soft);border-radius:4px;overflow:hidden}
 #flame button{position:absolute;height:20px;border:0;border-radius:2px;padding:0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font:inherit;line-height:20px;color:var(--flame-ink);background:var(--flame);cursor:pointer}
@@ -70,7 +70,8 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86em;overflow-
 .method{columns:2;column-gap:48px;padding:0 0 0 18px;margin:0;max-width:1040px}.method li{break-inside:avoid;margin:0 0 12px}
 footer{margin:56px 0 0;border-top:1px solid var(--line);padding:20px 0 44px;font-size:14.5px;color:var(--mute)}
 @media (max-width:760px){.wrap{padding:0 18px}.bar{position:static}.bar nav{margin-left:0;flex-wrap:wrap;gap:6px 18px}.method{columns:1}section{padding-top:44px}.andon .wrap{padding-top:30px;padding-bottom:26px}h2{font-size:26px}.pick button{padding:6px 10px}
- #gate thead{display:none}#gate tr{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line)}#gate td{border:0;padding:0}#gate .ev{grid-column:1/-1;width:auto;min-width:0;order:9}#gate .r{font-size:14px;text-align:left}#gate .r+.r{text-align:right}}
+ #gate thead{display:none}#gate tr{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line)}#gate td{border:0;padding:0}#gate .ev{grid-column:1/-1;width:auto;min-width:0;order:9}#gate .r{font-size:14px;text-align:left}#gate .r+.r{text-align:right}th.r{white-space:nowrap}}
+@media (max-width:760px){#own th:last-child:not(.r),#own td:last-child:not(.r){display:none}#own code{font-size:.78em}}
 @media print{.bar{position:static}.pick,.bar nav{display:none}}
 </style>
 </head>
