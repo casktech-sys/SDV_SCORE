@@ -57,6 +57,16 @@ class AnalyzeTest(unittest.TestCase):
         run = self.run_case("crash_pub", f"start {100 * SEC}\nkill {103 * SEC}\nrestart {106 * SEC}\n")
         self.assertEqual(run["recovery_ms"], {"perception": 5.0, "recorder": None})
 
+    def test_check_names_what_did_not_work(self):
+        topic = {"sent": 300, "expected": 300, "lost": 3, "damaged": 0}
+        case = {"failed_rounds": 0, "topics": {"radar": topic}, "recovery_ms": {"recorder": [5.0]}}
+        self.assertEqual(analyze.problems({"lola": {"idle": case}}), [])
+        lossy = case | {"topics": {"radar": topic | {"lost": 4}}}
+        self.assertEqual(analyze.problems({"lola": {"busy": lossy}}), [])       # too many tasks for the CPU: only reported
+        self.assertEqual(len(analyze.problems({"lola": {"idle": lossy}})), 1)
+        broken = {"failed_rounds": 1, "topics": {"radar": topic | {"expected": 0, "damaged": 1}}, "recovery_ms": {"recorder": [None]}}
+        self.assertEqual(len(analyze.problems({"lola": {"crash_pub": broken}})), 4)
+
     def test_percentile(self):
         self.assertEqual(analyze.percentile(list(range(1, 101)), 99), 99)
         self.assertEqual(analyze.percentile([7], 50), 7)

@@ -7,7 +7,7 @@
 # Nothing is pushed anywhere. Everything lands in ./results, /tmp/library-gate and ./bin.
 #   QUICK=1   without the library's own tests, small messages only (iceoryx2: about 10 minutes less)
 # Needs: Linux with 4 or more CPUs, git, python3 (3.11); iceoryx2: cargo, libclang-dev; lola: bazelisk.
-# Exit status 0: both pipelines decided as expected.
+# Exit status 0: both changes were judged as expected; 3: the machine was too noisy.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
 stages="build functional integration benchmark gate report"
@@ -29,7 +29,9 @@ for lib in "$@"; do
             bash library_gate.sh "$lib" "$main" "$main+$change-change" $stages || rc=$?
         want=0; [ $change = harmless ] || want=1
         said=$([ $rc = 0 ] && echo "may be merged" || echo "stopped (status $rc)")
-        [ $rc = $want ] && as="as expected" || { as="NOT as expected"; ok=1; }
+        if [ $rc = $want ]; then as="as expected"
+        elif [ $rc = 3 ]; then as="because this machine is too noisy to decide. Close other programs and repeat"; ok=3
+        else as="NOT as expected"; [ $ok = 3 ] || ok=1; fi
         lines+=("$lib, $change change: $said, $as. Dashboard: results/linux-$(uname -m)/$stamp-$lib-$change/report/dashboard.html")
     done
 done

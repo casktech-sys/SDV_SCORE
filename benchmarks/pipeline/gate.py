@@ -12,10 +12,13 @@ way: a benchmark that moved there as well cannot be judged on this machine.
     undecided      the control moved too                                     -> fails nothing, is reported
     improved, ok
 
-Exit status: 0 pass, 1 regression or a benchmark went missing, 3 more than 10 % of the benchmarks undecided.
+Exit status: 0 pass, 1 regression or a benchmark went missing, 3 the machine is too noisy to say that
+nothing got slower: more than 10 % of the benchmarks undecided, or the control typically moved by more
+than 10 % in its worst round.
 """
 import argparse
 import fnmatch
+import statistics
 import sys
 from pathlib import Path
 
@@ -26,6 +29,7 @@ from compare_versions import compare_pairs
 MOVED = ("slower in all pairs", "faster in all pairs")
 ORDER = ["regression", "missing", "undecided", "accepted", "improved", "ok"]
 MAX_UNDECIDED = 0.10
+MAX_NOISE = 0.10       # on GitHub runners the control stays within 1 %
 
 
 def accepted_entry(rid, version, change, entries):
@@ -72,16 +76,20 @@ def decide(reference, control, candidate, thresholds, accepted=(), candidate_ver
     rows.sort(key=lambda r: (ORDER.index(r["status"]), r["id"]))
     summary = {s: sum(r["status"] == s for r in rows) for s in ORDER}
     false_alarms = sorted(r["id"] for r in ctrl.values() if r["verdict"] in MOVED)
+    # differences of two loops scatter more, so only directly measured benchmarks count
+    worst = [max(abs(r["control_min"]), abs(r["control_max"])) for r in rows
+             if r["control_min"] is not None and "derived" not in (r["note"] or "")]
+    noise = statistics.median(worst) if worst else 0.0
     if not rows:
         raise ValueError("no benchmark was measured in both the reference and the candidate")
     if summary["regression"] or summary["missing"]:
         verdict = "fail"
-    elif summary["undecided"] > MAX_UNDECIDED * len(rows):
+    elif summary["undecided"] > MAX_UNDECIDED * len(rows) or noise > MAX_NOISE:
         verdict = "undecided"
     else:
         verdict = "pass"
     return {"generated": now_iso(), "verdict": verdict, "summary": summary,
-            "control": {"benchmarks": len(ctrl), "false_alarms": false_alarms}, "rows": rows}
+            "control": {"benchmarks": len(ctrl), "false_alarms": false_alarms, "noise": noise}, "rows": rows}
 
 
 def to_markdown(g):
@@ -91,7 +99,7 @@ def to_markdown(g):
     out = [f"# {g['candidate']['name']} against {g['reference']['name']}: {g['verdict']}", "",
            f"Target {g['target']}, {g['rounds']} rounds. " + ", ".join(f"{s[k]} {k}" for k in ORDER if s[k]) + ".",
            f"Control (reference measured twice): {len(g['control']['false_alarms'])} false alarms in "
-           f"{g['control']['benchmarks']} benchmarks.", "",
+           f"{g['control']['benchmarks']} benchmarks, typical worst round {g['control']['noise'] * 100:.1f} % off.", "",
            "| Status | Benchmark | Reference ns | Candidate ns | Change | Range over rounds | Control | Reason |",
            "|---|---|---:|---:|---:|---|---:|---|"]
     for r in g["rows"]:

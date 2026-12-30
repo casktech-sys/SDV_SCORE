@@ -164,6 +164,14 @@ def collect(db, cfg):
 
 def verdict(data):
     """(state, headline, detail) over all targets with a gate run."""
+    if data.get("only") == "comparison":
+        ref, said = data["reference"], []
+        for t in data["targets"]:
+            c = next((c for c in t["comparison"] if c["api"] == "Allocate + Send"), None)
+            if c:
+                said.append(f"{c['lola']:,.0f} ns in LoLa and {c['iceoryx2']:,.0f} ns in iceoryx2 on {t['label'].split(' (')[0]}")
+        return "none", f"LoLa {ref['communication']} and iceoryx2 {ref['iceoryx2']} side by side", \
+            (f"Publishing one message costs {'; '.join(said)}. " if said else "") + "This page compares; it does not pass or fail anything."
     same = lambda side, other: all(side[k] == other[k] for k in ("communication", "iceoryx2"))
     gates = [(t, t["gate"]) for t in data["targets"] if t["gate"]     # older runs may have compared other versions
              and same(t["gate"]["reference"], data["reference"]) and same(t["gate"]["candidate"], data["candidate"])]
@@ -191,7 +199,7 @@ def verdict(data):
         bad = listed("regression") | listed("missing")
         return "fail", f"{cand}: {count(len(bad), 'benchmark')} slower than {ref}", say(bad)
     if "undecided" in states:
-        return "undecided", f"This run cannot judge {cand}", "The reference differed from itself in too many benchmarks. Repeat it on a quieter machine."
+        return "undecided", f"This run cannot judge {cand}", "The reference differed too much from itself. Repeat it on a quieter machine."
     known = listed("accepted")
     watch = [f"{r['label']} on {short(t)} ({r['change_median'] * 100:+.0f} %)" for t, g in gates for r in g["rows"] if r["watch"]]
     watch = f" Worth watching: {', '.join(watch)}." if watch else ""

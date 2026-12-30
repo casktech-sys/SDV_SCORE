@@ -97,6 +97,11 @@ class Gate(unittest.TestCase):
         g = decide([{"a": 100}] * 3, [{"a": 120}] * 3, [{"a": 120}] * 3)
         self.assertEqual((g["verdict"], self.status(g, "a")), ("undecided", "undecided"))
 
+    def test_a_machine_that_scatters_wildly_cannot_pass_anything(self):
+        same = [{"a": 100, "b": 100}] * 3
+        wild = [{"a": 130, "b": 70}, {"a": 70, "b": 130}, {"a": 100, "b": 100}]
+        self.assertEqual(decide(same, wild, same)["verdict"], "undecided")
+
     def test_missing_benchmark_fails_and_zero_does_not(self):
         same = [{"a": 100, "z": 0}] * 3
         self.assertEqual(self.status(decide(same, same, [{"a": 100, "z": 0}] * 3), "z"), "ok")
@@ -181,6 +186,48 @@ class StoreAndDashboard(unittest.TestCase):
         self.assertNotIn("__DATA__", page)
         self.assertNotRegex(page, r'(src|href)="https?://')
         self.assertIn("| regression | Allocate |", dashboard.markdown(data))
+
+
+class LibraryGate(unittest.TestCase):
+    """library_gate.sh without building anything: stand-ins for the benchmark program and the results."""
+    A = "a" * 40
+
+    def gate(self, slow, *stages, **env):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d, "pipeline")
+            root.mkdir()
+            for f in HERE.iterdir():
+                if f.suffix in (".py", ".sh", ".toml"):       # copies: they look for results/ next to themselves
+                    (root / f.name).write_bytes(f.read_bytes())
+                elif f.name in ("baseline", "dashboard"):
+                    (root / f.name).symlink_to(f)
+            for target, factor in (("t1", 1), ("t2", slow)):
+                for r in (1, 2, 3):
+                    for v in ("reference", "control", "candidate"):
+                        save_json(run({"F/AllocateOnly": 100 * (factor if v == "candidate" else 1)}, "9", target, self.A),
+                                  root / "results" / target / "9" / f"r{r}" / v / "normalized.json")
+                e = {**os.environ, "ONLY": "lola", "REF_COMM": self.A, "CAND_COMM": self.A + "+x"}
+                subprocess.run([sys.executable, str(HERE / "gate.py"), str(root / "results" / target / "9")], env=e, capture_output=True)
+            p = subprocess.run(["bash", str(root / "library_gate.sh"), "lola", self.A, self.A + "+x", *stages], capture_output=True, text=True,
+                               env={**os.environ, "RUN_ID": "9", "TARGET_NAME": "t1", "BIN": f"{d}/bin", "WORK": f"{d}/work", **env})
+            page = root / "results" / "t1" / "9" / "report" / "report.md"
+            return p, page.read_text() if page.exists() else ""
+
+    def test_one_slow_machine_is_enough_to_stop_the_change(self):
+        self.assertEqual(self.gate(1, "gate")[0].returncode, 0)
+        p, page = self.gate(1.4, "gate", "report")
+        self.assertEqual(p.returncode, 1, p.stderr)
+        self.assertIn("regression: lola/F/AllocateOnly +40.0 %", p.stdout)
+        self.assertIn("# LoLa aaaaaaa+x: one benchmark slower than LoLa aaaaaaa", page)
+
+    def test_a_change_that_is_slow_on_purpose_has_to_be_noticed(self):
+        self.assertEqual(self.gate(1.4, "gate", EXPECT="fail")[0].returncode, 0)
+        self.assertEqual(self.gate(1, "gate", EXPECT="fail")[0].returncode, 1)
+
+    def test_a_failed_stage_stops_the_ones_after_it(self):
+        p, _ = self.gate(1, "integration", "gate", DURATION="1")       # nothing was built
+        self.assertNotEqual(p.returncode, 0)
+        self.assertRegex(p.stdout, r"gate +not run")
 
 
 if __name__ == "__main__":

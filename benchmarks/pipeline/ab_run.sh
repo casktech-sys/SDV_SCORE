@@ -40,7 +40,7 @@ one() {  # variant round; called with ||, so set -e does not apply inside
     [ "$ONLY" != iceoryx2 ] || { nolola=1; label="iceoryx2 $ioxv"; }
     echo "=== round $2 of $ROUNDS: $1 ($label)"
     RUN_ID="$RUN_ID-r$2-$1" OUT="$OUT/r$2/$1" COMM_REV="$comm" IOX_REV="$ioxv" SKIP_ICEORYX="$skip" SKIP_LOLA="$nolola" \
-        LOLA_BIN_DIR="$lola" LOLA_CWD="$lola" LOLA_CONFIG_DIR="$lola/$PKG/config" IOX_BIN="$iox" \
+        LOLA_BIN_DIR="$lola" LOLA_CWD="${lola:-$OUT}" LOLA_CONFIG_DIR="$lola/$PKG/config" IOX_BIN="$iox" \
         REMOTE_DIR="${REMOTE_DIR:-/tmp/sdv-bench}/$1" bash "$HERE/run_benchmarks.sh" || return 2
     python3 "$HERE/normalize.py" "$OUT/r$2/$1" --out "$OUT/r$2/$1/normalized.json"
 }

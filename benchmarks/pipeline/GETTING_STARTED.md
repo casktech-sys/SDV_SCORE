@@ -81,6 +81,8 @@ iceoryx2 with their newest releases and opens an issue in this repository when s
 "Run workflow" on the Actions page checks any tag, branch or commit at once. Both need the workflow
 on the default branch.
 
+To check a change in LoLa or iceoryx2 before it is merged, see [PIPELINES.md](PIPELINES.md).
+
 ## 5. Look at the data
 
 | Path | Content |

@@ -44,6 +44,11 @@ def load(path=None, env=os.environ):
             cfg[side]["name"] = f"LoLa {short(new['communication'])}"
         elif env.get("ONLY") == "iceoryx2":
             cfg[side]["name"] = f"iceoryx2 {short(new['iceoryx2'])}"
+        elif env.get("ONLY") == "comparison":
+            cfg[side]["name"] = f"LoLa {short(cfg['reference']['communication'])}, iceoryx2 {short(cfg['reference']['iceoryx2'])}"
+    if env.get("ONLY") in ("lola", "iceoryx2"):
+        other = "iceoryx2" if env["ONLY"] == "lola" else "communication"
+        cfg["candidate"][other] = cfg["reference"][other]
     cfg["only"] = env.get("ONLY") or ""
     return cfg
 

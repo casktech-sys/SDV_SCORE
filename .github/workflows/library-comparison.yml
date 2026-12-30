@@ -1,0 +1,106 @@
+name: LoLa and iceoryx2 comparison
+
+# Pipeline 3: how the newest LoLa and the newest iceoryx2 compare on the same machine. It only reports.
+# A merge is decided by the pipeline of the changed library (library-gate.yml), never by this one.
+on:
+  push:
+    paths: [".github/workflows/library-comparison.yml", "benchmarks/pipeline/compare_run.sh"]
+  schedule:
+    - cron: "43 20 * * 6"      # Sunday 02:13 in India
+  workflow_dispatch:
+    inputs:
+      communication: {description: "LoLa version (empty: newest commit on main)", required: false}
+      iceoryx2: {description: "iceoryx2 version (empty: newest commit on main)", required: false}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-comparison-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  versions:
+    name: Choose the versions
+    runs-on: ubuntu-24.04
+    outputs:
+      lola: ${{ steps.v.outputs.CAND_COMM }}
+      iceoryx2: ${{ steps.v.outputs.CAND_IOX }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          CAND_COMM: ${{ inputs.communication }}
+          CAND_IOX: ${{ inputs.iceoryx2 }}
+        run: python3 benchmarks/pipeline/upstream.py upstream | tee -a "$GITHUB_OUTPUT"
+
+  build-lola:
+    name: Build LoLa, ${{ matrix.arch }}
+    needs: versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        env:
+          VERSION: ${{ needs.versions.outputs.lola }}
+        run: |
+          bash benchmarks/pipeline/build_lola.sh "$VERSION" ${{ matrix.arch }} out/lola
+          tar -C out/lola -czf lola.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with: {name: "comparison-lola-${{ matrix.arch }}", path: lola.tar.gz, retention-days: 7}
+
+  measure:
+    name: Compare on ${{ matrix.arch }}
+    needs: [versions, build-lola]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: x86_64, target: github-x86_64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64, target: github-arm64}
+    env: &versions
+      REF_COMM: ${{ needs.versions.outputs.lola }}
+      REF_IOX: ${{ needs.versions.outputs.iceoryx2 }}
+      RUN_ID: ${{ github.run_id }}
+      BIN: ${{ github.workspace }}/bin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: "comparison-lola-${{ matrix.arch }}", path: .}
+      - name: Prepare the machine
+        run: |
+          mkdir -p bin/reference; tar -C bin/reference -xzf lola.tar.gz
+          command -v cargo || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal; echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"; }
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libclang-dev >/dev/null
+      - name: Build iceoryx2, then run both
+        run: bash benchmarks/pipeline/compare_run.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "comparison-${{ matrix.target }}", path: benchmarks/pipeline/results, retention-days: 90}
+
+  report:
+    name: Report
+    needs: [versions, measure]
+    runs-on: ubuntu-24.04
+    env: *versions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: comparison-github-*, path: benchmarks/pipeline/results, merge-multiple: true}
+      - run: |
+          ONLY=comparison python3 benchmarks/pipeline/report_run.py "$RUN_ID" --out report
+          cat report/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: dashboard-comparison, path: report, retention-days: 90}
+      - name: Results as text, to copy them out of the log
+        working-directory: benchmarks/pipeline/results
+        run: |
+          find . -path "*/$RUN_ID/*" \( -name normalized.json -o -path '*/scenario/*' \) -print0 | tar --null -T - -cJf /tmp/results.tar.xz
+          echo "BEGIN-RESULTS"; base64 -w 1000 /tmp/results.tar.xz; echo "END-RESULTS"

@@ -18,3 +18,4 @@ poke
 # local scratch
 hyp-poc/
 shmpoc/*.img
+/benchmarks/pipeline/results/linux-*/

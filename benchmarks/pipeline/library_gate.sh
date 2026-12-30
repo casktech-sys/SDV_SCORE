@@ -54,13 +54,13 @@ stage_functional() {
     [ -d "$wt" ] || { mkdir -p "$WORK"; EXTRA_PATCH="$CHANGE" bash "$HERE/checkout.sh" "${SOURCE:-$url}" "$AFTER" "$wt"; } || return
     cd "$wt" || return
     if [ "$ONLY" = lola ]; then
-        bazel test --build_tests_only --test_output=errors ${BAZEL_TEST_FLAGS:-} -- ${LOLA_TESTS:-//score/mw/com/impl:all //score/mw/com/impl/bindings/lola:all}
+        bazel test --noshow_progress --build_tests_only --test_output=errors ${BAZEL_TEST_FLAGS:-} -- ${LOLA_TESTS:-//score/mw/com/impl:all //score/mw/com/impl/bindings/lola:all}
     else
         if [ -z "${LIBCLANG_PATH:-}" ]; then
             local lib; lib="$(find /usr/lib "$HOME/.local" -name 'libclang*.so*' 2>/dev/null | sort -V | tail -1 || true)"
             [ -z "$lib" ] || export LIBCLANG_PATH="${lib%/*}"
         fi
-        cargo test ${IOX_TESTS:--p iceoryx2 -p iceoryx2-conformance-tests}
+        IOX2_LOG_LEVEL="${IOX2_LOG_LEVEL:-Error}" cargo test ${IOX_TESTS:--p iceoryx2 -p iceoryx2-conformance-tests}
     fi
 }
 stage_integration() {
@@ -102,13 +102,7 @@ for path in sys.argv[1:]:
 sys.exit({4: 1}.get(worst, worst))
 PY
 }
-stage_report() {
-    local d="$OUT/results-of-this-run" t
-    rm -rf "${d:?}"
-    for t in "$HERE"/results/*/"$RUN_ID"; do t="$(dirname "$t")"; mkdir -p "$d/$(basename "$t")"; ln -s "$t/$RUN_ID" "$d/$(basename "$t")/$RUN_ID"; done
-    python3 "$HERE/dashboard.py" --results "$d" --db "$OUT/results.db" --out "$OUT/report"
-    rm -rf "${d:?}"
-}
+stage_report() { python3 "$HERE/report_run.py" "$RUN_ID" --out "$OUT/report"; }
 
 declare -A took=() result=()
 rc=0
@@ -124,5 +118,7 @@ for s in $STAGES; do
 done
 echo; echo "$ONLY $AFTER, compared with $BEFORE"
 for s in $STAGES; do printf '  %-12s %-12s %s\n' "$s" "${result[$s]}" "${took[$s]:+${took[$s]} s}"; done
-if [ $rc = 0 ]; then echo "All stages passed: ready to merge."; else echo "Do not merge."; fi
+if [ $rc != 0 ]; then echo "Do not merge."
+elif [ $# = 0 ]; then echo "All stages passed: ready to merge."
+else echo "Passed: $STAGES"; fi
 exit $rc

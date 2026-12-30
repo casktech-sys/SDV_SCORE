@@ -234,10 +234,12 @@ function flame(p,base){const box=$("#flame"),W=box.clientWidth,out=[],q=FIND.toL
  box.onclick=e=>{const b=e.target.closest("button");if(!b)return;ZOOM=JSON.parse(b.dataset.p);$("#reset").disabled=!ZOOM.length;flame(p,base)}}
 
 function req(){$("#req").innerHTML=`<table><thead><tr><th></th><th>Requirement</th><th>State</th><th>How</th><th>Where</th></tr></thead><tbody>${D.requirements.map(r=>`<tr><td>${r.n}</td><td style="font-weight:600;min-width:150px">${esc(r.title)}</td><td class="st ${r.state==="done"?"improved":"ok"}">${r.state==="done"?"✓ Done":esc(r.state[0].toUpperCase()+r.state.slice(1))}</td><td style="min-width:260px">${esc(r.how)}</td><td>${r.files.map(f=>`<code>${esc(f.replace(/^benchmarks\//,"")).replace(/([/_-])/g,"$1<wbr>")}</code>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`}
-function all(){const V=T.gate||D,K=D.only==="iceoryx2"?"iceoryx2":"communication";ref=V.reference[K];cand=V.candidate[K];pick($("#machine"),D.targets.map(t=>[t.name,t.label]),T.name,v=>{T=D.targets.find(t=>t.name===v);ZOOM=[];all()});gate();load();if(!D.only){libs();hist();prof()}
+function all(){const V=T.gate||D,K=D.only==="iceoryx2"?"iceoryx2":"communication";ref=V.reference[K];cand=V.candidate[K];pick($("#machine"),D.targets.map(t=>[t.name,t.label]),T.name,v=>{T=D.targets.find(t=>t.name===v);ZOOM=[];all()});if(COMPARE)libs();else gate();load();if(!D.only){libs();hist();prof()}
  $("#foot").textContent=`Machine shown: ${T.cpu||"CPU model not reported"}, ${plural(T.cores||0,"CPU")}. Written by the pipeline on ${new Date(D.generated).toLocaleString("en-GB",{dateStyle:"long",timeStyle:"short"})} from ${D.runs} stored runs with ${num(D.results,0)} results.`}
 // the check of one change in one library: only what was measured for it
-if(D.only)for(const s of ["libs","hist","flame","req"]){$("#s-"+s).remove();$(`nav a[href="#s-${s}"]`).remove()}
+const COMPARE=D.only==="comparison";
+if(D.only)for(const s of COMPARE?["gate","hist","flame","req"]:["libs","hist","flame","req"]){$("#s-"+s).remove();$(`nav a[href="#s-${s}"]`).remove()}
+if(COMPARE)document.querySelectorAll("#s-method li:nth-child(-n+3)").forEach(e=>e.remove());     // they explain the gate
 head();if(!D.only)req();all();let w=innerWidth;addEventListener("resize",()=>{if(w!==innerWidth){w=innerWidth;if(!D.only)prof()}});
 </script>
 </body>

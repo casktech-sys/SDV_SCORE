@@ -32,6 +32,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           # the point where the change left main, so other people's merges are not blamed on it
+          case "$BASE" in *[!0]*) ;; *) BASE="$HEAD^" ;; esac      # the push that created the branch
           before=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq .merge_base_commit.sha)
           printf 'before=%s\nafter=%s\n' "$before" "$HEAD" | tee -a "$GITHUB_OUTPUT"
 
