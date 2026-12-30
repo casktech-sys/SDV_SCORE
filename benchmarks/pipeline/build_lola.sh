@@ -27,7 +27,8 @@ fi
 cd "$WT"
 targets=(); [ "${SCENARIO:-1}" = 0 ] || targets+=("//$PERF/vehicle_scenario:scenario_lola")
 for b in $LOLA_BENCHMARKS; do targets+=("//$PKG:$b"); done
-bazel build --noshow_progress -c opt "--config=linux_${ARCH}_score_gcc_12_2_0_posix" "${targets[@]}"
+# shellcheck disable=SC2086
+bazel build --noshow_progress -c opt "--config=linux_${ARCH}_score_gcc_12_2_0_posix" $LOLA_BUILD_ARGS "${targets[@]}"
 for b in $LOLA_BENCHMARKS; do install -m 755 "bazel-bin/$PKG/$b" "$DEST/$b"; done
 [ "${SCENARIO:-1}" = 0 ] || install -m 755 "bazel-bin/$PERF/vehicle_scenario/scenario_lola" "$DEST/scenario_lola"
 cp -r "$PKG/config" "$DEST/$PKG/"

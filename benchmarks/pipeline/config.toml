@@ -27,6 +27,9 @@ benchmarks = [
   "lola_get_num_new_samples_available_benchmark",
 ]
 args = ""
+# Fixed alignment, so that a change somewhere else in the library does not move the measured functions to a
+# faster or slower place in memory. Both sides are built with the same flags.
+build_args = ["--copt=-falign-functions=64", "--copt=-falign-loops=64"]
 
 [iceoryx2]
 payloads = [64, 4096, 5242880]

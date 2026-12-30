@@ -67,6 +67,7 @@ def as_env(cfg):
         "CAND_COMM": cfg["candidate"]["communication"], "CAND_IOX": cfg["candidate"]["iceoryx2"],
         "CPU_CORE": cfg["run"]["cpu_core"], "ROUNDS": cfg["run"]["rounds"], "MAX_LOAD": cfg["run"]["max_load"],
         "LOLA_BENCHMARKS": join(cfg["lola"]["benchmarks"]), "LOLA_ARGS": cfg["lola"].get("args", ""),
+        "LOLA_BUILD_ARGS": join(cfg["lola"].get("build_args", [])),
         "IOX_PAYLOADS": join(cfg["iceoryx2"]["payloads"]), "IOX_REPEATS": cfg["iceoryx2"]["repeats"],
         "IOX_ITERS": cfg["iceoryx2"]["iterations"],
         "SCENARIO_DURATION": s.get("duration_s", 20), "SCENARIO_ROUNDS": s.get("rounds", 1),
