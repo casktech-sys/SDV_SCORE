@@ -1,0 +1,188 @@
+2026/12/18 15:21:03 Downloading https://releases.bazel.build/8.9.0/release/bazel-8.9.0-linux-x86_64...
+2026/12/18 15:21:06 Signed by Bazel Developer (Bazel APT repository key) <bazel-dev@googlegroups.com>
+Extracting Bazel installation...
+Starting local Bazel server (8.9.0) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+    currently loading: benchmarks/publish-subscribe-api
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (1 packages loaded)
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (1 packages loaded)
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (1 packages loaded, 0 targets configured)
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (1 packages loaded, 0 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (6 packages loaded, 6 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (61 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (64 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (67 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (67 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (67 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (67 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (67 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (67 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (67 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (67 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (67 packages loaded, 8 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (98 packages loaded, 307 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (163 packages loaded, 2029 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (194 packages loaded, 8904 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (204 packages loaded, 14300 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (209 packages loaded, 24520 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (210 packages loaded, 34206 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (211 packages loaded, 38074 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (213 packages loaded, 38110 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (214 packages loaded, 38151 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (214 packages loaded, 38151 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (214 packages loaded, 38151 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (231 packages loaded, 40324 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (249 packages loaded, 46713 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (257 packages loaded, 50971 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (257 packages loaded, 50971 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (260 packages loaded, 57619 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (260 packages loaded, 57619 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (265 packages loaded, 60584 targets configured)
+
+Analyzing: target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (266 packages loaded, 60801 targets configured)
+
+INFO: Analyzed target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (266 packages loaded, 60907 targets configured).
+[46 / 364] Writing script external/llvm++llvm+llvm-project/libcxxabi/libcxxabi.cppmap; 0s local ... (2 actions, 1 running)
+[466 / 1,690] [Prepa] Creating symlink external/rules_rs++toolchains+default_rust_toolchains/rustc/default_linux_x86_64_1_89_0_rust_toolchain_bootstrap/lib/rustlib/x86_64-unknown-linux-gnu/lib/libLLVM.so.20.1-rust-1.89.0-stable [for tool] ... (11 actions, 10 running)
+[579 / 1,918] Copying files to directory external/llvm++llvm+llvm-project/libcxx/libcxx_headers_include_search_directory [for tool]; 0s linux-sandbox ... (24 actions, 23 running)
+[665 / 1,918] Copying files to directory external/llvm++llvm+llvm-project/libcxx/libcxx_headers_include_search_directory [for tool]; 1s linux-sandbox ... (24 actions, 22 running)
+[687 / 1,918] Compiling 3rd_party/libc/glibc/csu/abi-note-2.31.S [for tool]; 2s linux-sandbox ... (24 actions running)
+[714 / 1,918] Compiling libcxx/src/algorithm.cpp; 2s linux-sandbox ... (24 actions running)
+[724 / 1,918] Compiling libcxx/src/algorithm.cpp; 3s linux-sandbox ... (24 actions running)
+[730 / 1,918] Compiling libcxx/src/algorithm.cpp; 4s linux-sandbox ... (24 actions running)
+[741 / 1,918] Compiling libcxx/src/algorithm.cpp; 5s linux-sandbox ... (24 actions running)
+[751 / 1,918] Compiling libcxx/src/algorithm.cpp; 6s linux-sandbox ... (24 actions running)
+[766 / 1,918] Compiling libcxx/src/algorithm.cpp; 7s linux-sandbox ... (24 actions, 23 running)
+[776 / 1,918] Compiling libcxx/src/algorithm.cpp; 8s linux-sandbox ... (24 actions running)
+[785 / 1,918] Compiling libcxx/src/algorithm.cpp; 9s linux-sandbox ... (24 actions running)
+[793 / 1,918] Compiling libcxx/src/algorithm.cpp; 10s linux-sandbox ... (24 actions running)
+[805 / 1,918] Compiling libcxx/src/algorithm.cpp; 11s linux-sandbox ... (24 actions running)
+[819 / 1,918] Compiling libcxx/src/filesystem/operations.cpp; 12s linux-sandbox ... (24 actions running)
+[833 / 1,918] Compiling libcxx/src/filesystem/operations.cpp; 13s linux-sandbox ... (24 actions, 23 running)
+[846 / 1,918] Compiling libcxx/src/locale.cpp; 13s linux-sandbox ... (24 actions running)
+[860 / 1,918] Compiling libcxx/src/locale.cpp; 14s linux-sandbox ... (24 actions running)
+[881 / 1,918] Compiling libcxx/src/locale.cpp; 15s linux-sandbox ... (23 actions running)
+[905 / 1,918] Compiling libcxx/src/locale.cpp; 16s linux-sandbox ... (24 actions running)
+[939 / 1,918] Compiling libcxx/src/locale.cpp; 17s linux-sandbox ... (24 actions running)
+[970 / 1,918] Compiling libcxx/src/locale.cpp; 18s linux-sandbox ... (24 actions, 23 running)
+[1,003 / 1,918] Compiling libcxx/src/locale.cpp; 19s linux-sandbox ... (24 actions running)
+[1,025 / 1,918] Compiling libcxx/src/locale.cpp; 20s linux-sandbox ... (24 actions, 23 running)
+[1,065 / 1,918] Compiling libcxx/src/locale.cpp; 21s linux-sandbox ... (24 actions, 23 running)
+[1,118 / 1,918] Compiling libcxx/src/locale.cpp; 22s linux-sandbox ... (24 actions, 23 running)
+[1,178 / 1,918] Compiling libcxx/src/locale.cpp; 23s linux-sandbox ... (24 actions, 23 running)
+[1,220 / 1,918] Compiling libcxx/src/locale.cpp; 24s linux-sandbox ... (24 actions, 23 running)
+[1,257 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 9s linux-sandbox ... (22 actions, 21 running)
+[1,288 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 10s linux-sandbox ... (24 actions, 23 running)
+[1,324 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 11s linux-sandbox ... (24 actions, 22 running)
+[1,354 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 12s linux-sandbox ... (24 actions, 23 running)
+[1,385 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 13s linux-sandbox ... (24 actions, 23 running)
+[1,414 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 14s linux-sandbox ... (24 actions, 23 running)
+[1,447 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 15s linux-sandbox ... (24 actions, 23 running)
+[1,464 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 16s linux-sandbox ... (24 actions, 23 running)
+[1,489 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 17s linux-sandbox ... (24 actions, 23 running)
+[1,518 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 18s linux-sandbox ... (24 actions, 23 running)
+[1,541 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 19s linux-sandbox ... (24 actions, 23 running)
+[1,559 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 20s linux-sandbox ... (24 actions, 23 running)
+[1,579 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 21s linux-sandbox ... (24 actions, 23 running)
+[1,596 / 1,918] Compiling libcxx/src/filesystem/operations.cpp [for tool]; 9s linux-sandbox ... (24 actions running)
+[1,610 / 1,918] Compiling libcxx/src/filesystem/operations.cpp [for tool]; 10s linux-sandbox ... (24 actions running)
+[1,625 / 1,918] Compiling libcxxabi/src/cxa_demangle.cpp [for tool]; 11s linux-sandbox ... (24 actions, 23 running)
+[1,648 / 1,918] Compiling libcxx/src/filesystem/operations.cpp [for tool]; 10s linux-sandbox ... (24 actions, 23 running)
+[1,675 / 1,918] Compiling libcxx/src/filesystem/directory_iterator.cpp [for tool]; 8s linux-sandbox ... (23 actions, 22 running)
+[1,693 / 1,918] Compiling libcxx/src/filesystem/directory_iterator.cpp [for tool]; 9s linux-sandbox ... (24 actions, 23 running)
+[1,717 / 1,918] Compiling libcxx/src/algorithm.cpp [for tool]; 9s linux-sandbox ... (24 actions, 23 running)
+[1,729 / 1,918] Compiling libcxx/src/algorithm.cpp [for tool]; 10s linux-sandbox ... (24 actions, 23 running)
+[1,739 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 6s linux-sandbox ... (24 actions, 23 running)
+[1,749 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 7s linux-sandbox ... (24 actions, 23 running)
+[1,760 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 8s linux-sandbox ... (24 actions, 23 running)
+[1,774 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 9s linux-sandbox ... (24 actions, 23 running)
+[1,785 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 10s linux-sandbox ... (24 actions, 23 running)
+[1,792 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 11s linux-sandbox ... (24 actions, 23 running)
+[1,795 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 11s linux-sandbox ... (22 actions running)
+[1,806 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 12s linux-sandbox ... (12 actions running)
+[1,810 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 13s linux-sandbox ... (8 actions running)
+[1,814 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 14s linux-sandbox ... (24 actions running)
+[1,839 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 15s linux-sandbox ... (7 actions running)
+[1,841 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 16s linux-sandbox ... (5 actions running)
+[1,843 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 17s linux-sandbox ... (4 actions running)
+[1,851 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 7s linux-sandbox ... (2 actions running)
+[1,852 / 1,918] Compiling libcxx/src/locale.cpp [for tool]; 8s linux-sandbox
+[1,853 / 1,918] [Prepa] Creating static library external/llvm++llvm+llvm-project/libcxx/libcxx.static_/liblibcxx.static.a [for tool]
+[1,859 / 1,918] [Prepa] Running Cargo build script @@rules_rs++crate+crate_index__serde_core-1.0.228//:_bs [for tool] ... (3 actions, 0 running)
+[1,865 / 1,918] Running Cargo build script @@rules_rs++crate+crate_index__libc-0.2.189//:_bs; 1s linux-sandbox ... (8 actions running)
+[1,869 / 1,918] Compiling Rust rlib @@rules_rs++crate+crate_index__serde_core-1.0.228//:serde_core v1.0.228 (20 files) [for tool]; 1s linux-sandbox ... (6 actions running)
+[1,871 / 1,918] Compiling Rust rlib @@rules_rs++crate+crate_index__serde_core-1.0.228//:serde_core v1.0.228 (20 files) [for tool]; 2s linux-sandbox ... (5 actions running)
+[1,883 / 1,918] Compiling Rust rlib @@rules_rs++crate+crate_index__syn-2.0.117//:syn v2.0.117 (97 files) [for tool]; 0s linux-sandbox ... (3 actions running)
+[1,885 / 1,918] Compiling Rust rlib @@rules_rs++crate+crate_index__syn-2.0.117//:syn v2.0.117 (97 files) [for tool]; 1s linux-sandbox
+[1,886 / 1,918] [Prepa] Compiling Rust proc-macro @@rules_rs++crate+crate_index__enum-iterator-derive-1.4.0//:enum-iterator-derive v1.4.0 (1 file) [for tool]
+[1,886 / 1,918] Compiling Rust proc-macro @@rules_rs++crate+crate_index__serde_derive-1.0.228//:serde_derive v1.0.228 (28 files) [for tool]; 1s linux-sandbox ... (4 actions running)
+[1,887 / 1,918] Compiling Rust proc-macro @@rules_rs++crate+crate_index__serde_derive-1.0.228//:serde_derive v1.0.228 (28 files) [for tool]; 4s linux-sandbox ... (4 actions, 3 running)
+[1,889 / 1,918] Compiling Rust proc-macro @@rules_rs++crate+crate_index__serde_derive-1.0.228//:serde_derive v1.0.228 (28 files) [for tool]; 5s linux-sandbox ... (4 actions running)
+[1,890 / 1,918] Compiling Rust proc-macro @@rules_rs++crate+crate_index__serde_derive-1.0.228//:serde_derive v1.0.228 (28 files) [for tool]; 6s linux-sandbox ... (3 actions running)
+[1,893 / 1,918] Compiling Rust proc-macro @@rules_rs++crate+crate_index__serde_derive-1.0.228//:serde_derive v1.0.228 (28 files) [for tool]; 7s linux-sandbox
+[1,894 / 1,918] Compiling Rust rlib @@rules_rs++crate+crate_index__serde-1.0.228//:serde v1.0.228 (25 files) [for tool]; 0s linux-sandbox ... (3 actions running)
+[1,904 / 1,918] Compiling Rust proc-macro //iceoryx2-bb/derive-macros:iceoryx2-bb-derive-macros (5 files) [for tool]; 0s linux-sandbox ... (2 actions, 1 running)
+[1,907 / 1,918] [Prepa] Compiling Rust rlib //iceoryx2-bb/lock-free:iceoryx2-bb-lock-free (14 files)
+[1,911 / 1,918] [Prepa] Compiling Rust rlib //iceoryx2-bb/posix:iceoryx2-bb-posix (41 files)
+[1,911 / 1,918] Compiling Rust rlib //iceoryx2-bb/posix:iceoryx2-bb-posix (41 files); 1s linux-sandbox
+[1,912 / 1,918] [Prepa] Compiling Rust rlib //iceoryx2-bb/memory:iceoryx2-bb-memory (4 files) ... (3 actions, 0 running)
+[1,915 / 1,918] Compiling Rust rlib //iceoryx2-cal:iceoryx2-cal (81 files); 1s linux-sandbox
+[1,916 / 1,918] Compiling Rust rlib //iceoryx2:iceoryx2 (104 files); 0s linux-sandbox
+[1,917 / 1,918] [Prepa] Compiling Rust bin //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api (1 file)
+INFO: Found 1 target...
+Target //benchmarks/publish-subscribe-api:benchmark-publish-subscribe-api up-to-date:
+  bazel-bin/benchmarks/publish-subscribe-api/benchmark-publish-subscribe-api
+INFO: Elapsed time: 203.061s, Critical Path: 65.67s
+INFO: 1918 processes: 508 internal, 1410 linux-sandbox.
+INFO: Build completed successfully, 1918 total actions

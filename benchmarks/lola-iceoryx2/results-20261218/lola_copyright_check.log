@@ -1,0 +1,163 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //:copyright.check (0 packages loaded, 0 targets configured)
+Analyzing: target //:copyright.check (0 packages loaded, 0 targets configured)
+
+Analyzing: target //:copyright.check (7 packages loaded, 1889 targets configured)
+
+Analyzing: target //:copyright.check (7 packages loaded, 1889 targets configured)
+
+Analyzing: target //:copyright.check (7 packages loaded, 1889 targets configured)
+
+Analyzing: target //:copyright.check (8 packages loaded, 1967 targets configured)
+
+Analyzing: target //:copyright.check (8 packages loaded, 1971 targets configured)
+
+Analyzing: target //:copyright.check (8 packages loaded, 1971 targets configured)
+
+Analyzing: target //:copyright.check (8 packages loaded, 1971 targets configured)
+
+Analyzing: target //:copyright.check (8 packages loaded, 1971 targets configured)
+
+Analyzing: target //:copyright.check (8 packages loaded, 1971 targets configured)
+
+Analyzing: target //:copyright.check (8 packages loaded, 1971 targets configured)
+
+INFO: Analyzed target //:copyright.check (9 packages loaded, 1974 targets configured).
+[1 / 1] no actions running
+INFO: Found 1 target...
+Target //:copyright.check up-to-date:
+  bazel-bin/copyright.check
+  bazel-bin/copyright.check.venv.pth
+INFO: Elapsed time: 34.089s, Critical Path: 0.40s
+INFO: 6 processes: 6 internal.
+INFO: Build completed successfully, 6 total actions
+INFO: Running command line: bazel-bin/copyright.check -t ../score_tooling+/cr_checker/resources/templates.ini -c ../score_tooling+/cr_checker/resources/config.json .github BUILD MODULE.bazel quality score third_party tools
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/flags/experimental_flags.py, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/allocator_allocate.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/create_shm_resource.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/deallocate_memory.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/dereference_offset_ptr.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/enable_offset_ptr_bounds_checking.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/get_path.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/is_shm_in_typed_memory.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/offset_ptr_allocate.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/offset_ptr_deallocate.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/offset_ptr_do_pointer_arithmetic.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/offset_ptr_do_pointer_target_access.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/offset_ptr_get_memory_resource_proxy.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/offset_ptr_is_valid.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/open_shm_resource.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/remove_memory_resource.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/dependability/architectural_design/dynamic_design/unlink_file_system_entry.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/README.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/CreatePosixNamed.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/OpenPosixNamed.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/RemovePosixNamed.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/mapped_region_hierarchy.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/seq_10_mapped_region_factory_create.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/seq_11_mapped_region_factory_open.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/seq_13_regular_mapped_region_registry_register.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/seq_14_shared_memory_resource_factory_creation.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/seq_15_shared_memory_resource_factory_create_resource.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/seq_16_shared_memory_resource_factory_open_resource.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/seq_17_posix_named_mapped_region_create.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/shared_memory_resource_hierarchy.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/memory/shared/design/redesign_proposal/assets/static_design.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/client_connection_lifetime.cpp, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/client_connection_lifetime.h, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/client_connection_lifetime_test.cpp, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/client_send_queue.cpp, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/client_send_queue.h, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/client_send_queue_test.cpp, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/connection_lifetime.h, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection.rst, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_class_diagram.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_connect_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_endpoint_callbacks_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_lifetime_operation_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_lifetime_retirement_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_lifetime_transaction_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_object_lifetime_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_process_input_event_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_send_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_send_wait_reply_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_send_with_callback_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_stop_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_connection_switch_to_stop_state_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_send_queue_arm_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_send_queue_cancel_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_send_queue_drain_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_send_queue_handle_reply_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_send_queue_send_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_send_queue_send_wait_reply_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_send_queue_send_with_callback_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/client_send_queue_try_queue_activity.puml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/qnx_dispatch_engine.rst, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/dependability/software_unit_design/qnx_dispatch_server.rst, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/docs/knowledge/decisions/2026-11-06-client-stop-transition-ownership.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/docs/knowledge/decisions/2026-11-11-client-stop-finalization-dispatch.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/docs/knowledge/issues/functionality-client-direct-error-rearm-precondition.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/docs/knowledge/issues/functionality-client-late-send-recovery.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/docs/knowledge/issues/functionality-client-nested-stop-callback-lifetime.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/docs/knowledge/issues/functionality-client-reply-during-drain-marker.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/docs/knowledge/issues/functionality-client-stop-during-establishment.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/docs/knowledge/issues/tooling-activity-nested-else-if.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/docs/knowledge/issues/tooling-activity-procedure-navigation.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/message_passing/docs/knowledge/issues/tooling-client-connection-unit-design-types.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/mw/com/doc/tutorial/chapter_14/README.rst, use --fix to introduce it
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/doc/tutorial/rust/chapter_6/field_consumer.rs (similarity to template: 99%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/doc/tutorial/rust/chapter_6/field_producer.rs (similarity to template: 99%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/doc/tutorial/rust/chapter_7/method_consumer.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/doc/tutorial/rust/chapter_7/method_producer.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/doc/tutorial/rust/common/mixed_monitor.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/bindings/lola/service_discovery/client/service_discovery_client.cpp (similarity to template: 99%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/bindings/lola/service_discovery/client/service_discovery_client.h (similarity to template: 99%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/bindings/lola/service_discovery/client/service_discovery_client_sequence_test.cpp (similarity to template: 99%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/bindings/lola/service_discovery/flag_file.cpp (similarity to template: 99%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/bindings/lola/service_discovery/flag_file.h (similarity to template: 99%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/bindings/lola/service_discovery/flag_file_test.cpp (similarity to template: 99%), expected format from template
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/mw/com/impl/bindings/someip/serialization/strategy/someip_strategy.cpp, use --fix to introduce it
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/bindings/someip/service_discovery_client.cpp (similarity to template: 89%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/bindings/someip/service_discovery_client.h (similarity to template: 89%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/rust/com-api/com-api-runtime-lola/field_consumer.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/rust/com-api/com-api-runtime-lola/field_producer.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/impl/rust/com-api/com-api-runtime-lola/method.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/rust/design/design_document_field.md (similarity to template: 81%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/rust/design/design_document_method.md (similarity to template: 81%), expected format from template
+[31mERROR:[0m Copyright header in /home/anikali/score/communication-pr/score/mw/com/rust/design/field_overview.puml is preceded by other content and doesn't match the expected format (similarity to template: 83%)
+[31mERROR:[0m Copyright header in /home/anikali/score/communication-pr/score/mw/com/rust/design/field_trait_diagram.puml is preceded by other content and doesn't match the expected format (similarity to template: 83%)
+[31mERROR:[0m Copyright header in /home/anikali/score/communication-pr/score/mw/com/rust/design/method_overview.puml is preceded by other content and doesn't match the expected format (similarity to template: 83%)
+[31mERROR:[0m Copyright header in /home/anikali/score/communication-pr/score/mw/com/rust/design/method_trait_diagram.puml is preceded by other content and doesn't match the expected format (similarity to template: 83%)
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/rust/score_com_concept/field_concept.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/rust/score_com_concept/interface_consumer_macros.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/rust/score_com_concept/interface_producer_macros.rs (similarity to template: 99%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/rust/score_com_concept/interface_validation_tests.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/rust/score_com_concept/method_arities_macros.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/rust/score_com_concept/method_concept.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/mw/com/rust/score_com_macros/type_state_validator.rs (similarity to template: 100%), expected format from template
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/someip/dependability/architectural_design/pem_integration_concept.rst (similarity to template: 97%), expected format from template
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/someip/dependability/architectural_design/static_design/routing_module_deployment.rst, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/someip/flags/BUILD, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/someip/flags/experimental_flags_test.py, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/someip/flags/flags.bzl, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/someip/routing_module/test_case_coverage.lock.yaml, use --fix to introduce it
+[31mERROR:[0m Wrong copyright format in: /home/anikali/score/communication-pr/score/someip/sd_client/sd_client_test.cpp (similarity to template: 89%), expected format from template
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/score/someip/sd_daemon/test_case_coverage.lock.yaml, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/tools/documentation/BUILD, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/tools/documentation/README.md, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/tools/documentation/defs.bzl, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/tools/documentation/html_integrity.py, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/tools/documentation/html_integrity_test.py, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/tools/documentation/plantuml_render_runner.py, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/tools/documentation/plantuml_render_runner_test.py, use --fix to introduce it
+[31mERROR:[0m Missing copyright header in: /home/anikali/score/communication-pr/tools/pr-state/README.md, use --fix to introduce it
+[32mINFO:[0m ================================================================
+[32mINFO:[0m Process completed.
+[32mINFO:[0m Total files missing a copyright header: [31m88[0m
+[32mINFO:[0m Total files with a misplaced (but correctly formatted) header: [32m0[0m
+[32mINFO:[0m Total files with a wrong-format header: [31m31[0m
+[32mINFO:[0m Total files with duplicate copyright: [32m0[0m
+[32mINFO:[0m Total files with a license mismatch: [32m0[0m
+[32mINFO:[0m ================================================================

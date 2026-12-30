@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "run_id": "52766294838-r3-candidate",
+  "timestamp": "2026-12-30T14:49:24+00:00",
+  "host": {
+    "os": "Linux",
+    "kernel": "7.0.0-1020-azure",
+    "machine": "x86_64",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpus": 4,
+    "wsl": false,
+    "python": "3.12.3"
+  },
+  "meta": {
+    "target": {
+      "name": "github-x86_64",
+      "kind": "local",
+      "address": "",
+      "pin": "taskset -c 2",
+      "emulated": false
+    },
+    "cpu_core": 2,
+    "load_avg_before": [
+      1.13,
+      1.14,
+      1.09
+    ],
+    "communication_rev": "v0.8.0",
+    "iceoryx2_rev": "v0.5.0",
+    "sdv_score_rev": "eef5f42",
+    "build_config": null,
+    "iceoryx2": {
+      "payloads": [
+        "64",
+        "4096",
+        "5242880"
+      ],
+      "repeats": 5,
+      "iterations": 1000000
+    },
+    "lola_benchmarks": [
+      "lola_set_receive_handler_benchmark",
+      "lola_event_latency_benchmark",
+      "lola_method_call_benchmark",
+      "lola_allocate_send_benchmark",
+      "lola_get_new_samples_benchmark",
+      "lola_get_num_new_samples_available_benchmark"
+    ],
+    "load_avg_at_start": {
+      "lola_allocate_send_benchmark": [
+        1.24512,
+        1.16406,
+        1.09961
+      ],
+      "lola_event_latency_benchmark": [
+        1.07861,
+        1.12646,
+        1.08643
+      ],
+      "lola_get_new_samples_benchmark": [
+        1.08057,
+        1.12939,
+        1.08887
+      ],
+      "lola_get_num_new_samples_available_benchmark": [
+        1.1416,
+        1.1416,
+        1.09326
+      ],
+      "lola_method_call_benchmark": [
+        1.2207,
+        1.15576,
+        1.09668
+      ],
+      "lola_set_receive_handler_benchmark": [
+        1.13184,
+        1.14111,
+        1.08936
+      ]
+    }
+  },
+  "sources": [
+    "lola_allocate_send_benchmark.json",
+    "lola_event_latency_benchmark.json",
+    "lola_get_new_samples_benchmark.json",
+    "lola_get_num_new_samples_available_benchmark.json",
+    "lola_method_call_benchmark.json",
+    "lola_set_receive_handler_benchmark.json"
+  ],
+  "results": [
+    {
+      "id": "lola/LolaAllocateSendBenchmarkFixture/AllocateSend",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendBenchmarkFixture/AllocateSend",
+      "params": {},
+      "unit": "ns",
+      "mean": 260.431,
+      "median": 260.99,
+      "stddev": 2.36,
+      "cv": 0.00906,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+      "params": {},
+      "unit": "ns",
+      "mean": 101.071,
+      "median": 100.977,
+      "stddev": 0.615,
+      "cv": 0.00609,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+      "params": {},
+      "unit": "ns",
+      "mean": 65.759,
+      "median": 65.817,
+      "stddev": 0.247,
+      "cv": 0.00376,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaEventLatencyBenchmarkFixture/EventDeliveryLatency",
+      "library": "lola",
+      "benchmark": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency",
+      "params": {},
+      "unit": "ns",
+      "mean": 12069.554,
+      "median": 12064.702,
+      "stddev": 105.116,
+      "cv": 0.00871,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/one_way_delivery_ns",
+      "library": "lola",
+      "benchmark": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/one_way_delivery_ns",
+      "params": {},
+      "unit": "ns",
+      "mean": 9845.236,
+      "median": 9848.283,
+      "stddev": 84.04,
+      "cv": 0.00854,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples",
+      "library": "lola",
+      "benchmark": "LolaGetNewSamplesBenchmarkFixture/GetNewSamples",
+      "params": {},
+      "unit": "ns",
+      "mean": 174.878,
+      "median": 175.14,
+      "stddev": 1.564,
+      "cv": 0.00895,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable",
+      "library": "lola",
+      "benchmark": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable",
+      "params": {},
+      "unit": "ns",
+      "mean": 119.592,
+      "median": 119.556,
+      "stddev": 0.317,
+      "cv": 0.00265,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaMethodCallBenchmarkFixture/MethodCallRoundTrip",
+      "library": "lola",
+      "benchmark": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip",
+      "params": {},
+      "unit": "ns",
+      "mean": 129.901,
+      "median": 129.821,
+      "stddev": 0.596,
+      "cv": 0.00459,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler",
+      "library": "lola",
+      "benchmark": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler",
+      "params": {},
+      "unit": "ns",
+      "mean": 463.773,
+      "median": 463.668,
+      "stddev": 1.508,
+      "cv": 0.00325,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler",
+      "library": "lola",
+      "benchmark": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler",
+      "params": {},
+      "unit": "ns",
+      "mean": 417.267,
+      "median": 416.944,
+      "stddev": 2.208,
+      "cv": 0.00529,
+      "min": null,
+      "max": null,
+      "samples": 10
+    }
+  ]
+}

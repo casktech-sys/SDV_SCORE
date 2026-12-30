@@ -1,0 +1,15 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //score/mw/com/performance_benchmarks/api_microbenchmarks:lola_event_latency_benchmark (0 packages loaded, 0 targets configured)
+Analyzing: target //score/mw/com/performance_benchmarks/api_microbenchmarks:lola_event_latency_benchmark (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //score/mw/com/performance_benchmarks/api_microbenchmarks:lola_event_latency_benchmark (0 packages loaded, 2 targets configured).
+[4 / 6] Compiling score/mw/com/performance_benchmarks/api_microbenchmarks/lola_event_latency_benchmarks.cpp; 1s linux-sandbox
+[5 / 6] [Prepa] Linking score/mw/com/performance_benchmarks/api_microbenchmarks/lola_event_latency_benchmark
+INFO: Found 1 target...
+Target //score/mw/com/performance_benchmarks/api_microbenchmarks:lola_event_latency_benchmark up-to-date:
+  bazel-bin/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_event_latency_benchmark
+INFO: Elapsed time: 7.620s, Critical Path: 6.87s
+INFO: 6 processes: 4 internal, 2 linux-sandbox.
+INFO: Build completed successfully, 6 total actions

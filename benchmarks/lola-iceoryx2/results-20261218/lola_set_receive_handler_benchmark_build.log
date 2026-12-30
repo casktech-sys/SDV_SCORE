@@ -1,0 +1,128 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+WARNING: Build option --compilation_mode has changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+Analyzing: target //score/mw/com/performance_benchmarks/api_microbenchmarks:lola_set_receive_handler_benchmark (1 packages loaded, 0 targets configured)
+Analyzing: target //score/mw/com/performance_benchmarks/api_microbenchmarks:lola_set_receive_handler_benchmark (1 packages loaded, 0 targets configured)
+
+Analyzing: target //score/mw/com/performance_benchmarks/api_microbenchmarks:lola_set_receive_handler_benchmark (33 packages loaded, 7472 targets configured)
+
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'pointer_arithmetic': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'allocator_pointer': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'factory_resources': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'client_connection': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'unix_domain_engine': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'unix_domain_client_factory': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'unix_domain_server': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'unix_domain_server_factory': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'qnx_dispatch_engine': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'qnx_dispatch_client_factory': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'qnx_dispatch_server': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+DEBUG: /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/score_tooling+/bazel/rules/rules_score/private/unit.bzl:402:14: unit 'qnx_dispatch_server_factory': 'scope' is deprecated and will be removed in 4.0.0. Use 'additional_scope_targets' or 'additional_scope_packages'.
+Analyzing: target //score/mw/com/performance_benchmarks/api_microbenchmarks:lola_set_receive_handler_benchmark (87 packages loaded, 8551 targets configured)
+
+DEBUG: Rule 'score_baselibs++_repo_rules+acl-deb' indicated that a canonical reproducible form can be obtained by modifying arguments integrity = "sha256-5AjUxw54AQdOpFkYAgilQtVPVjibpIU3BDTy0A6VCYA=" and dropping ["visibility"]
+DEBUG: Repository score_baselibs++_repo_rules+acl-deb instantiated at:
+  <builtin>: in <toplevel>
+Repository rule deb defined at:
+  /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/download_utils+/download/deb/repository.bzl:78:22: in <toplevel>
+INFO: Analyzed target //score/mw/com/performance_benchmarks/api_microbenchmarks:lola_set_receive_handler_benchmark (90 packages loaded, 8661 targets configured).
+[1 / 1] no actions running
+[6 / 946] Compiling src/json_reporter.cc; 1s linux-sandbox ... (24 actions running)
+[24 / 946] Compiling src/json_reporter.cc; 2s linux-sandbox ... (24 actions running)
+[46 / 946] Compiling src/json_reporter.cc; 3s linux-sandbox ... (24 actions running)
+[79 / 946] Compiling src/json_reporter.cc; 4s linux-sandbox ... (23 actions running)
+[99 / 946] Compiling src/json_reporter.cc; 5s linux-sandbox ... (24 actions, 22 running)
+[125 / 946] Compiling src/json_reporter.cc; 6s linux-sandbox ... (24 actions, 23 running)
+[136 / 946] Compiling src/complexity.cc; 5s linux-sandbox ... (24 actions, 23 running)
+[150 / 946] Compiling src/benchmark_register.cc; 6s linux-sandbox ... (24 actions, 23 running)
+[173 / 946] Compiling src/benchmark_register.cc; 7s linux-sandbox ... (23 actions, 22 running)
+[186 / 946] Compiling src/statistics.cc; 4s linux-sandbox ... (24 actions, 23 running)
+[212 / 946] Compiling src/benchmark.cc; 3s linux-sandbox ... (23 actions running)
+[227 / 946] Compiling src/benchmark.cc; 4s linux-sandbox ... (24 actions, 23 running)
+[238 / 946] Compiling src/benchmark.cc; 5s linux-sandbox ... (24 actions running)
+[258 / 946] Compiling src/benchmark.cc; 6s linux-sandbox ... (24 actions running)
+[274 / 946] Compiling src/benchmark.cc; 7s linux-sandbox ... (24 actions running)
+[292 / 946] Compiling src/benchmark.cc; 8s linux-sandbox ... (24 actions, 23 running)
+[309 / 946] Compiling src/benchmark.cc; 9s linux-sandbox ... (24 actions, 23 running)
+[328 / 946] Compiling score/json/number.cpp; 4s linux-sandbox ... (24 actions, 23 running)
+[339 / 946] Compiling score/message_passing/client_connection.cpp; 4s linux-sandbox ... (24 actions, 23 running)
+[359 / 946] Compiling score/filesystem/details/standard_filesystem.cpp; 5s linux-sandbox ... (24 actions, 23 running)
+[381 / 946] Compiling score/language/futurecpp/src/string.cpp; 3s linux-sandbox ... (24 actions, 23 running)
+[395 / 946] Compiling score/concurrency/synchronized_queue.cpp; 3s linux-sandbox ... (24 actions, 23 running)
+[401 / 946] Compiling score/filesystem/factory/filesystem_factory.cpp; 3s linux-sandbox ... (24 actions, 23 running)
+[409 / 946] Compiling score/filesystem/factory/filesystem_factory.cpp; 4s linux-sandbox ... (24 actions, 23 running)
+[421 / 946] Compiling score/json/json_parser.cpp; 5s linux-sandbox ... (24 actions, 23 running)
+[433 / 946] Compiling score/json/json_parser.cpp; 6s linux-sandbox ... (24 actions, 23 running)
+[444 / 946] Compiling score/json/json_parser.cpp; 7s linux-sandbox ... (24 actions, 23 running)
+[452 / 946] Compiling score/json/json_parser.cpp; 8s linux-sandbox ... (24 actions, 23 running)
+[462 / 946] Compiling score/json/json_parser.cpp; 9s linux-sandbox ... (24 actions, 23 running)
+[475 / 946] Compiling score/json/json_parser.cpp; 10s linux-sandbox ... (24 actions, 23 running)
+[485 / 946] Compiling score/mw/log/configuration/target_config_reader.cpp; 10s linux-sandbox ... (24 actions, 23 running)
+[491 / 946] Compiling score/message_passing/unix_domain/unix_domain_engine.cpp; 5s linux-sandbox ... (24 actions, 23 running)
+[502 / 946] Compiling score/os/utils/inotify/inotify_instance_impl.cpp; 5s linux-sandbox ... (23 actions, 22 running)
+[514 / 946] Compiling score/mw/log/detail/registry_aware_recorder_factory.cpp; 5s linux-sandbox ... (24 actions running)
+[519 / 946] Compiling score/mw/log/detail/registry_aware_recorder_factory.cpp; 6s linux-sandbox ... (24 actions running)
+[531 / 946] Compiling score/concurrency/thread_pool.cpp; 6s linux-sandbox ... (24 actions, 23 running)
+[547 / 946] Compiling score/concurrency/thread_pool.cpp; 7s linux-sandbox ... (23 actions, 22 running)
+[554 / 946] Compiling score/concurrency/thread_pool.cpp; 8s linux-sandbox ... (24 actions, 23 running)
+[566 / 946] Compiling score/mw/com/impl/configuration/service_identifier_type.cpp; 5s linux-sandbox ... (24 actions, 23 running)
+[578 / 946] Compiling score/mw/com/impl/configuration/service_identifier_type.cpp; 6s linux-sandbox ... (24 actions, 23 running)
+[589 / 946] Compiling score/memory/shared/shared_memory_factory_impl.cpp; 6s linux-sandbox ... (24 actions, 23 running)
+[603 / 946] Compiling score/mw/com/impl/configuration/service_type_deployment.cpp; 5s linux-sandbox ... (24 actions, 23 running)
+[611 / 946] Compiling score/mw/com/impl/configuration/service_type_deployment.cpp; 6s linux-sandbox ... (24 actions, 23 running)
+[614 / 946] Compiling score/mw/com/impl/configuration/service_type_deployment.cpp; 7s linux-sandbox ... (24 actions, 23 running)
+[622 / 946] Compiling score/mw/com/impl/configuration/service_type_deployment.cpp; 8s linux-sandbox ... (24 actions, 23 running)
+[636 / 946] Compiling score/mw/com/impl/configuration/service_type_deployment.cpp; 9s linux-sandbox ... (24 actions, 23 running)
+[644 / 946] Compiling score/mw/com/impl/configuration/lola_service_instance_deployment.cpp; 8s linux-sandbox ... (24 actions, 23 running)
+[654 / 946] Compiling score/mw/com/impl/configuration/lola_service_instance_deployment.cpp; 9s linux-sandbox ... (24 actions, 23 running)
+[665 / 946] Compiling score/mw/com/impl/configuration/lola_service_instance_deployment.cpp; 10s linux-sandbox ... (24 actions running)
+[673 / 946] Compiling score/mw/com/impl/configuration/lola_service_instance_deployment.cpp; 11s linux-sandbox ... (24 actions running)
+[676 / 946] Compiling score/mw/com/impl/configuration/lola_service_instance_deployment.cpp; 12s linux-sandbox ... (23 actions running)
+[685 / 946] Compiling score/mw/com/impl/tracing/configuration/tracing_filter_config.cpp; 6s linux-sandbox ... (24 actions running)
+[696 / 946] Compiling score/mw/com/impl/tracing/configuration/tracing_filter_config.cpp; 7s linux-sandbox ... (24 actions running)
+[703 / 946] Compiling score/mw/com/impl/tracing/configuration/tracing_filter_config.cpp; 8s linux-sandbox ... (24 actions, 23 running)
+[710 / 946] Compiling score/mw/com/impl/configuration/configuration.cpp; 9s linux-sandbox ... (24 actions running)
+[724 / 946] Compiling score/mw/com/impl/configuration/configuration.cpp; 10s linux-sandbox ... (24 actions running)
+[730 / 946] Compiling score/mw/com/impl/configuration/configuration.cpp; 11s linux-sandbox ... (24 actions running)
+[739 / 946] Compiling score/mw/com/impl/configuration/configuration.cpp; 12s linux-sandbox ... (24 actions running)
+[750 / 946] Compiling score/mw/com/impl/configuration/configuration_json_parsing_strategy.cpp; 13s linux-sandbox ... (24 actions, 23 running)
+[756 / 946] Compiling score/mw/com/impl/configuration/configuration_json_parsing_strategy.cpp; 14s linux-sandbox ... (24 actions, 23 running)
+[765 / 946] Compiling score/mw/com/impl/configuration/configuration_json_parsing_strategy.cpp; 15s linux-sandbox ... (23 actions, 22 running)
+[776 / 946] Compiling score/mw/com/impl/configuration/configuration_json_parsing_strategy.cpp; 16s linux-sandbox ... (24 actions, 23 running)
+[782 / 946] Compiling score/mw/com/impl/bindings/lola/messaging/message_passing_service_instance.cpp; 12s linux-sandbox ... (24 actions, 23 running)
+[788 / 946] Compiling score/mw/com/impl/bindings/lola/messaging/message_passing_service_instance.cpp; 13s linux-sandbox ... (24 actions, 23 running)
+[793 / 946] Compiling score/mw/com/impl/bindings/lola/messaging/message_passing_service_instance.cpp; 14s linux-sandbox ... (24 actions running)
+[804 / 946] Compiling score/mw/com/impl/bindings/lola/messaging/message_passing_service_instance.cpp; 15s linux-sandbox ... (24 actions running)
+[809 / 946] Compiling score/mw/com/impl/bindings/lola/messaging/message_passing_service_instance.cpp; 16s linux-sandbox ... (24 actions, 23 running)
+[816 / 946] Compiling score/mw/com/impl/bindings/lola/messaging/message_passing_service_instance.cpp; 18s linux-sandbox ... (24 actions, 23 running)
+[820 / 946] Compiling score/mw/com/impl/bindings/lola/service_discovery/client/service_discovery_client.cpp; 15s linux-sandbox ... (24 actions running)
+[825 / 946] Compiling score/mw/com/impl/bindings/lola/service_discovery/client/service_discovery_client.cpp; 16s linux-sandbox ... (24 actions running)
+[830 / 946] Compiling score/mw/com/impl/bindings/lola/service_discovery/client/service_discovery_client.cpp; 17s linux-sandbox ... (24 actions running)
+[834 / 946] Compiling score/mw/com/impl/bindings/lola/service_discovery/client/service_discovery_client.cpp; 18s linux-sandbox ... (24 actions running)
+[842 / 946] Compiling score/mw/com/impl/bindings/lola/service_discovery/client/service_discovery_client.cpp; 19s linux-sandbox ... (24 actions running)
+[847 / 946] Compiling score/mw/com/impl/bindings/lola/service_discovery/client/service_discovery_client.cpp; 20s linux-sandbox ... (24 actions running)
+[853 / 946] Compiling score/mw/com/impl/bindings/lola/service_discovery/client/service_discovery_client.cpp; 21s linux-sandbox ... (24 actions running)
+[860 / 946] Compiling score/mw/com/impl/bindings/lola/skeleton.cpp; 13s linux-sandbox ... (24 actions running)
+[862 / 946] Compiling score/mw/com/impl/bindings/lola/skeleton.cpp; 14s linux-sandbox ... (24 actions running)
+[867 / 946] Compiling score/mw/com/impl/bindings/lola/skeleton.cpp; 15s linux-sandbox ... (24 actions running)
+[869 / 946] Compiling score/mw/com/impl/bindings/lola/skeleton.cpp; 16s linux-sandbox ... (24 actions running)
+[880 / 946] Compiling score/mw/com/impl/bindings/lola/skeleton.cpp; 17s linux-sandbox ... (24 actions running)
+[887 / 946] Compiling score/mw/com/impl/bindings/lola/skeleton_event.cpp; 10s linux-sandbox ... (24 actions, 23 running)
+[891 / 946] Compiling score/mw/com/impl/proxy_base.cpp; 9s linux-sandbox ... (24 actions running)
+[894 / 946] Compiling score/mw/com/impl/proxy_base.cpp; 10s linux-sandbox ... (24 actions running)
+[896 / 946] Compiling score/mw/com/impl/proxy_base.cpp; 11s linux-sandbox ... (24 actions, 23 running)
+[902 / 946] Compiling score/mw/com/impl/plumbing/skeleton_field_binding_factory_impl.cpp; 9s linux-sandbox ... (24 actions running)
+[904 / 946] Compiling score/mw/com/impl/methods/proxy_method_with_return_type.cpp; 10s linux-sandbox ... (23 actions running)
+[905 / 946] Compiling score/mw/com/impl/bindings/lola/proxy.cpp; 9s linux-sandbox ... (22 actions running)
+[915 / 946] Compiling score/mw/com/impl/bindings/lola/proxy.cpp; 10s linux-sandbox ... (16 actions running)
+[923 / 946] Compiling score/mw/com/impl/bindings/lola/proxy.cpp; 11s linux-sandbox ... (12 actions running)
+[930 / 946] Compiling score/mw/com/impl/bindings/lola/proxy.cpp; 12s linux-sandbox ... (8 actions running)
+[937 / 946] Compiling score/mw/com/runtime.cpp; 7s linux-sandbox ... (5 actions running)
+[944 / 946] Compiling score/mw/com/performance_benchmarks/api_microbenchmarks/lola_set_receive_handler_benchmarks.cpp; 8s linux-sandbox
+INFO: Found 1 target...
+Target //score/mw/com/performance_benchmarks/api_microbenchmarks:lola_set_receive_handler_benchmark up-to-date:
+  bazel-bin/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_set_receive_handler_benchmark
+INFO: Elapsed time: 108.731s, Critical Path: 22.23s
+INFO: 946 processes: 6 internal, 940 linux-sandbox.
+INFO: Build completed successfully, 946 total actions

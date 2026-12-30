@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Build the LoLa benchmarks and the LoLa side of the vehicle scenario for one release.
+#
+#   bash build_lola.sh <communication tag> <x86_64|aarch64> <output dir>
+#
+# Needs git, bazel (bazelisk) and network access. aarch64 is cross-compiled on an x86_64 machine with
+# the S-CORE GCC 12.2 toolchain. The output folder can be used as REF_LOLA or CAND_LOLA in ab_run.sh.
+#   SCENARIO=0  leave out the vehicle scenario (only the reference needs it)
+#   WORK   folder for the checkouts (default /tmp/lola-build)
+set -euo pipefail
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
+TAG="${1:?communication tag}" ARCH="${2:?x86_64 or aarch64}" DEST="${3:?output dir}"
+HERE="$(cd "$(dirname "$0")" && pwd)"; BENCH="$(dirname "$HERE")"
+CONF="$(python3 "$HERE/config.py" env)"; eval "$CONF"
+WT="${WORK:-/tmp/lola-build}/$TAG"
+PERF=score/mw/com/performance_benchmarks PKG=score/mw/com/performance_benchmarks/api_microbenchmarks
+mkdir -p "$DEST/$PKG" "$(dirname "$WT")"; DEST="$(cd "$DEST" && pwd)"
+
+if [ ! -d "$WT" ]; then
+    git clone -q --depth 1 -b "$TAG" https://github.com/eclipse-score/communication.git "$WT"
+    git -C "$WT" apply "$BENCH"/lola-iceoryx2/patches/communication/*.patch
+    mkdir -p "$WT/$PERF/vehicle_scenario"
+    cp "$BENCH"/vehicle-scenario/lola/{BUILD,scenario_lola.cpp} "$WT/$PERF/vehicle_scenario/"
+fi
+cd "$WT"
+targets=(); [ "${SCENARIO:-1}" = 0 ] || targets+=("//$PERF/vehicle_scenario:scenario_lola")
+for b in $LOLA_BENCHMARKS; do targets+=("//$PKG:$b"); done
+bazel build -c opt "--config=linux_${ARCH}_score_gcc_12_2_0_posix" "${targets[@]}"
+for b in $LOLA_BENCHMARKS; do install -m 755 "bazel-bin/$PKG/$b" "$DEST/$b"; done
+[ "${SCENARIO:-1}" = 0 ] || install -m 755 "bazel-bin/$PERF/vehicle_scenario/scenario_lola" "$DEST/scenario_lola"
+cp -r "$PKG/config" "$DEST/$PKG/"
+git rev-parse HEAD > "$DEST/REVISION"
+echo "LoLa $TAG for $ARCH is in $DEST"

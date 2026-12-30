@@ -1,0 +1,372 @@
+From ccb7eb97fe49ae95b44e38d6c3756c74241fb5dd Mon Sep 17 00:00:00 2001
+From: Kaliraj <casktech.solutions@gmail.com>
+Date: Tue, 22 Dec 2026 09:32:41 +0530
+Subject: [PATCH] Add benchmark for the individual publish-subscribe APIs (port
+ to v0.5.0)
+
+Ported from the iceoryx2 main patch: v0.5.0 workspace has no [lints] or
+feature flags, uses iceoryx2-bb-log for set_log_level and ThreadBuilder::affinity(cpu).
+---
+ Cargo.lock                                   |  11 +
+ Cargo.toml                                   |   3 +-
+ benchmarks/publish-subscribe-api/BUILD.bazel |  33 +++
+ benchmarks/publish-subscribe-api/Cargo.toml  |  19 ++
+ benchmarks/publish-subscribe-api/src/main.rs | 244 +++++++++++++++++++
+ 5 files changed, 309 insertions(+), 1 deletion(-)
+ create mode 100644 benchmarks/publish-subscribe-api/BUILD.bazel
+ create mode 100644 benchmarks/publish-subscribe-api/Cargo.toml
+ create mode 100644 benchmarks/publish-subscribe-api/src/main.rs
+
+diff --git a/Cargo.lock b/Cargo.lock
+index ae3d1bab5..b9bedb0aa 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -129,6 +129,17 @@ dependencies = [
+  "iceoryx2-bb-posix",
+ ]
+ 
++[[package]]
++name = "benchmark-publish-subscribe-api"
++version = "0.5.0"
++dependencies = [
++ "clap",
++ "iceoryx2",
++ "iceoryx2-bb-container",
++ "iceoryx2-bb-log",
++ "iceoryx2-bb-posix",
++]
++
+ [[package]]
+ name = "benchmark-queue"
+ version = "0.5.0"
+diff --git a/Cargo.toml b/Cargo.toml
+index 1a9535e9f..dfa937d39 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -28,7 +28,8 @@ members = [
+ 
+     "benchmarks/publish-subscribe",
+     "benchmarks/event", 
+-    "benchmarks/queue"
++    "benchmarks/queue",
++    "benchmarks/publish-subscribe-api"
+ ]
+ 
+ [workspace.package]
+diff --git a/benchmarks/publish-subscribe-api/BUILD.bazel b/benchmarks/publish-subscribe-api/BUILD.bazel
+new file mode 100644
+index 000000000..c9dad119a
+--- /dev/null
++++ b/benchmarks/publish-subscribe-api/BUILD.bazel
+@@ -0,0 +1,33 @@
++# Copyright (c) 2024 Contributors to the Eclipse Foundation
++#
++# See the NOTICE file(s) distributed with this work for additional
++# information regarding copyright ownership.
++#
++# This program and the accompanying materials are made available under the
++# terms of the Apache Software License 2.0 which is available at
++# https://www.apache.org/licenses/LICENSE-2.0, or the MIT license
++# which is available at https://opensource.org/licenses/MIT.
++#
++# SPDX-License-Identifier: Apache-2.0 OR MIT
++
++load("@rules_rs//rs:rust_binary.bzl", "rust_binary")
++
++package(default_visibility = ["//visibility:public"])
++
++filegroup(
++    name = "all_srcs",
++    srcs = glob(["**"]),
++)
++
++rust_binary(
++    name = "benchmark-publish-subscribe-api",
++    srcs = glob(["src/**/*.rs"]),
++    deps = [
++        "//iceoryx2",
++        "//iceoryx2-bb/container:iceoryx2-bb-container",
++        "//iceoryx2-bb/loggers:iceoryx2-bb-loggers",
++        "//iceoryx2-bb/posix:iceoryx2-bb-posix",
++        "//iceoryx2-log/log:iceoryx2-log",
++        "@crate_index//:clap",
++    ],
++)
+diff --git a/benchmarks/publish-subscribe-api/Cargo.toml b/benchmarks/publish-subscribe-api/Cargo.toml
+new file mode 100644
+index 000000000..ab5f96bec
+--- /dev/null
++++ b/benchmarks/publish-subscribe-api/Cargo.toml
+@@ -0,0 +1,19 @@
++[package]
++name = "benchmark-publish-subscribe-api"
++description = "iceoryx2: [internal] benchmark for the cost of the individual publish-subscribe APIs"
++categories = { workspace = true }
++edition = { workspace = true }
++homepage = { workspace = true }
++keywords = { workspace = true }
++license = { workspace = true }
++repository = { workspace = true }
++rust-version = { workspace = true }
++version = { workspace = true }
++
++[dependencies]
++iceoryx2 = { workspace = true }
++iceoryx2-bb-log = { workspace = true }
++iceoryx2-bb-posix = { workspace = true }
++iceoryx2-bb-container = { workspace = true }
++
++clap = { workspace = true }
+diff --git a/benchmarks/publish-subscribe-api/src/main.rs b/benchmarks/publish-subscribe-api/src/main.rs
+new file mode 100644
+index 000000000..101c389fc
+--- /dev/null
++++ b/benchmarks/publish-subscribe-api/src/main.rs
+@@ -0,0 +1,244 @@
++// Copyright (c) 2026 Contributors to the Eclipse Foundation
++//
++// See the NOTICE file(s) distributed with this work for additional
++// information regarding copyright ownership.
++//
++// This program and the accompanying materials are made available under the
++// terms of the Apache Software License 2.0 which is available at
++// https://www.apache.org/licenses/LICENSE-2.0, or the MIT license
++// which is available at https://opensource.org/licenses/MIT.
++//
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++
++//! Measures the cost of the individual publish-subscribe APIs (`loan`, `send`,
++//! `receive`, `has_samples`) instead of a complete round trip.
++//!
++//! Some operations can only be measured in combination (a sample must be
++//! loaned before it can be sent, and sent before it can be received). The
++//! benchmark therefore times four loops in a single, core-pinned thread and
++//! derives the cost of every API by subtraction:
++//!
++//! ```text
++//!   L   = loan + release              -> loan        = L
++//!   LS  = loan + send                 -> send        = LS  - L
++//!   LSR = loan + send + receive       -> receive     = LSR - LS
++//!   LSH = loan + send + has_samples   -> has_samples = LSH - LS
++//! ```
++//!
++//! Every loop is timed as a whole (one clock read per loop), so the clock
++//! overhead does not influence the result. By default the payload is not
++//! written, so only the zero-copy transport is measured; `--send-copy` writes
++//! the payload before sending.
++
++
++use core::hint::black_box;
++use core::mem::MaybeUninit;
++use std::sync::mpsc;
++
++use clap::Parser;
++use iceoryx2::prelude::*;
++use iceoryx2_bb_log::{set_log_level, LogLevel};
++use iceoryx2_bb_posix::clock::Time;
++use iceoryx2_bb_posix::thread::ThreadBuilder;
++
++const DEFAULT_ITERATIONS: u64 = 1_000_000;
++
++#[derive(Clone, Copy, Debug)]
++struct Composite {
++    l: f64,   // loan + release
++    ls: f64,  // loan + send
++    lsr: f64, // loan + send + receive
++    lsh: f64, // loan + send + has_samples
++}
++
++/// Loans a slice sample. By default the payload is not written, so only the
++/// zero-copy transport is measured. With `--send-copy` the payload is filled.
++macro_rules! loan_ready {
++    ($publisher:expr, $payload:expr, $send_copy:expr) => {{
++        let sample = $publisher.loan_slice_uninit($payload).unwrap();
++        if $send_copy {
++            let mut sample = sample;
++            sample.payload_mut().fill(MaybeUninit::new(0u8));
++            unsafe { sample.assume_init() }
++        } else {
++            unsafe { sample.assume_init() }
++        }
++    }};
++}
++
++fn measure<T: Service>(args: &Args) -> Composite {
++    let payload = args.payload_size;
++    let iters = args.iterations;
++    let warmup = (iters / 10).max(10_000); // first-touch shm page faults, cache warm
++    let send_copy = args.send_copy;
++    let cpu = args.cpu_core;
++
++    let (tx, rx) = mpsc::channel::<Composite>();
++
++    // Create the ports and measure inside one core-pinned, high-priority thread.
++    // Only the results leave the thread.
++    let thread = ThreadBuilder::new()
++        .affinity(cpu)
++        .priority(255)
++        .spawn(move || {
++            let service_name = ServiceName::new("publish_subscribe_api_benchmark").unwrap();
++            let node = NodeBuilder::new().create::<T>().unwrap();
++            let service = node
++                .service_builder(&service_name)
++                .publish_subscribe::<[u8]>()
++                .max_publishers(1)
++                .max_subscribers(1)
++                .history_size(0)
++                .subscriber_max_buffer_size(1)
++                .enable_safe_overflow(true) // send never blocks; overflow recycles the slot
++                .create()
++                .unwrap();
++            let publisher = service
++                .publisher_builder()
++                .initial_max_slice_len(payload)
++                .create()
++                .unwrap();
++            let subscriber = service.subscriber_builder().create().unwrap();
++
++            let drain = || while subscriber.receive().unwrap().is_some() {};
++
++            // ---- L : loan + release --------------------------------------
++            for _ in 0..warmup {
++                let s = loan_ready!(publisher, payload, send_copy);
++                black_box(&s);
++            } // s dropped -> loan released each iter
++            let start = Time::now().unwrap();
++            for _ in 0..iters {
++                let s = loan_ready!(publisher, payload, send_copy);
++                black_box(&s);
++            }
++            let l = start.elapsed().unwrap().as_nanos() as f64 / iters as f64;
++
++            // ---- LS : loan + send ----------------------------------------
++            drain();
++            for _ in 0..warmup {
++                let s = loan_ready!(publisher, payload, send_copy);
++                s.send().unwrap();
++            }
++            drain();
++            let start = Time::now().unwrap();
++            for _ in 0..iters {
++                let s = loan_ready!(publisher, payload, send_copy);
++                s.send().unwrap();
++            }
++            let ls = start.elapsed().unwrap().as_nanos() as f64 / iters as f64;
++            drain();
++
++            // ---- LSR : loan + send + receive -----------------------------
++            for _ in 0..warmup {
++                let s = loan_ready!(publisher, payload, send_copy);
++                s.send().unwrap();
++                black_box(&subscriber.receive().unwrap());
++            }
++            let start = Time::now().unwrap();
++            for _ in 0..iters {
++                let s = loan_ready!(publisher, payload, send_copy);
++                s.send().unwrap();
++                black_box(&subscriber.receive().unwrap());
++            }
++            let lsr = start.elapsed().unwrap().as_nanos() as f64 / iters as f64;
++
++            // ---- LSH : loan + send + has_samples -------------------------
++            drain();
++            for _ in 0..warmup {
++                let s = loan_ready!(publisher, payload, send_copy);
++                s.send().unwrap();
++                black_box(subscriber.has_samples().unwrap());
++            }
++            drain();
++            let start = Time::now().unwrap();
++            for _ in 0..iters {
++                let s = loan_ready!(publisher, payload, send_copy);
++                s.send().unwrap();
++                black_box(subscriber.has_samples().unwrap());
++            }
++            let lsh = start.elapsed().unwrap().as_nanos() as f64 / iters as f64;
++            drain();
++
++            tx.send(Composite { l, ls, lsr, lsh }).unwrap();
++        });
++
++    let result = rx.recv().unwrap();
++    drop(thread); // join
++    result
++}
++
++fn report<T: Service>(label: &str, args: &Args) {
++    let c = measure::<T>(args);
++    let loan = c.l;
++    let send = (c.ls - c.l).max(0.0);
++    let receive = (c.lsr - c.ls).max(0.0);
++    let has = (c.lsh - c.ls).max(0.0);
++
++    println!();
++    println!(
++        "=== {} | payload {} B | {} iters | copy={} ===",
++        label, args.payload_size, args.iterations, args.send_copy
++    );
++    println!(
++        "  composite (raw, ns/op):   L={:.1}   LS={:.1}   LSR={:.1}   LSH={:.1}",
++        c.l, c.ls, c.lsr, c.lsh
++    );
++    println!("  isolated API (derived, ns/op):");
++    println!("    loan (incl. release)      {:>8.1}", loan);
++    println!("    send                      {:>8.1}", send);
++    println!("    receive                   {:>8.1}", receive);
++    println!("    has_samples               {:>8.1}", has);
++}
++
++#[derive(Parser, Debug)]
++#[clap(version, about = "Cost of the individual iceoryx2 publish-subscribe APIs", long_about = None)]
++struct Args {
++    /// Iterations per timed loop
++    #[clap(short, long, default_value_t = DEFAULT_ITERATIONS)]
++    iterations: u64,
++    /// Payload size in bytes
++    #[clap(short, long, default_value_t = 4096)]
++    payload_size: usize,
++    /// CPU core the benchmark thread is pinned to
++    #[clap(long, default_value_t = 0)]
++    cpu_core: usize,
++    /// Benchmark the IPC (cross-process) zero-copy service
++    #[clap(long)]
++    bench_ipc: bool,
++    /// Benchmark the process-local service
++    #[clap(long)]
++    bench_local: bool,
++    /// Benchmark both service setups
++    #[clap(long)]
++    bench_all: bool,
++    /// Write the payload before sending it
++    #[clap(long)]
++    send_copy: bool,
++    /// Full trace log output
++    #[clap(short, long)]
++    debug_mode: bool,
++}
++
++fn main() {
++    let args = Args::parse();
++
++    if args.debug_mode {
++        set_log_level(LogLevel::Trace);
++    } else {
++        set_log_level(LogLevel::Error);
++    }
++
++    let mut ran = false;
++    if args.bench_ipc || args.bench_all {
++        report::<ipc::Service>("ipc::Service", &args);
++        ran = true;
++    }
++    if args.bench_local || args.bench_all {
++        report::<local::Service>("local::Service", &args);
++        ran = true;
++    }
++    if !ran {
++        println!("Select a benchmark: --bench-ipc, --bench-local, or --bench-all. See --help.");
++    }
++}
+-- 
+2.43.0
+

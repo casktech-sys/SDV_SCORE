@@ -1,0 +1,279 @@
+From f7693dbcd425a37b1d4a56a59de947bffeb09985 Mon Sep 17 00:00:00 2001
+From: Kaliraj <casktech.solutions@gmail.com>
+Date: Fri, 18 Dec 2026 15:12:27 +0530
+Subject: [PATCH 3/3] mw/com/performance_benchmarks: Add method call round trip
+ benchmark
+
+Adds lola_method_call_benchmark and the config_methods configuration.
+It measures a synchronous method call (proxy call -> skeleton handler
+-> result) with two int32 arguments, provider and consumer in the same
+process. A warm-up call checks the result before timing starts.
+
+So far no benchmark covered the method (request/response) API.
+---
+ .../api_microbenchmarks/BUILD                 |  17 ++
+ .../api_microbenchmarks/README.md             |   1 +
+ .../api_microbenchmarks/config/BUILD          |   6 +
+ .../config/mw_com_config_methods.json         |  35 ++++
+ .../lola_method_call_benchmarks.cpp           | 155 ++++++++++++++++++
+ 5 files changed, 214 insertions(+)
+ create mode 100644 score/mw/com/performance_benchmarks/api_microbenchmarks/config/mw_com_config_methods.json
+ create mode 100644 score/mw/com/performance_benchmarks/api_microbenchmarks/lola_method_call_benchmarks.cpp
+
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD b/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD
+index b78e3609..62286dd5 100644
+--- a/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD
+@@ -136,3 +136,20 @@ cc_binary(
+         "@score_baselibs//score/mw/log",
+     ],
+ )
++
++cc_binary(
++    name = "lola_method_call_benchmark",
++    srcs = [
++        "lola_method_call_benchmarks.cpp",
++    ],
++    data = [
++        "//score/mw/com/performance_benchmarks/api_microbenchmarks/config:config_methods",
++    ],
++    tags = ["benchmark"],
++    deps = [
++        "//score/mw/com",
++        "@google_benchmark//:benchmark_main",
++        "@score_baselibs//score/language/futurecpp",
++        "@score_baselibs//score/mw/log",
++    ],
++)
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md b/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md
+index f70d0579..efaf9546 100644
+--- a/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md
+@@ -26,6 +26,7 @@ Currently, the following microbenchmarks are available:
+ 2. **`lola_get_num_new_samples_available_benchmark`** - Benchmarks the `GetNumNewSamplesAvailable()` API
+ 3. **`lola_set_receive_handler_benchmark`** - Benchmarks the `SetReceiveHandler()` and `UnsetReceiveHandler()` APIs
+ 4. **`lola_event_latency_benchmark`** - Measures the event notification latency from `Send()` to the entry of the receive handler (reported as counter `one_way_delivery_ns`)
++5. **`lola_method_call_benchmark`** - Benchmarks a synchronous method call round trip (proxy call -> skeleton handler -> result)
+ 
+ > [!NOTE]
+ > Additional microbenchmarks for other COM API operations will be added in future updates.
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/config/BUILD b/score/mw/com/performance_benchmarks/api_microbenchmarks/config/BUILD
+index 56bb68a2..272331bf 100644
+--- a/score/mw/com/performance_benchmarks/api_microbenchmarks/config/BUILD
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/config/BUILD
+@@ -27,3 +27,9 @@ filegroup(
+     srcs = ["logging.json"],
+     visibility = ["//score/mw/com/performance_benchmarks/api_microbenchmarks:__subpackages__"],
+ )
++
++filegroup(
++    name = "config_methods",
++    srcs = ["mw_com_config_methods.json"],
++    visibility = ["//score/mw/com/performance_benchmarks/api_microbenchmarks:__subpackages__"],
++)
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/config/mw_com_config_methods.json b/score/mw/com/performance_benchmarks/api_microbenchmarks/config/mw_com_config_methods.json
+new file mode 100644
+index 00000000..9665d158
+--- /dev/null
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/config/mw_com_config_methods.json
+@@ -0,0 +1,35 @@
++{
++    "serviceTypes": [
++        {
++            "serviceTypeName": "/score/mw/com/performance_benchmarks/TestMethods",
++            "version": { "major": 1, "minor": 0 },
++            "bindings": [
++                {
++                    "binding": "SHM",
++                    "serviceId": 2000,
++                    "methods": [
++                        { "methodName": "add", "methodId": 1 }
++                    ]
++                }
++            ]
++        }
++    ],
++    "serviceInstances": [
++        {
++            "instanceSpecifier": "test/lolamethodbenchmark",
++            "serviceTypeName": "/score/mw/com/performance_benchmarks/TestMethods",
++            "version": { "major": 1, "minor": 0 },
++            "instances": [
++                {
++                    "instanceId": 1,
++                    "asil-level": "QM",
++                    "binding": "SHM",
++                    "methods": [
++                        { "methodName": "add", "queueSize": 1 }
++                    ]
++                }
++            ]
++        }
++    ],
++    "global": { "asil-level": "QM" }
++}
+\ No newline at end of file
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_method_call_benchmarks.cpp b/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_method_call_benchmarks.cpp
+new file mode 100644
+index 00000000..de1a1abc
+--- /dev/null
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_method_call_benchmarks.cpp
+@@ -0,0 +1,155 @@
++/********************************************************************************
++ * Copyright (c) 2026 Contributors to the Eclipse Foundation
++ *
++ * See the NOTICE file(s) distributed with this work for additional
++ * information regarding copyright ownership.
++ *
++ * This program and the accompanying materials are made available under the
++ * terms of the Apache License Version 2.0 which is available at
++ * https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ ********************************************************************************/
++//
++// Benchmark for a synchronous method call round trip: proxy method call -> handler registered on the skeleton method
++// -> result returned to the caller. One iteration is one complete call.
++//
++// Provider (skeleton) and consumer (proxy) live in the same process. The method takes two int32 arguments by copy, so
++// the result reflects the call and dispatch path, not the transfer of large arguments.
++
++#include "score/mw/com/runtime.h"
++#include "score/mw/com/runtime_configuration.h"
++#include "score/mw/com/types.h"
++
++#include <benchmark/benchmark.h>
++
++#include <atomic>
++#include <chrono>
++#include <cstdint>
++#include <memory>
++#include <optional>
++#include <thread>
++
++namespace score::mw::com::test
++{
++
++namespace
++{
++constexpr std::string_view kBenchmarkInstanceSpecifier = "test/lolamethodbenchmark";
++}  // namespace
++
++namespace
++{
++// Interface with a single method: int32 add(int32, int32).
++template <typename T>
++class BenchmarkMethodInterface : public T::Base
++{
++  public:
++    using T::Base::Base;
++    typename T::template Method<std::int32_t(std::int32_t, std::int32_t)> add{*this, "add"};
++};
++
++using BenchmarkMethodProxy = score::mw::com::AsProxy<BenchmarkMethodInterface>;
++using BenchmarkMethodSkeleton = score::mw::com::AsSkeleton<BenchmarkMethodInterface>;
++
++class LolaMethodCallBenchmarkFixture : public benchmark::Fixture
++{
++  public:
++    using benchmark::Fixture::SetUp;
++    using benchmark::Fixture::TearDown;
++
++    LolaMethodCallBenchmarkFixture()
++    {
++        this->Repetitions(10);
++        this->ReportAggregatesOnly(true);
++        this->ThreadRange(1, 1);
++        this->UseRealTime();
++        this->MeasureProcessCPUTime();
++    }
++
++    void SetUp(const benchmark::State& /*state*/) override
++    {
++        if (!fixture_initialized_)
++        {
++            auto config_path = runtime::RuntimeConfiguration(
++                "score/mw/com/performance_benchmarks/api_microbenchmarks/config/mw_com_config_methods.json");
++            score::mw::com::runtime::InitializeRuntime(config_path);
++            fixture_initialized_ = true;
++        }
++
++        // Provider: create skeleton, register the handler, then offer.
++        auto skeleton_result = BenchmarkMethodSkeleton::Create(
++            InstanceSpecifier::Create(std::string{kBenchmarkInstanceSpecifier}).value());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(skeleton_result.has_value());
++        skeleton_ = std::move(skeleton_result.value());
++
++        auto handler = [](std::int32_t& return_value, const std::int32_t& a, const std::int32_t& b) noexcept -> void {
++            return_value = a + b;
++        };
++        const auto register_result = skeleton_->add.RegisterHandler(std::move(handler));
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(register_result);
++
++        auto offer_result = skeleton_->OfferService();
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(offer_result.has_value());
++
++        // Consumer: find and create the proxy.
++        auto handle = BenchmarkMethodProxy::FindService(
++            InstanceSpecifier::Create(std::string{kBenchmarkInstanceSpecifier}).value());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(handle.has_value());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(!handle.value().empty());
++
++        auto proxy_result = BenchmarkMethodProxy::Create(handle.value().front());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(proxy_result.has_value());
++        proxy_ = std::move(proxy_result.value());
++
++        // Let provider registration / discovery settle before timing.
++        std::this_thread::sleep_for(std::chrono::milliseconds{200});
++
++        // Warm-up + correctness gate (outside the timed loop): 7 + 5 == 12.
++        auto warm = proxy_->add(a_, b_);
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(warm.has_value());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(*(warm.value()) == (a_ + b_));
++    }
++
++    void TearDown(const benchmark::State& /*state*/) override
++    {
++        if (proxy_.has_value())
++        {
++            proxy_.reset();
++        }
++        if (skeleton_.has_value())
++        {
++            skeleton_->StopOfferService();
++            skeleton_.reset();
++        }
++        std::this_thread::sleep_for(std::chrono::milliseconds{100});
++    }
++
++  protected:
++    std::optional<BenchmarkMethodSkeleton> skeleton_;
++    std::optional<BenchmarkMethodProxy> proxy_;
++    std::int32_t a_{7};
++    std::int32_t b_{5};
++    static std::atomic<bool> fixture_initialized_;
++};
++}  // namespace
++
++std::atomic<bool> LolaMethodCallBenchmarkFixture::fixture_initialized_{false};
++
++// One iteration == one full request -> handler -> response round-trip.
++BENCHMARK_F(LolaMethodCallBenchmarkFixture, MethodCallRoundTrip)(benchmark::State& state)
++{
++    for (auto ignore : state)
++    {
++        static_cast<void>(ignore);
++        benchmark::DoNotOptimize(a_);
++        benchmark::DoNotOptimize(b_);
++        // Result<MethodReturnTypePtr<int32_t>>; the temporary releases the shm
++        // response slot on destruction each iteration (part of the real cost).
++        benchmark::DoNotOptimize(proxy_->add(a_, b_));
++    }
++}
++
++}  // namespace score::mw::com::test
++
++BENCHMARK_MAIN();
+-- 
+2.43.0
+

@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "run_id": "revert-r3-main-revert-ece42e28",
+  "timestamp": "2026-12-22T11:06:19+05:30",
+  "host": {
+    "os": "Linux",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i7-14650HX",
+    "logical_cpus": 24,
+    "wsl": true,
+    "python": "3.12.3"
+  },
+  "meta": {
+    "run_id": "revert-r3-main-revert-ece42e28",
+    "target": {
+      "name": "wsl2-x86_64",
+      "kind": "local",
+      "address": "",
+      "pin": "taskset -c 2",
+      "emulated": false
+    },
+    "cpu_core": 2,
+    "load_avg_before": [
+      0.94,
+      1.83,
+      2.09
+    ],
+    "communication_rev": "v0.8.0-17-ged9eb47f",
+    "iceoryx2_rev": "v0.10.0-1050-gb59f718a9",
+    "sdv_score_rev": "13af15b",
+    "build_config": null,
+    "iceoryx2": {
+      "payloads": [
+        "64",
+        "4096",
+        "5242880"
+      ],
+      "repeats": 5,
+      "iterations": 1000000
+    },
+    "lola_benchmarks": [
+      "lola_allocate_send_benchmark",
+      "lola_get_num_new_samples_available_benchmark"
+    ],
+    "load_avg_at_start": {
+      "lola_allocate_send_benchmark": [
+        0.9375,
+        1.82861,
+        2.08936
+      ],
+      "lola_get_num_new_samples_available_benchmark": [
+        0.980957,
+        1.66357,
+        2.01318
+      ]
+    }
+  },
+  "sources": [
+    "lola_allocate_send_benchmark.json",
+    "lola_get_num_new_samples_available_benchmark.json"
+  ],
+  "results": [
+    {
+      "id": "lola/LolaAllocateSendBenchmarkFixture/AllocateSend",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendBenchmarkFixture/AllocateSend",
+      "params": {},
+      "unit": "ns",
+      "mean": 265.498,
+      "median": 265.722,
+      "stddev": 3.156,
+      "cv": 0.01189,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+      "params": {},
+      "unit": "ns",
+      "mean": 92.863,
+      "median": 92.856,
+      "stddev": 0.649,
+      "cv": 0.00699,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+      "params": {},
+      "unit": "ns",
+      "mean": 70.451,
+      "median": 70.203,
+      "stddev": 1.167,
+      "cv": 0.01657,
+      "min": null,
+      "max": null,
+      "samples": 10
+    },
+    {
+      "id": "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable",
+      "library": "lola",
+      "benchmark": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable",
+      "params": {},
+      "unit": "ns",
+      "mean": 110.944,
+      "median": 109.425,
+      "stddev": 5.217,
+      "cv": 0.04702,
+      "min": null,
+      "max": null,
+      "samples": 10
+    }
+  ]
+}

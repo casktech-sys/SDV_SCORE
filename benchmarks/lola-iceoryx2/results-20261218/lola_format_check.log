@@ -1,0 +1,191 @@
+2026/12/18 15:12:27 Downloading https://releases.bazel.build/8.8.2/release/bazel-8.8.2-linux-x86_64...
+2026/12/18 15:12:30 Signed by Bazel Developer (Bazel APT repository key) <bazel-dev@googlegroups.com>
+Extracting Bazel installation...
+Starting local Bazel server (8.8.2) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 4 packages loaded
+Loading: 4 packages loaded
+    currently loading: 
+Analyzing: target //:format.check (5 packages loaded, 0 targets configured)
+Analyzing: target //:format.check (5 packages loaded, 0 targets configured)
+
+Analyzing: target //:format.check (101 packages loaded, 13 targets configured)
+
+Analyzing: target //:format.check (110 packages loaded, 13 targets configured)
+
+DEBUG: Rule '+_repo_rules3+clang_format' indicated that a canonical reproducible form can be obtained by modifying arguments integrity = "sha256-Lj6lg0XiCgKLjDWv+WT3TfFOTNF+LVJKjvwbqeztfaI="
+DEBUG: Repository +_repo_rules3+clang_format instantiated at:
+  <builtin>: in <toplevel>
+Repository rule file defined at:
+  /home/anikali/.cache/bazel/_bazel_anikali/8bed79d825ff74c630c0b8c12904f9b2/external/download_utils+/download/file/repository.bzl:75:23: in <toplevel>
+Analyzing: target //:format.check (112 packages loaded, 14 targets configured)
+
+Analyzing: target //:format.check (155 packages loaded, 3192 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (167 packages loaded, 3767 targets configured)
+
+Analyzing: target //:format.check (183 packages loaded, 11347 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (187 packages loaded, 11364 targets configured)
+
+Analyzing: target //:format.check (188 packages loaded, 11400 targets configured)
+
+Analyzing: target //:format.check (188 packages loaded, 11400 targets configured)
+
+Analyzing: target //:format.check (199 packages loaded, 14920 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+Analyzing: target //:format.check (205 packages loaded, 14956 targets configured)
+
+INFO: Analyzed target //:format.check (208 packages loaded, 16845 targets configured).
+[120 / 129] Creating runfiles tree bazel-out/k8-fastbuild/bin/format.check.bash.runfiles; 0s local ... (3 actions, 1 running)
+[126 / 129] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]
+[126 / 129] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s linux-sandbox
+INFO: Found 1 target...
+Target //:format.check up-to-date:
+  bazel-bin/format.check.bash
+INFO: Elapsed time: 169.858s, Critical Path: 3.68s
+INFO: 129 processes: 124 internal, 5 linux-sandbox.
+INFO: Build completed successfully, 129 total actions
+INFO: Running command line: bazel-bin/format.check.bash
+182 files already formatted
+Formatted Python in 0m0.051s
+Formatted Starlark in 0m0.143s
+Formatted C++ in 0m27.088s
+Formatted YAML in 0m0.041s
+Formatted Rust in 0m0.242s

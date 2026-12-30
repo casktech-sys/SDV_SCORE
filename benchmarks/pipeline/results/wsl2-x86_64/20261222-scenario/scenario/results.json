@@ -1,0 +1,242 @@
+{
+ "lola": {
+  "idle": {
+   "rounds": 3,
+   "failed_rounds": 0,
+   "recovery_ms": {},
+   "topics": {
+    "camera": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 205.0,
+      "p95": 381.0,
+      "p99": 540.0,
+      "max": 1463.0
+     }
+    },
+    "radar": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 150.0,
+      "p95": 339.0,
+      "p99": 418.0,
+      "max": 1016.0
+     }
+    },
+    "state": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 183.0,
+      "p95": 298.0,
+      "p99": 374.0,
+      "max": 2634.0
+     }
+    },
+    "diag": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 95.5,
+      "p95": 260.0,
+      "p99": 365.0,
+      "max": 1736.0
+     }
+    }
+   }
+  },
+  "busy": {
+   "rounds": 3,
+   "failed_rounds": 0,
+   "recovery_ms": {},
+   "topics": {
+    "camera": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 55.7,
+      "p95": 2548.0,
+      "p99": 4341.0,
+      "max": 7765.0
+     }
+    },
+    "radar": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 40.2,
+      "p95": 298.0,
+      "p99": 3374.0,
+      "max": 5268.0
+     }
+    },
+    "state": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 28.9,
+      "p95": 388.0,
+      "p99": 3316.0,
+      "max": 11988.0
+     }
+    },
+    "diag": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 17.4,
+      "p95": 303.0,
+      "p99": 3920.0,
+      "max": 5979.0
+     }
+    }
+   }
+  },
+  "crash_sub": {
+   "rounds": 3,
+   "failed_rounds": 0,
+   "recovery_ms": {
+    "display": [
+     32.7,
+     15.6,
+     17.3
+    ]
+   },
+   "topics": {}
+  },
+  "crash_pub": {
+   "rounds": 3,
+   "failed_rounds": 0,
+   "recovery_ms": {
+    "perception": [
+     56.4,
+     55.5,
+     56.3
+    ]
+   },
+   "topics": {}
+  }
+ },
+ "iceoryx2": {
+  "idle": {
+   "rounds": 3,
+   "failed_rounds": 0,
+   "recovery_ms": {},
+   "topics": {
+    "camera": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 233.0,
+      "p95": 368.0,
+      "p99": 502.0,
+      "max": 756.0
+     }
+    },
+    "radar": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 178.0,
+      "p95": 295.0,
+      "p99": 368.0,
+      "max": 864.0
+     }
+    },
+    "state": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 193.0,
+      "p95": 299.0,
+      "p99": 372.0,
+      "max": 2286.0
+     }
+    },
+    "diag": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 89.9,
+      "p95": 245.0,
+      "p99": 349.0,
+      "max": 734.0
+     }
+    }
+   }
+  },
+  "busy": {
+   "rounds": 3,
+   "failed_rounds": 0,
+   "recovery_ms": {},
+   "topics": {
+    "camera": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 66.4,
+      "p95": 3623.0,
+      "p99": 4711.0,
+      "max": 10535.0
+     }
+    },
+    "radar": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 38.3,
+      "p95": 95.0,
+      "p99": 1890.0,
+      "max": 4714.0
+     }
+    },
+    "state": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 23.0,
+      "p95": 69.5,
+      "p99": 1694.0,
+      "max": 11192.0
+     }
+    },
+    "diag": {
+     "lost": 0,
+     "not_sent": 0,
+     "latency_us": {
+      "p50": 12.7,
+      "p95": 101.0,
+      "p99": 1573.0,
+      "max": 5612.0
+     }
+    }
+   }
+  },
+  "crash_sub": {
+   "rounds": 3,
+   "failed_rounds": 0,
+   "recovery_ms": {
+    "display": [
+     28.5,
+     25.2,
+     30.4
+    ]
+   },
+   "topics": {}
+  },
+  "crash_pub": {
+   "rounds": 3,
+   "failed_rounds": 0,
+   "recovery_ms": {
+    "perception": [
+     11.0,
+     11.5,
+     9.8
+    ]
+   },
+   "topics": {}
+  }
+ }
+}

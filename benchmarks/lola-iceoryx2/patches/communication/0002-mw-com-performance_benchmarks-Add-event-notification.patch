@@ -1,0 +1,253 @@
+From 65d9251ae1a90c8ab585c91efaf3f3da0fcf559b Mon Sep 17 00:00:00 2001
+From: Kaliraj <casktech.solutions@gmail.com>
+Date: Fri, 18 Dec 2026 15:12:27 +0530
+Subject: [PATCH 2/3] mw/com/performance_benchmarks: Add event notification
+ latency benchmark
+
+Adds lola_event_latency_benchmark, which measures the time from
+SkeletonEvent::Send() until the receive handler registered via
+SetReceiveHandler() is entered (counter one_way_delivery_ns), plus the
+full Send() -> handler finished time per iteration.
+
+Iterations are serialized so each Send() maps to exactly one handler
+call. The payload is not written, so the result is independent of the
+sample size. The value includes the wake-up of the mw::com internal
+handler thread and therefore depends on OS scheduling.
+---
+ .../api_microbenchmarks/BUILD                 |  18 ++
+ .../api_microbenchmarks/README.md             |   1 +
+ .../lola_event_latency_benchmarks.cpp         | 184 ++++++++++++++++++
+ 3 files changed, 203 insertions(+)
+ create mode 100644 score/mw/com/performance_benchmarks/api_microbenchmarks/lola_event_latency_benchmarks.cpp
+
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD b/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD
+index 203b47e8..b78e3609 100644
+--- a/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/BUILD
+@@ -118,3 +118,21 @@ cc_binary(
+         "@score_baselibs//score/mw/log",
+     ],
+ )
++
++cc_binary(
++    name = "lola_event_latency_benchmark",
++    srcs = [
++        "lola_event_latency_benchmarks.cpp",
++    ],
++    data = [
++        "//score/mw/com/performance_benchmarks/api_microbenchmarks/config:basic_config",
++    ],
++    tags = ["benchmark"],
++    deps = [
++        ":lola_interface",
++        "//score/mw/com",
++        "@google_benchmark//:benchmark_main",
++        "@score_baselibs//score/language/futurecpp",
++        "@score_baselibs//score/mw/log",
++    ],
++)
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md b/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md
+index 5fd55ac0..f70d0579 100644
+--- a/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/README.md
+@@ -25,6 +25,7 @@ Currently, the following microbenchmarks are available:
+ 1. **`lola_public_api_benchmarks`** - Benchmarks `InstanceSpecifier::Create()` API
+ 2. **`lola_get_num_new_samples_available_benchmark`** - Benchmarks the `GetNumNewSamplesAvailable()` API
+ 3. **`lola_set_receive_handler_benchmark`** - Benchmarks the `SetReceiveHandler()` and `UnsetReceiveHandler()` APIs
++4. **`lola_event_latency_benchmark`** - Measures the event notification latency from `Send()` to the entry of the receive handler (reported as counter `one_way_delivery_ns`)
+ 
+ > [!NOTE]
+ > Additional microbenchmarks for other COM API operations will be added in future updates.
+diff --git a/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_event_latency_benchmarks.cpp b/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_event_latency_benchmarks.cpp
+new file mode 100644
+index 00000000..58444a93
+--- /dev/null
++++ b/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_event_latency_benchmarks.cpp
+@@ -0,0 +1,184 @@
++/********************************************************************************
++ * Copyright (c) 2026 Contributors to the Eclipse Foundation
++ *
++ * See the NOTICE file(s) distributed with this work for additional
++ * information regarding copyright ownership.
++ *
++ * This program and the accompanying materials are made available under the
++ * terms of the Apache License Version 2.0 which is available at
++ * https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ ********************************************************************************/
++//
++// Benchmark for the event notification delivery latency: the time from SkeletonEvent::Send() until the receive
++// handler, registered via ProxyEvent::SetReceiveHandler(), is entered on the proxy side. Skeleton and proxy live in the
++// same process.
++//
++// Iterations are serialized: one sample is sent and the benchmark thread spins until the handler has run (and drained
++// the sample via GetNewSamples()) before the next Send() is issued, so every Send() maps to exactly one handler call.
++// Reported values:
++// - per-iteration real time:          Send() -> handler finished (including GetNewSamples() and the hand-back)
++// - counter "one_way_delivery_ns":    Send() -> handler entered (average over all iterations)
++//
++// The sample payload is not written, so the result does not depend on the sample size.
++//
++// Note: the receive handler runs on a mw::com internal thread. The result therefore includes the wake-up latency of
++// that thread, which depends on OS scheduling and CPU placement and typically dominates the measured value.
++
++#include "score/mw/com/performance_benchmarks/api_microbenchmarks/lola_interface.h"
++#include "score/mw/com/runtime.h"
++#include "score/mw/com/runtime_configuration.h"
++#include "score/mw/com/types.h"
++
++#include <benchmark/benchmark.h>
++
++#include <atomic>
++#include <chrono>
++#include <cstdint>
++#include <optional>
++#include <thread>
++
++namespace score::mw::com::test
++{
++
++namespace
++{
++constexpr std::string_view kBenchmarkInstanceSpecifier = "test/lolabenchmark";
++constexpr std::size_t kMaxNumSamples = 32U;
++
++std::int64_t NowNs() noexcept
++{
++    return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch())
++        .count();
++}
++}  // namespace
++
++namespace
++{
++class LolaEventLatencyBenchmarkFixture : public benchmark::Fixture
++{
++  public:
++    using benchmark::Fixture::SetUp;
++    using benchmark::Fixture::TearDown;
++
++    LolaEventLatencyBenchmarkFixture()
++    {
++        this->Repetitions(10);
++        this->ReportAggregatesOnly(true);
++        this->ThreadRange(1, 1);
++        this->UseRealTime();
++        this->MeasureProcessCPUTime();
++    }
++
++    void SetUp(const benchmark::State& /*state*/) override
++    {
++        if (!fixture_initialized_)
++        {
++            auto config_path = runtime::RuntimeConfiguration(
++                "score/mw/com/performance_benchmarks/api_microbenchmarks/config/mw_com_config.json");
++            score::mw::com::runtime::InitializeRuntime(config_path);
++            fixture_initialized_ = true;
++        }
++
++        auto skeleton_result_ =
++            TestDataSkeleton::Create(InstanceSpecifier::Create(std::string{kBenchmarkInstanceSpecifier}).value());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(skeleton_result_.has_value());
++        skeleton_ = std::move(skeleton_result_.value());
++
++        auto offer_result = skeleton_->OfferService();
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(offer_result.has_value());
++
++        auto handle =
++            TestDataProxy::FindService(InstanceSpecifier::Create(std::string{kBenchmarkInstanceSpecifier}).value());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(handle.has_value());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(!handle.value().empty());
++
++        auto proxy_result_ = TestDataProxy::Create(handle.value().front());
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(proxy_result_.has_value());
++        proxy_ = std::move(proxy_result_.value());
++
++        auto subscribe_result = proxy_->test_event.Subscribe(kMaxNumSamples);
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(subscribe_result.has_value());
++    }
++
++    void TearDown(const benchmark::State& /*state*/) override
++    {
++        if (proxy_.has_value())
++        {
++            proxy_->test_event.Unsubscribe();  // implicitly UnsetReceiveHandler
++            proxy_.reset();
++        }
++        if (skeleton_.has_value())
++        {
++            skeleton_->StopOfferService();
++            skeleton_.reset();
++        }
++        std::this_thread::sleep_for(std::chrono::milliseconds{100});
++    }
++
++  protected:
++    std::optional<TestDataSkeleton> skeleton_;
++    std::optional<TestDataProxy> proxy_;
++
++    // Cross-thread state (producer thread <-> LoLa notification thread).
++    std::atomic<bool> handled_{false};
++    std::atomic<std::int64_t> t0_send_ns_{0};
++    std::int64_t delivery_sum_ns_{0};
++    std::int64_t delivery_count_{0};
++
++    static std::atomic<bool> fixture_initialized_;
++};
++}  // namespace
++
++std::atomic<bool> LolaEventLatencyBenchmarkFixture::fixture_initialized_{false};
++
++BENCHMARK_F(LolaEventLatencyBenchmarkFixture, EventDeliveryLatency)(benchmark::State& state)
++{
++    delivery_sum_ns_ = 0;
++    delivery_count_ = 0;
++
++    // Register the receive handler once. It records the delivery latency, drains the received sample and releases
++    // the benchmark thread. Only [this] is captured, so the callable fits into the handler's inline storage.
++    auto set_result = proxy_->test_event.SetReceiveHandler([this]() noexcept {
++        const std::int64_t t1 = NowNs();
++        delivery_sum_ns_ += (t1 - t0_send_ns_.load(std::memory_order_acquire));
++        ++delivery_count_;
++        // Drain the sample, so that the subscriber's sample slots never run full.
++        std::ignore = proxy_->test_event.GetNewSamples([](SamplePtr<DataType>) noexcept {}, kMaxNumSamples);
++        handled_.store(true, std::memory_order_release);
++    });
++    SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(set_result.has_value());
++
++    for (auto ignore : state)
++    {
++        static_cast<void>(ignore);
++
++        auto sample_alloc_result = skeleton_->test_event.Allocate();
++        SCORE_LANGUAGE_FUTURECPP_ASSERT_PRD(sample_alloc_result.has_value());
++        auto sample = std::move(sample_alloc_result).value();
++        // The payload is intentionally not written, so the sample size does not influence the result.
++
++        handled_.store(false, std::memory_order_release);
++        t0_send_ns_.store(NowNs(), std::memory_order_release);
++        std::ignore = skeleton_->test_event.Send(std::move(sample));
++
++        // Wait until the handler has processed exactly this sample.
++        while (!handled_.load(std::memory_order_acquire))
++        {
++            // Busy wait, so that no additional synchronization primitive is part of the measured latency.
++        }
++    }
++
++    if (delivery_count_ > 0)
++    {
++        state.counters["one_way_delivery_ns"] =
++            benchmark::Counter(static_cast<double>(delivery_sum_ns_) / static_cast<double>(delivery_count_));
++    }
++
++    std::ignore = proxy_->test_event.UnsetReceiveHandler();
++}
++
++}  // namespace score::mw::com::test
++
++BENCHMARK_MAIN();
+-- 
+2.43.0
+

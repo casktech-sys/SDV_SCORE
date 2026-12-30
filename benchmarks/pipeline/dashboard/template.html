@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="Performance gate for S-CORE LoLa releases, compared with iceoryx2: verdict, latency under load, release history, flamegraphs">
+<style>
+@font-face{font-family:Archivo;src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+:root{color-scheme:light;--bg:#fff;--soft:#f3f4f6;--ink:#191919;--mute:#5c5f66;--line:#dcdee3;--lola:#257de0;--iox:#f47230;
+ --band:#c9ccd3;--bad:#c62f30;--known:#a86400;--good:#08801a;--pass:#0b6b1f;--fail:#b3261e;--unsure:#fbb315;--on-unsure:#191919;--flame:#9dc8f7;--flame2:#b6d5f8;--flame-ink:#191919;--focus:#6a4ce2}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--bg:#191919;--soft:#242526;--ink:#efefef;--mute:#a6a8ad;--line:#393b3f;--lola:#338ced;--iox:#e76624;
+ --band:#4d5056;--bad:#f0706f;--known:#fbb315;--good:#2fc244;--flame:#1757ac;--flame2:#0f4a96;--flame-ink:#fff;--focus:#9887ef}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#191919;--soft:#242526;--ink:#efefef;--mute:#a6a8ad;--line:#393b3f;--lola:#338ced;--iox:#e76624;
+ --band:#4d5056;--bad:#f0706f;--known:#fbb315;--good:#2fc244;--flame:#1757ac;--flame2:#0f4a96;--flame-ink:#fff;--focus:#9887ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.andon{color:#fff;background:var(--pass)}
+.andon.fail{background:var(--fail)}.andon.undecided{background:var(--unsure);color:var(--on-unsure)}.andon.none{background:#4d5056}
+.andon .wrap{padding-top:44px;padding-bottom:36px}
+h1{font-size:clamp(34px,5.6vw,68px);line-height:1.02;font-weight:720;font-stretch:112%;letter-spacing:-.022em;margin:0;max-width:17ch;text-wrap:balance}
+.andon p{font-size:19px;line-height:1.45;margin:18px 0 0;max-width:66ch}
+.lamps{display:flex;flex-wrap:wrap;gap:10px 40px;margin:30px 0 0;padding:16px 0 0;border-top:1px solid color-mix(in srgb,currentColor 40%,transparent);list-style:none}
+.lamps li{font-stretch:92%}.lamps b{font-weight:650}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-top:10px;padding-bottom:10px}
+.bar nav{display:flex;gap:20px;font-size:15px;font-stretch:92%;margin-left:auto}
+.bar nav a{color:var(--mute);text-decoration:none}.bar nav a:hover{color:var(--ink);text-decoration:underline}
+.pick{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--soft);padding:3px;border-radius:8px}
+.pick button{font:inherit;font-size:15px;font-stretch:92%;border:0;background:none;color:var(--mute);padding:6px 13px;border-radius:6px;cursor:pointer}
+.pick button:hover{color:var(--ink)}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+section{padding:60px 0 8px;scroll-margin-top:50px}
+h2{font-size:31px;line-height:1.12;font-weight:680;font-stretch:108%;letter-spacing:-.014em;margin:0 0 8px;max-width:30ch;text-wrap:balance}
+h3{font-size:17px;font-weight:650;margin:34px 0 8px}
+.lead{max-width:70ch;margin:0 0 22px;color:var(--mute)}
+.note{font-size:14.5px;color:var(--mute);max-width:80ch;margin:14px 0 0}
+.empty{background:var(--soft);padding:22px 24px;border-radius:8px;max-width:70ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:500;color:var(--mute);text-align:left;font-size:14px;font-stretch:92%;padding:7px 14px 7px 0;border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right}th.r{white-space:nowrap}
+.st{font-weight:600;font-stretch:92%;white-space:nowrap}
+.st.regression,.st.missing{color:var(--bad)}.st.accepted{color:var(--known)}.st.improved{color:var(--good)}.st.undecided,.st.ok{color:var(--mute);font-weight:500}
+.ev{min-width:340px;width:44%;padding-right:0}.ev svg,svg.c{display:block;width:100%;overflow:visible}
+.why{display:block;font-size:14px;color:var(--mute);max-width:52ch}
+svg text{font-family:inherit;fill:var(--mute);font-size:13px}svg text.k{fill:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14.5px;margin:0 0 14px;color:var(--mute)}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.key i.b{border-radius:2px;width:22px}
+.row2{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:0 0 18px}
+.hit{fill:transparent}.hit:hover{fill:color-mix(in srgb,var(--ink) 6%,transparent)}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:6px;font-size:14px;line-height:1.4;max-width:340px;white-space:pre-line;opacity:0}
+#tip.on{opacity:1}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px 22px}
+.panels h4{margin:0;font-size:15px;font-weight:600}.panels p{margin:0 0 6px;font-size:14px;color:var(--mute)}
+#flame{position:relative;font-size:12.5px;font-stretch:86%;background:var(--soft);border-radius:4px;overflow:hidden}
+#flame button{position:absolute;height:20px;border:0;border-radius:2px;padding:0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font:inherit;line-height:20px;color:var(--flame-ink);background:var(--flame);cursor:pointer}
+#flame button.alt{background:var(--flame2)}#flame button.dim{opacity:.28}
+#flame button.up{background:#dc3c3d;color:#fff}#flame button.down{background:#08801a;color:#fff}
+#flame button:focus-visible{outline-offset:-3px;z-index:2}
+input[type=search]{font:inherit;font-size:15px;padding:7px 11px;border:1px solid var(--mute);border-radius:7px;background:var(--bg);color:var(--ink);width:230px}
+.plain{font:inherit;font-size:15px;border:1px solid var(--mute);background:none;color:var(--ink);border-radius:7px;padding:6px 12px;cursor:pointer}.plain:disabled{opacity:.4;cursor:default}
+details{margin:18px 0 0}summary{cursor:pointer;font-size:15px;color:var(--mute)}summary:hover{color:var(--ink)}
+details table{margin-top:10px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86em;overflow-wrap:break-word}
+.method{columns:2;column-gap:48px;padding:0 0 0 18px;margin:0;max-width:1040px}.method li{break-inside:avoid;margin:0 0 12px}
+footer{margin:56px 0 0;border-top:1px solid var(--line);padding:20px 0 44px;font-size:14.5px;color:var(--mute)}
+@media (max-width:760px){.wrap{padding:0 18px}.bar{position:static}.bar nav{margin-left:0;flex-wrap:wrap;gap:6px 18px}.method{columns:1}section{padding-top:44px}.andon .wrap{padding-top:30px;padding-bottom:26px}h2{font-size:26px}.pick button{padding:6px 10px}
+ #gate thead{display:none}#gate tr{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line)}#gate td{border:0;padding:0}#gate .ev{grid-column:1/-1;width:auto;min-width:0;order:9}#gate .r{font-size:14px;text-align:left}#gate .r+.r{text-align:right}th.r{white-space:nowrap}}
+@media (max-width:760px){#own th:last-child:not(.r),#own td:last-child:not(.r){display:none}#own code{font-size:.78em}}
+@media print{.bar{position:static}.pick,.bar nav{display:none}}
+</style>
+</head>
+<body>
+<header class="andon" id="top"><div class="wrap"><h1></h1><p></p><ul class="lamps"></ul></div></header>
+<div class="bar"><div class="wrap"><div class="pick" id="machine" role="group" aria-label="Machine"></div>
+<nav aria-label="Sections"><a href="#s-gate">Gate</a><a href="#s-libs">Libraries</a><a href="#s-load">Load</a><a href="#s-hist">Releases</a><a href="#s-flame">Profile</a><a href="#s-req">Coverage</a></nav></div></div>
+<main class="wrap">
+<section id="s-gate"><h2 id="gate-h"></h2><p class="lead" id="gate-lead"></p><div id="gate"></div></section>
+<section id="s-libs"><h2 id="libs-h"></h2><p class="lead" id="libs-lead"></p><div id="libs"></div></section>
+<section id="s-load"><h2 id="load-h"></h2><p class="lead" id="load-lead"></p><div id="load"></div></section>
+<section id="s-hist"><h2 id="hist-h"></h2><p class="lead" id="hist-lead"></p><div id="hist"></div></section>
+<section id="s-flame"><h2>Where the time goes</h2><p class="lead">Each bar is a function. Its width is the share of samples in which it was running or had called something that was. Click a bar to zoom in.</p><div id="prof"></div></section>
+<section id="s-req"><h2>Coverage of Challenge 5</h2><p class="lead">The eight requirements of the performance regression detection framework, and where each one is met. Paths are inside the benchmarks folder unless they start with a dot.</p><div class="scroll" id="req"></div></section>
+<section id="s-method"><h2>How to read these numbers</h2><ul class="method">
+<li>Three versions run in turn in every round: the reference, the reference again as a control, and the candidate. The order flips every second round, so slow drift of the machine hits all three.</li>
+<li>A benchmark is slower only if it is outside its noise band in every round. The band is 5 % or twice the spread of the reference, whichever is larger. Values that iceoryx2 derives by subtraction get a wider band.</li>
+<li>If the control moves as well, the machine cannot judge that benchmark, and the page says so.</li>
+<li>Compare numbers from the same machine only. GitHub runners are shared virtual machines, so their absolute numbers vary from day to day.</li>
+<li>The micro-benchmarks report medians of repeated averages. True P95 and P99 values come from the load scenario, where every single message is timed.</li>
+<li>LoLa numbers for Allocate and for Send include about 20 to 30 ns for reading the clock. iceoryx2 times a loop of a million calls, so it has almost none.</li>
+</ul></section>
+<footer id="foot"></footer>
+</main>
+<div id="tip" role="status"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent),$=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const num=(v,d)=>v==null?"n/a":v.toLocaleString("en-US",{maximumFractionDigits:d??(v<100?1:0),minimumFractionDigits:d??(v<100?1:0)});
+const pct=(v,d=1)=>v==null?"n/a":(v>0?"+":v<0?"\u2212":"")+(Math.abs(v)*100).toFixed(d)+" %";
+const time=us=>us==null?"n/a":us>=1000?num(us/1000,us<1e4?2:1)+" ms":num(us)+" µs";
+const short=t=>t.label.split(" (")[0],LIB={lola:"LoLa",iceoryx2:"iceoryx2"},COL={lola:"var(--lola)",iceoryx2:"var(--iox)"};
+const names=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const ref=D.reference.communication,cand=D.candidate.communication;
+let T=D.targets.find(t=>t.gate)||D.targets[0],CASE="busy",PROF=null,ZOOM=[],FIND="";
+
+// tooltips: any element with data-tip
+const tip=$("#tip");
+function show(e,x,y){tip.textContent=e.dataset.tip;tip.classList.add("on");const b=tip.getBoundingClientRect();
+ tip.style.left=Math.max(6,Math.min(x+14,innerWidth-b.width-8))+"px";tip.style.top=(y+18+b.height>innerHeight?y-b.height-12:y+18)+"px"}
+document.addEventListener("pointermove",e=>{const t=e.target.closest?.("[data-tip]");t?show(t,e.clientX,e.clientY):tip.classList.remove("on")});
+document.addEventListener("focusin",e=>{const t=e.target.closest?.("[data-tip]");if(t&&t.matches(":focus-visible")){const b=t.getBoundingClientRect();show(t,b.left,b.bottom-10)}else tip.classList.remove("on")});
+
+function pick(el,items,value,on){el.innerHTML=items.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===value}">${esc(l)}</button>`).join("");
+ el.onclick=e=>{const b=e.target.closest("button");if(!b)return;on(b.dataset.v);el.querySelector(`[data-v="${CSS.escape(b.dataset.v)}"]`)?.focus({preventScroll:true})}}
+const WORD={pass:"passes",fail:"fails",undecided:"undecided, too noisy"};
+const MARK={regression:"▲ Slower",missing:"✕ Missing",undecided:"? Undecided",accepted:"△ Slower, known",improved:"▼ Faster",ok:"In noise band"};
+
+function head(){const v=D.verdict,a=$("#top");a.classList.add(v.state);a.querySelector("h1").textContent=v.headline;a.querySelector("p").textContent=v.detail;
+ a.querySelector("ul").innerHTML=D.targets.filter(t=>t.gate).map(t=>`<li><b>${esc(t.label)}</b> ${WORD[t.gate.verdict]}, ${t.gate.control_false_alarms} of ${t.gate.control_benchmarks} control checks moved</li>`).join("")}
+
+function gate(){const g=T.gate,box=$("#gate");
+ if(!g){$("#gate-h").textContent=`${cand} was not measured against ${ref} here`;$("#gate-lead").textContent="";
+  box.innerHTML=`<p class="empty">The gate runs on ${esc(names(D.targets.filter(t=>t.gate).map(t=>t.label)))||"no machine yet"}. Choose one of them above to see it.</p>`;return}
+ const cnt=s=>g.rows.filter(r=>r.status===s).length,parts=[["regression","slower"],["missing","missing"],["accepted","slower but known"],["improved","faster"],["undecided","undecided"],["ok","within the noise band"]].filter(([s])=>cnt(s)).map(([s,w])=>cnt(s)+" "+w);
+ $("#gate-h").textContent=`LoLa ${cand} against ${ref} on ${short(T)}`;
+ $("#gate-lead").textContent=`${plural(g.rows.length,"benchmark")}: ${names(parts)}. The grey bar shows how far the reference moved from itself, so only marks well outside it mean anything.`;
+ const lim=Math.max(.1,...g.rows.flatMap(r=>[r.change_min,r.change_max,r.control_min,r.control_max]).filter(v=>v!=null).map(Math.abs))*1.08;
+ const x=v=>Math.max(0,Math.min(100,50+50*v/lim)),step=lim>.6?.5:lim>.3?.2:lim>.15?.1:.05;
+ const ticks=[];for(let v=-Math.floor(lim/step)*step;v<=lim+1e-9;v+=step)ticks.push(Math.round(v*100)/100);
+ const axis=`<svg height="18" aria-hidden="true">${ticks.map(v=>`<text x="${x(v)}%" y="14" text-anchor="middle">${v?pct(v,0):"0"}</text>`).join("")}</svg>`;
+ const colour=r=>r.watch?"var(--known)":col[r.status]||"var(--ink)",col={regression:"var(--bad)",missing:"var(--bad)",accepted:"var(--known)",improved:"var(--good)"};
+ const plot=r=>{if(r.change_median==null)return"";const c=colour(r);
+  return `<svg height="26" role="img" aria-label="${pct(r.change_median)}, control ${pct(r.control_change)}" data-tip="${esc(`${r.label}\nCandidate ${pct(r.change_median)}, from ${pct(r.change_min)} to ${pct(r.change_max)} over ${g.rounds} rounds\nControl ${pct(r.control_change)}, from ${pct(r.control_min)} to ${pct(r.control_max)}`)}">
+  <rect class="hit" width="100%" height="26"/>${ticks.map(v=>`<line x1="${x(v)}%" x2="${x(v)}%" y1="-9" y2="35" stroke="${v?"var(--line)":"var(--mute)"}"/>`).join("")}
+  <rect x="${x(r.control_min)}%" width="${Math.max(.5,x(r.control_max)-x(r.control_min))}%" y="6" height="14" rx="3" fill="var(--band)"/>
+  <line x1="${x(r.change_min)}%" x2="${x(r.change_max)}%" y1="13" y2="13" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${x(r.change_median)}%" cy="13" r="6" fill="${c}" stroke="var(--bg)" stroke-width="2"/></svg>`};
+ box.innerHTML=`<div class="key"><span><i class="b" style="background:var(--band)"></i>${esc(ref)} against itself (control)</span><span><i style="background:var(--ink)"></i>${esc(cand)} against ${esc(ref)}: median, with the range over ${g.rounds} rounds</span></div>
+ <div class="scroll"><table><thead><tr><th>Benchmark</th><th>Result</th><th class="r">${esc(ref)}, ns</th><th class="r">${esc(cand)}, ns</th><th class="ev">${axis}<span style="display:flex;justify-content:space-between"><span>Faster</span><span>Slower</span></span></th></tr></thead><tbody>
+ ${g.rows.map(r=>`<tr><td><b style="font-weight:600">${esc(r.label)}</b>${r.reason?`<span class="why">${esc(r.reason)}</span>`:""}</td><td class="st ${r.watch?"accepted":r.status}">${r.watch?"○ Watch":MARK[r.status]}${r.change_median==null?"":" "+pct(r.change_median)}</td><td class="r">${num(r.reference_ns)}</td><td class="r">${num(r.candidate_ns)}</td><td class="ev">${plot(r)}</td></tr>`).join("")}</tbody></table></div>
+ <p class="note">${g.reference.iceoryx2===g.candidate.iceoryx2?`iceoryx2 is ${esc(g.reference.iceoryx2)} on both sides, so it is measured only as part of the control. `:""}Across both libraries ${g.control_false_alarms} of ${g.control_benchmarks} control checks moved in every round. That is the false alarm rate of this machine.</p>`}
+
+function libs(){const box=$("#libs"),C=T.comparison;
+ if(!C.length){$("#libs-h").textContent="LoLa and iceoryx2 side by side";$("#libs-lead").textContent="";box.innerHTML=`<p class="empty">No run on this machine has both libraries.</p>`;return}
+ const like=C.filter(c=>c.like),total=C.find(c=>c.api==="Allocate + Send")||like[0];
+ const f=total.lola/total.iceoryx2;
+ $("#libs-h").textContent=f>=1.05?`Publishing a message costs ${f.toFixed(1)} times as much in LoLa as in iceoryx2`:f<=.95?`Publishing a message is cheaper in LoLa than in iceoryx2`:`Publishing a message costs about the same in both libraries`;
+ $("#libs-lead").textContent=`Median time per call in nanoseconds on ${short(T)}, over ${plural(T.comparison_runs,"run")}. LoLa ${ref}, iceoryx2 ${D.reference.iceoryx2}, 5 MiB messages without copying.`;
+ const max=Math.max(...C.flatMap(c=>[c.lola,c.iceoryx2]))*1.02;
+ const block=(rows)=>rows.map(c=>`<div style="margin:0 0 20px" data-tip="${esc(`${c.api}\nLoLa ${num(c.lola)} ns\niceoryx2 ${num(c.iceoryx2)} ns\n${c.note}`)}"><div style="font-weight:600;font-size:15px">${esc(c.api)}</div>${["lola","iceoryx2"].map(l=>`<div style="display:flex;align-items:center;gap:9px;margin-top:3px"><div style="height:13px;min-width:2px;border-radius:0 4px 4px 0;background:${COL[l]};width:calc((100% - 150px)*${c[l]/max})"></div><span style="font-size:14.5px;white-space:nowrap">${num(c[l])} <span style="color:var(--mute)">${LIB[l]}</span></span></div>`).join("")}</div>`).join("");
+ box.innerHTML=`<div class="key"><span><i style="background:var(--lola)"></i>LoLa</span><span><i style="background:var(--iox)"></i>iceoryx2</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 56px"><div><h3 style="margin-top:0">Like for like</h3>${block(like)}</div><div><h3 style="margin-top:0">Different work, read with care</h3>${block(C.filter(c=>!c.like))}<p class="note" style="margin-top:0">One LoLa receive call takes up to 25 messages while a sender runs on the same core. The iceoryx2 call takes one message.</p></div></div>
+ <details><summary>Table with notes, and iceoryx2 by message size</summary><div class="scroll"><table><thead><tr><th>API</th><th class="r">LoLa, ns</th><th class="r">iceoryx2, ns</th><th>What is measured</th></tr></thead><tbody>${C.map(c=>`<tr><td>${esc(c.api)}</td><td class="r">${num(c.lola)}</td><td class="r">${num(c.iceoryx2)}</td><td>${esc(c.note)}</td></tr>`).join("")}</tbody></table>
+ <table><thead><tr><th>iceoryx2 call</th><th class="r">64 B</th><th class="r">4 KiB</th><th class="r">5 MiB</th></tr></thead><tbody>${T.sizes.map(s=>`<tr><td>${s.api==="LSR"?"loan + send + receive":esc(s.api)}</td>${["64","4096","5242880"].map(k=>`<td class="r">${num(s.values[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`}
+
+const CASES={idle:"Idle",busy:"Every core busy",slow_sub:"Slow reader",crash_sub:"Reader killed",crash_pub:"Sender killed"};
+const WHAT={idle:"Nothing else runs.",busy:"One endless loop runs on every core.",slow_sub:"The recorder holds every message for 200 ms. The figures are those of the other readers.",crash_sub:"The display process is killed and restarted. The figures are those of the other readers.",crash_pub:"The radar sender is killed and restarted."};
+function load(){const box=$("#load"),S=T.scenario;
+ if(!S){$("#load-h").textContent="Behaviour under load";$("#load-lead").textContent="";box.innerHTML=`<p class="empty">The vehicle scenario was not run on this machine.</p>`;return}
+ const have=Object.keys(CASES).filter(c=>S.rows.some(r=>r.load_case===c));if(!have.includes(CASE))CASE=have[0];
+ const lost=S.rows.reduce((a,r)=>a+(r.lost||0)+(r.damaged||0),0),bad=S.rows.filter(r=>r.failed_rounds).length,exp=S.rows.reduce((a,r)=>a+(r.expected||0),0);
+ $("#load-h").textContent=bad?"A process failed in the load scenario":lost?`${num(lost,0)} messages were lost under load`:"No message was lost, even with every core busy";
+ $("#load-lead").textContent=`Eight processes exchange camera, radar, vehicle state and diagnosis data on ${short(T)}. `+(exp?`${num(exp,0)} deliveries were checked. `:"")+"Latency runs from just before the send call to the moment the reader holds the message.";
+ const rows=S.rows.filter(r=>r.load_case===CASE&&r.p50_us!=null),W=1000,L=150,R=20,H=34,topics=["camera","radar","state","diag"];
+ const lo=Math.floor(Math.log10(Math.min(...S.rows.filter(r=>r.p50_us).map(r=>r.p50_us)))*2)/2,hi=Math.ceil(Math.log10(Math.max(...S.rows.map(r=>r.max_us||1)))*4)/4;
+ const x=v=>L+(W-L-R)*(Math.log10(v)-lo)/(hi-lo);let y=6,body="";
+ const ticks=[];for(let e=0;e<=6;e++)for(const m of[1,3]){const v=m*10**e;if(Math.log10(v)>=lo-1e-9&&Math.log10(v)<=hi+1e-9)ticks.push(v)}
+ for(const t of topics){const r2=["lola","iceoryx2"].map(l=>rows.find(r=>r.topic===t&&r.library===l)).filter(Boolean);if(!r2.length)continue;
+  body+=`<text class="k" x="0" y="${y+H-3}" style="font-weight:600;font-size:15px">${{camera:"Camera",radar:"Radar",state:"Vehicle state",diag:"Diagnosis"}[t]}</text>`;
+  for(const r of r2){const c=COL[r.library],m=y+H/2-(r2.length>1?0:0);
+   body+=`<g data-tip="${esc(`${LIB[r.library]}, ${t}\nP50 ${time(r.p50_us)}\nP95 ${time(r.p95_us)}\nP99 ${time(r.p99_us)}\nLongest ${time(r.max_us)}\n${r.expected?`Lost ${r.lost} of ${num(r.expected,0)}`:`Lost ${r.lost}`}`)}"><rect class="hit" x="${L-10}" y="${y}" width="${W-L+10}" height="${H}"/>
+   <line x1="${x(r.p99_us)}" x2="${x(r.max_us)}" y1="${m}" y2="${m}" stroke="${c}" stroke-width="1.5" opacity=".55"/><line x1="${x(r.p50_us)}" x2="${x(r.p99_us)}" y1="${m}" y2="${m}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>
+   <circle cx="${x(r.p50_us)}" cy="${m}" r="7" fill="${c}" stroke="var(--bg)" stroke-width="2"/><line x1="${x(r.p95_us)}" x2="${x(r.p95_us)}" y1="${m-8}" y2="${m+8}" stroke="${c}" stroke-width="3"/><line x1="${x(r.p99_us)}" x2="${x(r.p99_us)}" y1="${m-8}" y2="${m+8}" stroke="${c}" stroke-width="3"/><line x1="${x(r.max_us)}" x2="${x(r.max_us)}" y1="${m-4}" y2="${m+4}" stroke="${c}" stroke-width="1.5"/></g>`;y+=H}y+=14}
+ const recs=S.recovery.filter(r=>r.ms!=null),grp={};recs.forEach(r=>(grp[r.load_case+"|"+r.process+"|"+r.library]??=[]).push(r.ms));
+ const recN={crash_sub:"Display restarted",crash_pub:"Radar sender restarted"},rk=[...new Set(recs.map(r=>r.load_case+"|"+r.process))].sort().reverse(),rmax=Math.ceil(Math.max(10,...recs.map(r=>r.ms))*1.04/20)*20;
+ box.innerHTML=`<div class="row2"><div class="pick" id="cases" role="group" aria-label="Load case"></div><span style="color:var(--mute);font-size:15px">${WHAT[CASE]}</span></div>
+ <div class="key"><span><i style="background:var(--lola)"></i>LoLa</span><span><i style="background:var(--iox)"></i>iceoryx2</span><span>Dot: P50. Strokes: P95 and P99. Thin line: longest.</span></div>
+ ${rows.length?`<div class="scroll"><svg class="c" style="min-width:640px" viewBox="0 0 ${W} ${y+22}" role="img" aria-label="Latency per topic, see the table below">${ticks.map(v=>`<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${y}" stroke="var(--line)"/><text x="${x(v)}" y="${y+18}" text-anchor="middle">${v>=1000?v/1000+" ms":v+" µs"}</text>`).join("")}${body}</svg></div><p class="note">The scale is logarithmic: each vertical line is about three times the one before.</p>`:`<p class="empty">Only the restart times of this case were kept.</p>`}
+ ${rk.length?`<h3>Time until data flows again after a restart</h3><div class="scroll"><svg class="c" style="min-width:640px" viewBox="0 0 ${W} ${rk.length*64+24}" role="img" aria-label="Restart times">${[0,.25,.5,.75,1].map(f=>{const v=rmax*f,px=230+(W-250)*v/rmax;return `<line x1="${px}" x2="${px}" y1="0" y2="${rk.length*64}" stroke="var(--line)"/><text x="${px}" y="${rk.length*64+18}" text-anchor="middle">${v} ms</text>`}).join("")}${rk.map((k,i)=>`<text class="k" x="0" y="${i*64+30}" style="font-weight:600;font-size:15px">${recN[k.split("|")[0]]}</text><text x="0" y="${i*64+48}">seen by ${esc(k.split("|")[1])}</text>`+["lola","iceoryx2"].map((l,j)=>{const v=grp[k+"|"+l]||[];return `<g data-tip="${esc(LIB[l]+"\n"+v.map((m,n)=>`Round ${n+1}: ${num(m,1)} ms`).join("\n"))}"><rect class="hit" x="220" y="${i*64+6+j*25}" width="${W-220}" height="25"/>${v.map(m=>`<circle cx="${230+(W-250)*m/rmax}" cy="${i*64+18+j*25}" r="6.5" fill="${COL[l]}" stroke="var(--bg)" stroke-width="2"/>`).join("")}</g>`}).join("")).join("")}</svg></div>`:""}
+ <details><summary>All load figures as a table</summary><div class="scroll"><table><thead><tr><th>Case</th><th>Topic</th><th>Library</th><th class="r">P50</th><th class="r">P95</th><th class="r">P99</th><th class="r">Longest</th><th class="r">Lost</th></tr></thead><tbody>${S.rows.map(r=>`<tr><td>${CASES[r.load_case]}</td><td>${esc(r.topic)}</td><td>${LIB[r.library]}</td><td class="r">${time(r.p50_us)}</td><td class="r">${time(r.p95_us)}</td><td class="r">${time(r.p99_us)}</td><td class="r">${time(r.max_us)}</td><td class="r">${r.lost}${r.expected?` of ${num(r.expected,0)}`:""}</td></tr>`).join("")}</tbody></table></div></details>`;
+ pick($("#cases"),have.map(c=>[c,CASES[c]]),CASE,v=>{CASE=v;load()})}
+
+function hist(){const box=$("#hist"),R=D.releases;if(!R.length){$("#s-hist").hidden=true;return}
+ const ids=["AllocateSend","AllocateOnly","SendOnly","GetNewSamples","GetNumNewSamplesAvailable"].map(k=>R.find(r=>r.id.endsWith("/"+k))?.id).filter(Boolean);
+ const as=R.filter(r=>r.id===ids[0]),a=as[0],b=as[as.length-1];
+ $("#hist-h").textContent=`Publishing got ${Math.round(a.median_ns/b.median_ns)} times faster from ${a.communication} to ${b.communication}`;
+ $("#hist-lead").textContent="The same benchmark source, compiler and flags for seven LoLa releases, measured in turn on the laptop on 22 December 2026. The vertical scale is logarithmic and the same in all panels.";
+ const vs=R.map(r=>r.median_ns),lo=Math.log10(Math.min(...vs)*.7),hi=Math.log10(Math.max(...vs)*1.25),W=200,H=180,PL=34,PB=22;
+ box.innerHTML=`<div class="panels">${ids.map(id=>{const p=R.filter(r=>r.id===id),x=i=>PL+8+(W-PL-22)*i/(p.length-1),y=v=>8+(H-PB-8)*(hi-Math.log10(v))/(hi-lo),z=p[p.length-1];
+  return `<div><h4>${esc(p[0].label)}</h4><p>${num(p[0].median_ns)} to ${num(z.median_ns)} ns</p><svg class="c" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.map(r=>r.communication+" "+r.median_ns+" ns").join(", "))}">${[100,1000].map(v=>`<line x1="${PL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${PL-5}" y="${y(v)+4}" text-anchor="end" style="font-size:12px">${v===1000?"1 µs":v}</text>`).join("")}
+  <polyline fill="none" stroke="var(--lola)" stroke-width="2" points="${p.map((r,i)=>x(i)+","+y(r.median_ns)).join(" ")}"/>${p.map((r,i)=>{const up=i&&r.step&&r.median_ns>p[i-1].median_ns;return `<g data-tip="${esc(`${r.communication}${r.score?" (S-CORE "+r.score+")":""}\n${num(r.median_ns,1)} ns${i?"\n"+pct(r.median_ns/p[i-1].median_ns-1)+" to the release before"+(r.step?", in every round":", within noise"):""}`)}"><rect class="hit" x="${x(i)-13}" y="0" width="26" height="${H-PB}"/>${up?`<path d="M${x(i)} ${y(r.median_ns)-8}l7 12h-14z" fill="var(--bad)" stroke="var(--bg)" stroke-width="1.5"/>`:`<circle cx="${x(i)}" cy="${y(r.median_ns)}" r="5" fill="var(--lola)" stroke="var(--bg)" stroke-width="2"/>`}</g>`}).join("")}
+  ${p.map((r,i)=>i===0||i===p.length-1||r.score==="1.0"?`<text x="${x(i)}" y="${H-4}" text-anchor="${i===0?"start":i===p.length-1?"end":"middle"}" style="font-size:12px">${i===p.length-2?"":r.communication.slice(1)}</text>`:"").join("")}</svg></div>`}).join("")}</div>
+ <p class="note">Red triangles mark releases that were slower than the one before in every round.</p>
+ <details><summary>Release history as a table</summary><div class="scroll"><table><thead><tr><th>LoLa</th><th>S-CORE</th>${ids.map(id=>`<th class="r">${esc(R.find(r=>r.id===id).label)}, ns</th>`).join("")}</tr></thead><tbody>${as.map(a=>`<tr><td>${a.communication}</td><td>${a.score||"newest"}</td>${ids.map(id=>`<td class="r">${num(R.find(r=>r.id===id&&r.position===a.position).median_ns,1)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`}
+
+const PN={"lola-reference":()=>"LoLa "+ref,"lola-candidate":()=>"LoLa "+cand,"iceoryx2":()=>"iceoryx2 "+D.reference.iceoryx2,"lola-diff":()=>`Change to ${cand}`};
+function prof(){const box=$("#prof"),P=T.profiles,k=Object.keys(P);
+ if(!k.length){box.innerHTML=`<p class="empty">No profile was recorded on this machine. Choose a Linux runner above.</p>`;return}
+ const order=["lola-reference","lola-candidate","lola-diff","iceoryx2"].filter(n=>P[n]||(n==="lola-diff"&&P["lola-reference"]&&P["lola-candidate"]));
+ if(!order.includes(PROF))PROF=order[0];const diff=PROF==="lola-diff",p=P[diff?"lola-candidate":PROF],base=diff&&P["lola-reference"];
+ box.innerHTML=`<div class="row2"><div class="pick" id="profs" role="group" aria-label="Profile"></div><input type="search" id="find" placeholder="Find a function" aria-label="Find a function" value="${esc(FIND)}"><button class="plain" id="reset" type="button" ${ZOOM.length?"":"disabled"}>Zoom out</button></div>
+ ${diff?`<p class="note" style="margin:0 0 12px">The shape is ${esc(cand)}. <b style="color:var(--bad)">Red</b> functions take at least 1 percentage point more of the time than in ${esc(ref)}, <b style="color:var(--good)">green</b> ones less.</p>`:""}<div id="flame"></div>
+ <h3>${diff?"Largest changes in own time":"Most own time"}</h3><div class="scroll" id="own"></div><p class="note">${num(p.samples,0)} samples of the publish path (${PROF==="iceoryx2"?"loan, send and receive, 64 B":"Allocate and Send"}), taken with Linux perf on ${esc(short(T))}. Template arguments are removed from the names.</p>`;
+ pick($("#profs"),order.map(n=>[n,PN[n]()]),PROF,v=>{PROF=v;ZOOM=[];prof()});
+ $("#find").oninput=e=>{FIND=e.target.value;flame(p,base)};$("#reset").onclick=()=>{ZOOM=[];prof()};
+ flame(p,base);
+ let rows;if(diff){const f=new Set([...Object.keys(p.own),...Object.keys(base.own)]);rows=[...f].map(n=>[n,(p.own[n]||0)/p.samples,(base.own[n]||0)/base.samples]).sort((a,b)=>Math.abs(b[1]-b[2])-Math.abs(a[1]-a[2])).slice(0,8)}
+ else rows=Object.entries(p.own).slice(0,8).map(([n,v])=>[n,v/p.samples]);
+ const share=v=>(v*100).toFixed(1)+" %";
+ $("#own").innerHTML=`<table><thead><tr><th>Function</th>${diff?`<th class="r">${esc(ref)}</th><th class="r">${esc(cand)}</th><th class="r">Points</th>`:`<th class="r">Share</th><th style="width:45%"></th>`}</tr></thead><tbody>${rows.map(r=>`<tr><td><code>${esc(r[0])}</code></td>${diff?`<td class="r">${share(r[2])}</td><td class="r">${share(r[1])}</td><td class="r">${(r[1]-r[2]>0?"+":"\u2212")+Math.abs((r[1]-r[2])*100).toFixed(1)}</td>`:`<td class="r">${share(r[1])}</td><td><div style="height:11px;border-radius:0 4px 4px 0;background:${PROF==="iceoryx2"?"var(--iox)":"var(--lola)"};width:${r[1]/rows[0][1]*100}%"></div></td>`}</tr>`).join("")}</tbody></table>`}
+function flame(p,base){const box=$("#flame"),W=box.clientWidth,out=[],q=FIND.toLowerCase();let root=p.tree,chain=[];
+ for(const n of ZOOM){const c=(root.c||[]).find(c=>c.n===n);if(!c)break;chain.push(root);root=c}
+ let maxd=0;const inc=(t,name,seen)=>0;
+ const sums=t=>{const m={};(function w(n,on){const a=!on.has(n.n);if(a){m[n.n]=(m[n.n]||0)+n.v;on=new Set(on).add(n.n)}(n.c||[]).forEach(c=>w(c,on))})(t,new Set());return m};
+ const now=base&&sums(p.tree),was=base&&sums(base.tree);
+ const add=(n,x,w,d,path)=>{if(w<2)return;maxd=Math.max(maxd,d);const s=n.v/p.samples;let cls=d%2?"alt":"",extra="";
+  if(base&&n.n!=="all"){const dv=(now[n.n]||0)/p.samples-(was[n.n]||0)/base.samples;if(Math.abs(dv)>=.01)cls=dv>0?"up":"down";extra=`\n${ref}: ${((was[n.n]||0)/base.samples*100).toFixed(1)} %, ${cand}: ${((now[n.n]||0)/p.samples*100).toFixed(1)} %`}
+  if(q&&!n.n.toLowerCase().includes(q))cls+=" dim";
+  out.push(`<button type="button" class="${cls}" style="left:${x}px;width:${Math.max(1,w-1)}px;top:${d*21}px" data-p="${esc(JSON.stringify(path))}" data-tip="${esc(`${n.n==="all"?"All samples":n.n}\n${(s*100).toFixed(1)} % of the time${extra}`)}" ${w<14?'tabindex="-1"':""}>${w>26?esc(n.n==="all"?"All samples":n.n):""}</button>`);
+  let cx=x;for(const c of n.c||[]){const cw=w*c.v/n.v;add(c,cx,cw,d+1,[...path,c.n]);cx+=cw}};
+ chain.forEach((n,i)=>out.push(`<button type="button" class="alt" style="left:0;width:${W}px;top:${i*21}px;opacity:.6" data-p="${esc(JSON.stringify(ZOOM.slice(0,i)))}" data-tip="Zoom out to here">${esc(n.n==="all"?"All samples":n.n)}</button>`));
+ add(root,0,W,chain.length,ZOOM.slice(0,chain.length));box.innerHTML=out.join("");box.style.height=(maxd+1)*21+"px";
+ box.onclick=e=>{const b=e.target.closest("button");if(!b)return;ZOOM=JSON.parse(b.dataset.p);$("#reset").disabled=!ZOOM.length;flame(p,base)}}
+
+function req(){$("#req").innerHTML=`<table><thead><tr><th></th><th>Requirement</th><th>State</th><th>How</th><th>Where</th></tr></thead><tbody>${D.requirements.map(r=>`<tr><td>${r.n}</td><td style="font-weight:600;min-width:150px">${esc(r.title)}</td><td class="st ${r.state==="done"?"improved":"ok"}">${r.state==="done"?"✓ Done":esc(r.state[0].toUpperCase()+r.state.slice(1))}</td><td style="min-width:260px">${esc(r.how)}</td><td>${r.files.map(f=>`<code>${esc(f.replace(/^benchmarks\//,"")).replace(/([/_-])/g,"$1<wbr>")}</code>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`}
+function all(){pick($("#machine"),D.targets.map(t=>[t.name,t.label]),T.name,v=>{T=D.targets.find(t=>t.name===v);ZOOM=[];all()});gate();libs();load();prof();
+ $("#foot").textContent=`Machine shown: ${T.cpu||"CPU model not reported"}, ${plural(T.cores||0,"CPU")}. Written by the pipeline on ${new Date(D.generated).toLocaleString("en-GB",{dateStyle:"long",timeStyle:"short"})} from ${D.runs} stored runs with ${num(D.results,0)} results.`}
+head();hist();req();all();let w=innerWidth;addEventListener("resize",()=>{if(w!==innerWidth){w=innerWidth;prof()}});
+</script>
+</body>
+</html>

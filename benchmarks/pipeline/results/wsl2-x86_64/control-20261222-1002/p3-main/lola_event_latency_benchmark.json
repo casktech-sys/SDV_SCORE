@@ -1,0 +1,107 @@
+{
+  "context": {
+    "date": "2026-12-22T10:26:02+05:30",
+    "host_name": "Kaliraj",
+    "executable": "/home/anikali/score/bench-bin/x86_64-linux-main/lola_event_latency_benchmark",
+    "num_cpus": 24,
+    "mhz_per_cpu": 2419,
+    "cpu_scaling_enabled": false,
+    "aslr_enabled": false,
+    "caches": [
+      {
+        "type": "Data",
+        "level": 1,
+        "size": 49152,
+        "num_sharing": 2
+      },
+      {
+        "type": "Instruction",
+        "level": 1,
+        "size": 32768,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 2,
+        "size": 2097152,
+        "num_sharing": 2
+      },
+      {
+        "type": "Unified",
+        "level": 3,
+        "size": 31457280,
+        "num_sharing": 24
+      }
+    ],
+    "load_avg": [0.884277,0.925781,0.991699],
+    "library_version": "1.9.5",
+    "library_build_type": "release",
+    "json_schema_version": 1
+  },
+  "benchmarks": [
+    {
+      "name": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1_mean",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "mean",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 1.3979497785821601e+04,
+      "cpu_time": 1.3970471284981861e+04,
+      "time_unit": "ns",
+      "one_way_delivery_ns": 1.1709068595861956e+04
+    },
+    {
+      "name": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1_median",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "median",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 1.3989061681850366e+04,
+      "cpu_time": 1.3986156281030248e+04,
+      "time_unit": "ns",
+      "one_way_delivery_ns": 1.1708447332157983e+04
+    },
+    {
+      "name": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1_stddev",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "stddev",
+      "aggregate_unit": "time",
+      "iterations": 10,
+      "real_time": 1.6948815410855372e+02,
+      "cpu_time": 1.7133989187655084e+02,
+      "time_unit": "ns",
+      "one_way_delivery_ns": 1.5182719798193995e+02
+    },
+    {
+      "name": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1_cv",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/repeats:10/process_time/real_time/threads:1",
+      "run_type": "aggregate",
+      "repetitions": 10,
+      "threads": 1,
+      "aggregate_name": "cv",
+      "aggregate_unit": "percentage",
+      "iterations": 10,
+      "real_time": 1.2124051715252130e-02,
+      "cpu_time": 1.2264431770511548e-02,
+      "time_unit": "ns",
+      "one_way_delivery_ns": 1.2966633232945312e-02
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+name: benchmark regression gate
+
+# Builds LoLa (reference and candidate) and iceoryx2, measures them in turn on native Linux
+# (x86_64 and arm64), and fails when the candidate is slower. Versions and limits are in
+# benchmarks/pipeline/config.toml: change the candidate there and push to check another release.
+on:
+  push:
+    paths: ["benchmarks/pipeline/config.toml", "benchmarks/pipeline/*.sh", "benchmarks/lola-iceoryx2/patches/**", ".github/workflows/benchmark-regression.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-lola:
+    name: LoLa ${{ matrix.side }}, ${{ matrix.arch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [reference, candidate]
+        arch: [x86_64, aarch64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        env:
+          SCENARIO: ${{ matrix.side == 'reference' && '1' || '0' }}
+        run: |
+          tag=$(python3 benchmarks/pipeline/config.py get ${{ matrix.side }}.communication)
+          bash benchmarks/pipeline/build_lola.sh "$tag" ${{ matrix.arch }} out
+          tar -C out -czf lola.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lola-${{ matrix.side }}-${{ matrix.arch }}
+          path: lola.tar.gz
+          retention-days: 14
+
+  measure:
+    name: Measure on ${{ matrix.target }}
+    needs: build-lola
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: x86_64, target: github-x86_64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64, target: github-arm64}
+    env:
+      TARGET_NAME: ${{ matrix.target }}
+      BIN: ${{ github.workspace }}/bin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: "lola-reference-${{ matrix.arch }}", path: bin/reference}
+      - uses: actions/download-artifact@v4
+        with: {name: "lola-candidate-${{ matrix.arch }}", path: bin/candidate}
+      - name: Prepare the machine
+        run: |
+          for s in reference candidate; do tar -C bin/$s -xzf bin/$s/lola.tar.gz; done
+          command -v cargo || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal; echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"; }
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libclang-dev binutils linux-tools-generic >/dev/null
+          sudo sysctl -w kernel.perf_event_paranoid=1 kernel.kptr_restrict=0
+          lscpu | grep -E "Model name|^CPU\(s\)"; free -h | head -2
+      - name: Build iceoryx2
+        run: bash benchmarks/pipeline/build_iceoryx2.sh bin/iceoryx2
+      - name: Load scenario, profile, gate and dashboard
+        run: RUN_ID=$GITHUB_RUN_ID bash benchmarks/pipeline/full_run.sh "$TARGET_NAME"
+      - name: Results as text, to copy them out of the log
+        if: always()
+        working-directory: benchmarks/pipeline/results/${{ matrix.target }}
+        run: |
+          # base64 -d | tar -xJ in results/<target> puts them back
+          find "$GITHUB_RUN_ID" \( -name '*.json' -path '*/r[0-9]*/normalized.json' -o -name 'gate.*' -o -name '*.folded' \
+            -o -path '*/scenario/*' \) -print0 | tar --null -T - -cJf /tmp/results.tar.xz
+          echo "BEGIN-RESULTS"; base64 -w 1000 /tmp/results.tar.xz; echo "END-RESULTS"
+      - name: Summary
+        if: always()
+        working-directory: benchmarks/pipeline
+        run: |
+          for f in gate.md scenario/report.md; do
+            [ ! -f "results/$TARGET_NAME/$GITHUB_RUN_ID/$f" ] || cat "results/$TARGET_NAME/$GITHUB_RUN_ID/$f" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.target }}
+          path: benchmarks/pipeline/results/${{ matrix.target }}/${{ github.run_id }}
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dashboard-${{ matrix.target }}
+          path: benchmarks/pipeline/report
+          retention-days: 90

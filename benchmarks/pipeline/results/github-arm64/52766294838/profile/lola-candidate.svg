@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 418" font-family="Verdana,sans-serif" font-size="11"><rect width="100%" height="100%" fill="#fff"/><text x="8" y="22" font-size="15">LoLa v0.8.0, Allocate and Send (114,574 samples)</text>
+<g><title>all: 114,574 samples, 100.0 %</title><rect x="0.0" y="400" width="1199.5" height="17" fill="hsl(27,85%,68%)"/><text x="3.0" y="412.5">all</text></g>
+<g><title>_start: 114,574 samples, 100.0 %</title><rect x="0.0" y="382" width="1199.5" height="17" fill="hsl(19,85%,68%)"/><text x="3.0" y="394.5">_start</text></g>
+<g><title>__libc_start_main: 114,574 samples, 100.0 %</title><rect x="0.0" y="364" width="1199.5" height="17" fill="hsl(44,85%,68%)"/><text x="3.0" y="376.5">__libc_start_main</text></g>
+<g><title>[libc.so.6]: 114,574 samples, 100.0 %</title><rect x="0.0" y="346" width="1199.5" height="17" fill="hsl(33,85%,68%)"/><text x="3.0" y="358.5">[libc.so.6]</text></g>
+<g><title>main: 114,574 samples, 100.0 %</title><rect x="0.0" y="328" width="1199.5" height="17" fill="hsl(44,85%,68%)"/><text x="3.0" y="340.5">main</text></g>
+<g><title>benchmark::RunSpecifiedBenchmarks: 114,574 samples, 100.0 %</title><rect x="0.0" y="310" width="1199.5" height="17" fill="hsl(43,85%,68%)"/><text x="3.0" y="322.5">benchmark::RunSpecifiedBenchmarks</text></g>
+<g><title>anon::RunBenchmarks: 114,574 samples, 100.0 %</title><rect x="0.0" y="292" width="1199.5" height="17" fill="hsl(39,85%,68%)"/><text x="3.0" y="304.5">anon::RunBenchmarks</text></g>
+<g><title>BenchmarkRunner::DoOneRepetition: 114,574 samples, 100.0 %</title><rect x="0.0" y="274" width="1199.5" height="17" fill="hsl(29,85%,68%)"/><text x="3.0" y="286.5">BenchmarkRunner::DoOneRepetition</text></g>
+<g><title>BenchmarkRunner::DoNIterations: 114,574 samples, 100.0 %</title><rect x="0.0" y="256" width="1199.5" height="17" fill="hsl(19,85%,68%)"/><text x="3.0" y="268.5">BenchmarkRunner::DoNIterations</text></g>
+<g><title>ThreadRunnerDefault::RunThreads: 114,574 samples, 100.0 %</title><rect x="0.0" y="238" width="1199.5" height="17" fill="hsl(34,85%,68%)"/><text x="3.0" y="250.5">ThreadRunnerDefault::RunThreads</text></g>
+<g><title>anon::RunInThread: 114,574 samples, 100.0 %</title><rect x="0.0" y="220" width="1199.5" height="17" fill="hsl(30,85%,68%)"/><text x="3.0" y="232.5">anon::RunInThread</text></g>
+<g><title>BenchmarkInstance::Run: 114,574 samples, 100.0 %</title><rect x="0.0" y="202" width="1199.5" height="17" fill="hsl(31,85%,68%)"/><text x="3.0" y="214.5">BenchmarkInstance::Run</text></g>
+<g><title>LolaAllocateSendBenchmarkFixtureBase::SetUp: 250 samples, 0.2 %</title><rect x="0.0" y="184" width="2.1" height="17" fill="hsl(45,85%,68%)"/></g>
+<g><title>SkeletonBase::OfferService: 249 samples, 0.2 %</title><rect x="0.0" y="166" width="2.1" height="17" fill="hsl(40,85%,68%)"/></g>
+<g><title>SkeletonBase::OfferServiceEvents: 246 samples, 0.2 %</title><rect x="0.0" y="148" width="2.1" height="17" fill="hsl(49,85%,68%)"/></g>
+<g><title>SkeletonEvent::PrepareOffer: 246 samples, 0.2 %</title><rect x="0.0" y="130" width="2.1" height="17" fill="hsl(35,85%,68%)"/></g>
+<g><title>Skeleton::Register: 246 samples, 0.2 %</title><rect x="0.0" y="112" width="2.1" height="17" fill="hsl(18,85%,68%)"/></g>
+<g><title>ServiceDataStorage::AddEvent: 246 samples, 0.2 %</title><rect x="0.0" y="94" width="2.1" height="17" fill="hsl(47,85%,68%)"/></g>
+<g><title>EventDataStorage::InitializeSlots: 246 samples, 0.2 %</title><rect x="0.0" y="76" width="2.1" height="17" fill="hsl(46,85%,68%)"/></g>
+<g><title>cpp::move_only_function: 246 samples, 0.2 %</title><rect x="0.0" y="58" width="2.1" height="17" fill="hsl(50,85%,68%)"/></g>
+<g><title>[libc.so.6]: 246 samples, 0.2 %</title><rect x="0.0" y="40" width="2.1" height="17" fill="hsl(33,85%,68%)"/></g>
+<g><title>LolaAllocateSendBenchmarkFixture_AllocateSend_Benchmark::BenchmarkCase: 114,323 samples, 99.8 %</title><rect x="2.6" y="184" width="1196.9" height="17" fill="hsl(36,85%,68%)"/><text x="5.6" y="196.5">LolaAllocateSendBenchmarkFixture_AllocateSend_Benchmark::BenchmarkCase</text></g>
+<g><title>BenchmarkCase::call: 114,235 samples, 99.7 %</title><rect x="2.6" y="166" width="1195.9" height="17" fill="hsl(19,85%,68%)"/><text x="5.6" y="178.5">BenchmarkCase::call</text></g>
+<g><title>SampleAllocateeGuard::SampleAllocateeGuard: 249 samples, 0.2 %</title><rect x="2.6" y="148" width="2.1" height="17" fill="hsl(22,85%,68%)"/></g>
+<g><title>SampleAllocateeGuard::~SampleAllocateeGuard: 939 samples, 0.8 %</title><rect x="5.2" y="148" width="9.3" height="17" fill="hsl(24,85%,68%)"/></g>
+<g><title>SampleAllocateeTracker::Allocate: 76 samples, 0.1 %</title><rect x="15.6" y="148" width="0.3" height="17" fill="hsl(18,85%,68%)"/></g>
+<g><title>SkeletonEvent::Allocate: 84,273 samples, 73.6 %</title><rect x="16.4" y="148" width="882.1" height="17" fill="hsl(38,85%,68%)"/><text x="19.4" y="160.5">SkeletonEvent::Allocate</text></g>
+<g><title>EventDataControlComposite::AllocateNextSlot: 52,231 samples, 45.6 %</title><rect x="16.4" y="130" width="546.5" height="17" fill="hsl(19,85%,68%)"/><text x="19.4" y="142.5">EventDataControlComposite::AllocateNextSlot</text></g>
+<g><title>ProviderEventDataControlLocalView::AllocateNextSlot: 49,308 samples, 43.0 %</title><rect x="16.4" y="112" width="515.9" height="17" fill="hsl(23,85%,68%)"/><text x="19.4" y="124.5">ProviderEventDataControlLocalView::AllocateNextSlot</text></g>
+<g><title>ProviderEventDataControlLocalView::FindOldestUnusedSlot: 39,380 samples, 34.4 %</title><rect x="16.4" y="94" width="411.9" height="17" fill="hsl(34,85%,68%)"/><text x="19.4" y="106.5">ProviderEventDataControlLocalView::FindOldestUnusedSlot</text></g>
+<g><title>ProviderEventDataControlLocalView::TryAllocateSlot: 6,165 samples, 5.4 %</title><rect x="428.8" y="94" width="64.1" height="17" fill="hsl(35,85%,68%)"/><text x="431.8" y="106.5">Provide</text></g>
+<g><title>__aarch64_cas8_acq_rel: 1,039 samples, 0.9 %</title><rect x="428.8" y="76" width="10.4" height="17" fill="hsl(33,85%,68%)"/></g>
+<g><title>EventDataControlComposite::GetAsilBEventDataControlLocal: 87 samples, 0.1 %</title><rect x="563.4" y="130" width="0.4" height="17" fill="hsl(22,85%,68%)"/></g>
+<g><title>EventDataStorageLocalView::GetTypeErasedDataSlot: 940 samples, 0.8 %</title><rect x="564.3" y="130" width="9.3" height="17" fill="hsl(24,85%,68%)"/></g>
+<g><title>SampleAllocateeGuard::SampleAllocateeGuard: 1,419 samples, 1.2 %</title><rect x="574.2" y="130" width="14.4" height="17" fill="hsl(22,85%,68%)"/></g>
+<g><title>SampleAllocateeGuard::~SampleAllocateeGuard: 2,085 samples, 1.8 %</title><rect x="589.1" y="130" width="21.3" height="17" fill="hsl(24,85%,68%)"/></g>
+<g><title>SampleAllocateePtr::SampleAllocateePtr: 1,560 samples, 1.4 %</title><rect x="610.9" y="130" width="15.8" height="17" fill="hsl(26,85%,68%)"/></g>
+<g><title>SampleAllocateePtr::Swap: 10,881 samples, 9.5 %</title><rect x="627.3" y="130" width="113.5" height="17" fill="hsl(29,85%,68%)"/><text x="630.3" y="142.5">SampleAllocatee</text></g>
+<g><title>SampleAllocateeGuard::SampleAllocateeGuard: 205 samples, 0.2 %</title><rect x="627.3" y="112" width="1.6" height="17" fill="hsl(22,85%,68%)"/></g>
+<g><title>SampleAllocateePtr::SampleAllocateePtr: 1,266 samples, 1.1 %</title><rect x="629.4" y="112" width="12.8" height="17" fill="hsl(26,85%,68%)"/></g>
+<g><title>SampleAllocateePtr::~SampleAllocateePtr: 2,064 samples, 1.8 %</title><rect x="642.7" y="112" width="21.1" height="17" fill="hsl(30,85%,68%)"/></g>
+<g><title>std::variant: 4,514 samples, 3.9 %</title><rect x="664.3" y="112" width="46.8" height="17" fill="hsl(28,85%,68%)"/><text x="667.3" y="124.5">std::</text></g>
+<g><title>SampleAllocateePtr::SampleAllocateePtr: 1,220 samples, 1.1 %</title><rect x="664.3" y="94" width="12.3" height="17" fill="hsl(26,85%,68%)"/></g>
+<g><title>SampleAllocateePtr::~SampleAllocateePtr: 857 samples, 0.7 %</title><rect x="677.1" y="94" width="8.5" height="17" fill="hsl(30,85%,68%)"/></g>
+<g><title>SampleAllocateePtr::~SampleAllocateePtr: 402 samples, 0.4 %</title><rect x="741.2" y="130" width="3.7" height="17" fill="hsl(30,85%,68%)"/></g>
+<g><title>SampleAllocateeTracker::Allocate: 4,036 samples, 3.5 %</title><rect x="745.4" y="130" width="41.8" height="17" fill="hsl(18,85%,68%)"/><text x="748.4" y="142.5">Samp</text></g>
+<g><title>__aarch64_ldadd8_acq_rel: 3,496 samples, 3.1 %</title><rect x="745.8" y="112" width="36.1" height="17" fill="hsl(23,85%,68%)"/><text x="748.8" y="124.5">__a</text></g>
+<g><title>std::variant: 4,282 samples, 3.7 %</title><rect x="788.3" y="130" width="44.3" height="17" fill="hsl(28,85%,68%)"/><text x="791.3" y="142.5">std:</text></g>
+<g><title>SampleAllocateePtr::SampleAllocateePtr: 1,095 samples, 1.0 %</title><rect x="788.3" y="112" width="11.0" height="17" fill="hsl(26,85%,68%)"/></g>
+<g><title>SampleAllocateePtr::~SampleAllocateePtr: 1,122 samples, 1.0 %</title><rect x="799.8" y="112" width="11.3" height="17" fill="hsl(30,85%,68%)"/></g>
+<g><title>SkeletonEvent::Send: 17,951 samples, 15.7 %</title><rect x="899.0" y="148" width="187.5" height="17" fill="hsl(29,85%,68%)"/><text x="902.0" y="160.5">SkeletonEvent::Send</text></g>
+<g><title>EventDataControlComposite::EventReady: 1,011 samples, 0.9 %</title><rect x="899.2" y="130" width="10.1" height="17" fill="hsl(30,85%,68%)"/></g>
+<g><title>ProviderEventDataControlLocalView::EventReady: 385 samples, 0.3 %</title><rect x="909.8" y="130" width="3.5" height="17" fill="hsl(22,85%,68%)"/></g>
+<g><title>SampleAllocateeGuard::SampleAllocateeGuard: 82 samples, 0.1 %</title><rect x="913.8" y="130" width="0.4" height="17" fill="hsl(22,85%,68%)"/></g>
+<g><title>SampleAllocateeGuard::~SampleAllocateeGuard: 4,344 samples, 3.8 %</title><rect x="914.6" y="130" width="45.0" height="17" fill="hsl(24,85%,68%)"/><text x="917.6" y="142.5">Sampl</text></g>
+<g><title>SampleAllocateeTracker::Deallocate: 3,876 samples, 3.4 %</title><rect x="914.6" y="112" width="40.1" height="17" fill="hsl(47,85%,68%)"/><text x="917.6" y="124.5">Samp</text></g>
+<g><title>__aarch64_ldadd8_acq_rel: 3,602 samples, 3.1 %</title><rect x="914.6" y="94" width="37.2" height="17" fill="hsl(23,85%,68%)"/><text x="917.6" y="106.5">__a</text></g>
+<g><title>SampleAllocateePtr::~SampleAllocateePtr: 896 samples, 0.8 %</title><rect x="960.1" y="130" width="8.9" height="17" fill="hsl(30,85%,68%)"/></g>
+<g><title>EventDataControlComposite::Discard: 303 samples, 0.3 %</title><rect x="960.1" y="112" width="2.7" height="17" fill="hsl(39,85%,68%)"/></g>
+<g><title>ProviderEventDataControlLocalView::Discard: 408 samples, 0.4 %</title><rect x="963.3" y="112" width="3.8" height="17" fill="hsl(35,85%,68%)"/></g>
+<g><title>SampleAllocateeTracker::Deallocate: 78 samples, 0.1 %</title><rect x="969.5" y="130" width="0.3" height="17" fill="hsl(47,85%,68%)"/></g>
+<g><title>SkeletonEvent::NotifyConsumersIfHandlersRegistered: 4,231 samples, 3.7 %</title><rect x="970.3" y="130" width="43.8" height="17" fill="hsl(51,85%,68%)"/><text x="973.3" y="142.5">Skel</text></g>
+<g><title>std::variant: 4,421 samples, 3.9 %</title><rect x="1014.7" y="130" width="45.8" height="17" fill="hsl(28,85%,68%)"/><text x="1017.7" y="142.5">std::</text></g>
+<g><title>SampleAllocateePtr::SampleAllocateePtr: 1,245 samples, 1.1 %</title><rect x="1014.7" y="112" width="12.5" height="17" fill="hsl(26,85%,68%)"/></g>
+<g><title>SampleAllocateePtr::~SampleAllocateePtr: 1,619 samples, 1.4 %</title><rect x="1027.7" y="112" width="16.5" height="17" fill="hsl(30,85%,68%)"/></g>
+<g><title>std::variant: 8,564 samples, 7.5 %</title><rect x="1087.0" y="148" width="89.2" height="17" fill="hsl(28,85%,68%)"/><text x="1090.0" y="160.5">std::variant</text></g>
+<g><title>SampleAllocateePtr::SampleAllocateePtr: 2,297 samples, 2.0 %</title><rect x="1087.0" y="130" width="23.6" height="17" fill="hsl(26,85%,68%)"/></g>
+<g><title>SampleAllocateePtr::~SampleAllocateePtr: 2,602 samples, 2.3 %</title><rect x="1111.1" y="130" width="26.8" height="17" fill="hsl(30,85%,68%)"/></g>
+</svg>

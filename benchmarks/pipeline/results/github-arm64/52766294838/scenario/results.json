@@ -1,0 +1,664 @@
+{
+ "lola": {
+  "idle": {
+   "rounds": 2,
+   "failed_rounds": 0,
+   "topics": {
+    "camera": {
+     "sent": 1050,
+     "not_sent": 0,
+     "expected": 3150,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 55.205,
+      "p95": 69.62,
+      "p99": 76.491,
+      "max": 227.699
+     },
+     "send_p50_us": 38.67
+    },
+    "radar": {
+     "sent": 700,
+     "not_sent": 0,
+     "expected": 1400,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 38.589,
+      "p95": 57.004,
+      "p99": 60.268,
+      "max": 66.612
+     },
+     "send_p50_us": 28.67
+    },
+    "state": {
+     "sent": 35000,
+     "not_sent": 0,
+     "expected": 105000,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 24.439,
+      "p95": 36.758,
+      "p99": 54.261,
+      "max": 1621.465
+     },
+     "send_p50_us": 18.127
+    },
+    "diag": {
+     "sent": 5600,
+     "not_sent": 0,
+     "expected": 11200,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 6.239,
+      "p95": 37.998,
+      "p99": 82.811,
+      "max": 140.543
+     },
+     "send_p50_us": 2.768
+    }
+   },
+   "recovery_ms": {}
+  },
+  "busy": {
+   "rounds": 2,
+   "failed_rounds": 0,
+   "topics": {
+    "camera": {
+     "sent": 1050,
+     "not_sent": 0,
+     "expected": 3150,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 226.026,
+      "p95": 1553.94,
+      "p99": 2567.241,
+      "max": 4117.303
+     },
+     "send_p50_us": 33.686
+    },
+    "radar": {
+     "sent": 700,
+     "not_sent": 0,
+     "expected": 1400,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 323.069,
+      "p95": 667.633,
+      "p99": 2314.415,
+      "max": 3732.995
+     },
+     "send_p50_us": 17.863
+    },
+    "state": {
+     "sent": 35000,
+     "not_sent": 0,
+     "expected": 105000,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 609.276,
+      "p95": 1514.135,
+      "p99": 2608.454,
+      "max": 4544.734
+     },
+     "send_p50_us": 13.839
+    },
+    "diag": {
+     "sent": 5600,
+     "not_sent": 0,
+     "expected": 11200,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 410.08,
+      "p95": 678.168,
+      "p99": 1553.357,
+      "max": 2445.304
+     },
+     "send_p50_us": 2.424
+    }
+   },
+   "recovery_ms": {}
+  },
+  "slow_sub": {
+   "rounds": 2,
+   "failed_rounds": 0,
+   "topics": {
+    "camera": {
+     "sent": 1050,
+     "not_sent": 0,
+     "expected": 2100,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 46.989,
+      "p95": 60.18,
+      "p99": 63.716,
+      "max": 104.034
+     },
+     "send_p50_us": 37.773
+    },
+    "radar": {
+     "sent": 700,
+     "not_sent": 0,
+     "expected": 700,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 33.43,
+      "p95": 50.797,
+      "p99": 79.459,
+      "max": 91.979
+     },
+     "send_p50_us": 23.174
+    },
+    "state": {
+     "sent": 35000,
+     "not_sent": 0,
+     "expected": 70000,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 20.55,
+      "p95": 28.879,
+      "p99": 44.045,
+      "max": 449.917
+     },
+     "send_p50_us": 17.959
+    },
+    "diag": {
+     "sent": 5600,
+     "not_sent": 0,
+     "expected": 5600,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 4.848,
+      "p95": 31.63,
+      "p99": 47.685,
+      "max": 90.963
+     },
+     "send_p50_us": 2.943
+    }
+   },
+   "recovery_ms": {}
+  },
+  "crash_sub": {
+   "rounds": 2,
+   "failed_rounds": 0,
+   "topics": {
+    "camera": {
+     "sent": 1050,
+     "not_sent": 0,
+     "expected": 2100,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 41.974,
+      "p95": 64.3,
+      "p99": 69.5,
+      "max": 147.048
+     },
+     "send_p50_us": 36.902
+    },
+    "radar": {
+     "sent": 700,
+     "not_sent": 0,
+     "expected": 1400,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 37.558,
+      "p95": 55.013,
+      "p99": 60.405,
+      "max": 69.187
+     },
+     "send_p50_us": 26.686
+    },
+    "state": {
+     "sent": 35000,
+     "not_sent": 0,
+     "expected": 105000,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 24.614,
+      "p95": 37.181,
+      "p99": 56.564,
+      "max": 1188.745
+     },
+     "send_p50_us": 18.127
+    },
+    "diag": {
+     "sent": 5600,
+     "not_sent": 0,
+     "expected": 11200,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 6.095,
+      "p95": 36.294,
+      "p99": 88.859,
+      "max": 135.776
+     },
+     "send_p50_us": 2.88
+    }
+   },
+   "recovery_ms": {
+    "display": [
+     13.500818,
+     17.285826
+    ]
+   }
+  },
+  "crash_pub": {
+   "rounds": 2,
+   "failed_rounds": 0,
+   "topics": {
+    "camera": {
+     "sent": 1050,
+     "not_sent": 0,
+     "expected": 3150,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 54.604,
+      "p95": 69.452,
+      "p99": 76.291,
+      "max": 419.959
+     },
+     "send_p50_us": 38.686
+    },
+    "radar": {
+     "sent": 462,
+     "not_sent": 0,
+     "expected": 924,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 39.222,
+      "p95": 59.461,
+      "p99": 71.772,
+      "max": 50324.702
+     },
+     "send_p50_us": 28.222
+    },
+    "state": {
+     "sent": 35000,
+     "not_sent": 0,
+     "expected": 105000,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 24.902,
+      "p95": 35.55,
+      "p99": 56.836,
+      "max": 1029.531
+     },
+     "send_p50_us": 18.127
+    },
+    "diag": {
+     "sent": 5600,
+     "not_sent": 0,
+     "expected": 11200,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 5.96,
+      "p95": 37.566,
+      "p99": 59.004,
+      "max": 144.007
+     },
+     "send_p50_us": 2.928
+    }
+   },
+   "recovery_ms": {
+    "perception": [
+     52.494803,
+     52.519364
+    ],
+    "recorder": [
+     52.634675,
+     52.655676
+    ]
+   }
+  }
+ },
+ "iceoryx2": {
+  "idle": {
+   "rounds": 2,
+   "failed_rounds": 0,
+   "topics": {
+    "camera": {
+     "sent": 1050,
+     "not_sent": 0,
+     "expected": 3150,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 36.533,
+      "p95": 49.725,
+      "p99": 54.925,
+      "max": 212.299
+     },
+     "send_p50_us": 28.086
+    },
+    "radar": {
+     "sent": 700,
+     "not_sent": 0,
+     "expected": 1400,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 33.422,
+      "p95": 44.11,
+      "p99": 48.238,
+      "max": 174.79
+     },
+     "send_p50_us": 20.23
+    },
+    "state": {
+     "sent": 35000,
+     "not_sent": 0,
+     "expected": 105000,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 15.424,
+      "p95": 25.903,
+      "p99": 44.165,
+      "max": 423.999
+     },
+     "send_p50_us": 11.951
+    },
+    "diag": {
+     "sent": 5600,
+     "not_sent": 0,
+     "expected": 11200,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 23.951,
+      "p95": 118.169,
+      "p99": 142.968,
+      "max": 178.214
+     },
+     "send_p50_us": 2.592
+    }
+   },
+   "recovery_ms": {}
+  },
+  "busy": {
+   "rounds": 2,
+   "failed_rounds": 0,
+   "topics": {
+    "camera": {
+     "sent": 1050,
+     "not_sent": 0,
+     "expected": 3150,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 190.053,
+      "p95": 1314.354,
+      "p99": 2712.464,
+      "max": 3508.441
+     },
+     "send_p50_us": 359.218
+    },
+    "radar": {
+     "sent": 700,
+     "not_sent": 0,
+     "expected": 1400,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 27.614,
+      "p95": 47.326,
+      "p99": 57.405,
+      "max": 2893.798
+     },
+     "send_p50_us": 40.381
+    },
+    "state": {
+     "sent": 35000,
+     "not_sent": 0,
+     "expected": 105000,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 24.431,
+      "p95": 48.293,
+      "p99": 412.472,
+      "max": 3287.301
+     },
+     "send_p50_us": 44.158
+    },
+    "diag": {
+     "sent": 5600,
+     "not_sent": 0,
+     "expected": 11200,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 22.782,
+      "p95": 93.194,
+      "p99": 126.24,
+      "max": 3026.453
+     },
+     "send_p50_us": 27.487
+    }
+   },
+   "recovery_ms": {}
+  },
+  "slow_sub": {
+   "rounds": 2,
+   "failed_rounds": 0,
+   "topics": {
+    "camera": {
+     "sent": 1050,
+     "not_sent": 0,
+     "expected": 2100,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 39.661,
+      "p95": 138.88,
+      "p99": 156.27,
+      "max": 194.58
+     },
+     "send_p50_us": 26.415
+    },
+    "radar": {
+     "sent": 700,
+     "not_sent": 0,
+     "expected": 700,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 31.119,
+      "p95": 45.149,
+      "p99": 143.831,
+      "max": 160.703
+     },
+     "send_p50_us": 16.239
+    },
+    "state": {
+     "sent": 35000,
+     "not_sent": 0,
+     "expected": 70000,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 14.951,
+      "p95": 21.542,
+      "p99": 33.694,
+      "max": 865.309
+     },
+     "send_p50_us": 8.576
+    },
+    "diag": {
+     "sent": 5600,
+     "not_sent": 0,
+     "expected": 5600,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 20.935,
+      "p95": 82.763,
+      "p99": 145.335,
+      "max": 190.389
+     },
+     "send_p50_us": 1.8
+    }
+   },
+   "recovery_ms": {}
+  },
+  "crash_sub": {
+   "rounds": 2,
+   "failed_rounds": 0,
+   "topics": {
+    "camera": {
+     "sent": 1050,
+     "not_sent": 0,
+     "expected": 2100,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 33.294,
+      "p95": 48.382,
+      "p99": 54.637,
+      "max": 207.34
+     },
+     "send_p50_us": 26.454
+    },
+    "radar": {
+     "sent": 700,
+     "not_sent": 0,
+     "expected": 1400,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 31.615,
+      "p95": 42.43,
+      "p99": 46.269,
+      "max": 52.237
+     },
+     "send_p50_us": 18.846
+    },
+    "state": {
+     "sent": 35000,
+     "not_sent": 0,
+     "expected": 105000,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 15.52,
+      "p95": 25.59,
+      "p99": 42.118,
+      "max": 825.719
+     },
+     "send_p50_us": 11.983
+    },
+    "diag": {
+     "sent": 5600,
+     "not_sent": 0,
+     "expected": 11200,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 7.687,
+      "p95": 41.518,
+      "p99": 53.109,
+      "max": 99.042
+     },
+     "send_p50_us": 2.664
+    }
+   },
+   "recovery_ms": {
+    "display": [
+     26.133283,
+     28.687854
+    ]
+   }
+  },
+  "crash_pub": {
+   "rounds": 2,
+   "failed_rounds": 0,
+   "topics": {
+    "camera": {
+     "sent": 1050,
+     "not_sent": 0,
+     "expected": 3150,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 32.086,
+      "p95": 44.326,
+      "p99": 51.317,
+      "max": 294.287
+     },
+     "send_p50_us": 24.918
+    },
+    "radar": {
+     "sent": 461,
+     "not_sent": 0,
+     "expected": 922,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 33.326,
+      "p95": 43.974,
+      "p99": 47.493,
+      "max": 157.847
+     },
+     "send_p50_us": 23.975
+    },
+    "state": {
+     "sent": 35000,
+     "not_sent": 0,
+     "expected": 105000,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 15.423,
+      "p95": 25.054,
+      "p99": 36.966,
+      "max": 1328.338
+     },
+     "send_p50_us": 11.936
+    },
+    "diag": {
+     "sent": 5600,
+     "not_sent": 0,
+     "expected": 11200,
+     "lost": 0,
+     "damaged": 0,
+     "latency_us": {
+      "p50": 8.135,
+      "p95": 42.853,
+      "p99": 53.829,
+      "max": 80.971
+     },
+     "send_p50_us": 2.752
+    }
+   },
+   "recovery_ms": {
+    "perception": [
+     5.113474,
+     5.177797
+    ],
+    "recorder": [
+     5.128361,
+     5.149335
+    ]
+   }
+  }
+ }
+}

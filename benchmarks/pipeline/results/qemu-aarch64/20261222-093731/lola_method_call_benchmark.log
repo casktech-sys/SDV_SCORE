@@ -1,0 +1,17 @@
+2026-12-22T09:37:50+05:30
+Running /home/anikali/score/bench-bin/aarch64-linux-score1.0/lola_method_call_benchmark
+Run on (24 X 100 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x12)
+  L1 Instruction 32 KiB (x12)
+  L2 Unified 2048 KiB (x12)
+  L3 Unified 30720 KiB (x1)
+Load Average: 5.08, 6.29, 3.14
+mw::log initialization error: Error No logging configuration files could be found. occurred with context information: Failed to load configuration files. Fallback to console logging.
+------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark                                                                                                      Time             CPU   Iterations
+------------------------------------------------------------------------------------------------------------------------------------------------
+LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_mean         2017 ns         2016 ns           10
+LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_median       2011 ns         2009 ns           10
+LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_stddev       49.8 ns         50.0 ns           10
+LolaMethodCallBenchmarkFixture/MethodCallRoundTrip/repeats:10/process_time/real_time/threads:1_cv           2.47 %          2.48 %            10

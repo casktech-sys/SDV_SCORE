@@ -1,0 +1,39 @@
+{
+  "run_id": "ctl-20261222-1002-p3-main",
+  "timestamp": "2026-12-22T10:25:32+05:30",
+  "target": {
+    "name": "wsl2-x86_64",
+    "kind": "local",
+    "address": "",
+    "pin": "taskset -c 2",
+    "emulated": false
+  },
+  "host": {},
+  "cpu_core": 2,
+  "load_avg_before": [
+    0.9,
+    0.93,
+    0.99
+  ],
+  "communication_rev": "v0.8.0-16-gf7693dbc",
+  "iceoryx2_rev": "v0.10.0-1050-gb59f718a9",
+  "sdv_score_rev": "5a6fd0f",
+  "build_config": null,
+  "iceoryx2": {
+    "payloads": [
+      "64",
+      "4096",
+      "5242880"
+    ],
+    "repeats": 5,
+    "iterations": 1000000
+  },
+  "lola_benchmarks": [
+    "lola_set_receive_handler_benchmark",
+    "lola_event_latency_benchmark",
+    "lola_method_call_benchmark",
+    "lola_allocate_send_benchmark",
+    "lola_get_new_samples_benchmark",
+    "lola_get_num_new_samples_available_benchmark"
+  ]
+}

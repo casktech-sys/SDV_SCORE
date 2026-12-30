@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 166" font-family="Verdana,sans-serif" font-size="11"><rect width="100%" height="100%" fill="#fff"/><text x="8" y="22" font-size="15">iceoryx2 v0.5.0, loan, send and receive (6,172 samples)</text>
+<g><title>all: 6,172 samples, 100.0 %</title><rect x="0.0" y="148" width="1199.5" height="17" fill="hsl(27,85%,68%)"/><text x="3.0" y="160.5">all</text></g>
+<g><title>[libc.so.6]: 6,171 samples, 100.0 %</title><rect x="0.2" y="130" width="1199.3" height="17" fill="hsl(33,85%,68%)"/><text x="3.2" y="142.5">[libc.so.6]</text></g>
+<g><title>spawn_impl::start_routine: 6,169 samples, 100.0 %</title><rect x="0.6" y="112" width="1198.9" height="17" fill="hsl(50,85%,68%)"/><text x="3.6" y="124.5">spawn_impl::start_routine</text></g>
+<g><title>DataSegment::deallocate_bucket: 166 samples, 2.7 %</title><rect x="0.6" y="94" width="31.8" height="17" fill="hsl(36,85%,68%)"/><text x="3.6" y="106.5">Dat</text></g>
+<g><title>__aarch64_ldadd8_relax: 54 samples, 0.9 %</title><rect x="1.2" y="76" width="10.0" height="17" fill="hsl(38,85%,68%)"/></g>
+<g><title>Publisher::loan_slice_uninit_impl: 2,735 samples, 44.3 %</title><rect x="32.9" y="94" width="531.3" height="17" fill="hsl(37,85%,68%)"/><text x="35.9" y="106.5">Publisher::loan_slice_uninit_impl</text></g>
+<g><title>PoolAllocator::allocate: 888 samples, 14.4 %</title><rect x="32.9" y="76" width="172.2" height="17" fill="hsl(28,85%,68%)"/><text x="35.9" y="88.5">PoolAllocator::allocate</text></g>
+<g><title>__aarch64_cas8_acq_rel: 19 samples, 0.3 %</title><rect x="32.9" y="58" width="3.2" height="17" fill="hsl(33,85%,68%)"/></g>
+<g><title>__aarch64_ldadd8_relax: 214 samples, 3.5 %</title><rect x="36.6" y="58" width="41.1" height="17" fill="hsl(38,85%,68%)"/><text x="39.6" y="70.5">__aa</text></g>
+<g><title>PublisherBackend::retrieve_returned_samples: 824 samples, 13.4 %</title><rect x="205.5" y="76" width="159.7" height="17" fill="hsl(50,85%,68%)"/><text x="208.5" y="88.5">PublisherBackend::retr</text></g>
+<g><title>DataSegment::deallocate_bucket: 185 samples, 3.0 %</title><rect x="205.5" y="58" width="35.5" height="17" fill="hsl(36,85%,68%)"/><text x="208.5" y="70.5">Dat</text></g>
+<g><title>__aarch64_cas8_acq_rel: 47 samples, 0.8 %</title><rect x="205.5" y="40" width="8.6" height="17" fill="hsl(33,85%,68%)"/></g>
+<g><title>__aarch64_ldadd8_relax: 58 samples, 0.9 %</title><rect x="214.6" y="40" width="10.8" height="17" fill="hsl(38,85%,68%)"/></g>
+<g><title>__aarch64_ldadd8_relax: 64 samples, 1.0 %</title><rect x="241.5" y="58" width="11.9" height="17" fill="hsl(38,85%,68%)"/></g>
+<g><title>__aarch64_swp1_relax: 71 samples, 1.2 %</title><rect x="253.9" y="58" width="13.3" height="17" fill="hsl(38,85%,68%)"/></g>
+<g><title>__aarch64_ldadd8_relax: 666 samples, 10.8 %</title><rect x="365.7" y="76" width="129.0" height="17" fill="hsl(38,85%,68%)"/><text x="368.7" y="88.5">__aarch64_ldadd8_</text></g>
+<g><title>PublisherBackend::send_sample: 1,799 samples, 29.1 %</title><rect x="565.2" y="94" width="349.3" height="17" fill="hsl(28,85%,68%)"/><text x="568.2" y="106.5">PublisherBackend::send_sample</text></g>
+<g><title>DataSegment::deallocate_bucket: 357 samples, 5.8 %</title><rect x="565.2" y="76" width="68.9" height="17" fill="hsl(36,85%,68%)"/><text x="568.2" y="88.5">DataSegm</text></g>
+<g><title>__aarch64_cas8_acq_rel: 56 samples, 0.9 %</title><rect x="565.2" y="58" width="10.4" height="17" fill="hsl(33,85%,68%)"/></g>
+<g><title>__aarch64_ldadd8_relax: 102 samples, 1.7 %</title><rect x="576.1" y="58" width="19.3" height="17" fill="hsl(38,85%,68%)"/></g>
+<g><title>PublisherBackend::retrieve_returned_samples: 216 samples, 3.5 %</title><rect x="634.6" y="76" width="41.5" height="17" fill="hsl(50,85%,68%)"/><text x="637.6" y="88.5">Publ</text></g>
+<g><title>Sender::blocking_send: 805 samples, 13.0 %</title><rect x="676.6" y="76" width="156.0" height="17" fill="hsl(32,85%,68%)"/><text x="679.6" y="88.5">Sender::blocking_send</text></g>
+<g><title>Sender::try_send: 747 samples, 12.1 %</title><rect x="676.6" y="58" width="144.7" height="17" fill="hsl(37,85%,68%)"/><text x="679.6" y="70.5">Sender::try_send</text></g>
+<g><title>__aarch64_cas8_acq_rel: 75 samples, 1.2 %</title><rect x="676.6" y="40" width="14.1" height="17" fill="hsl(33,85%,68%)"/></g>
+<g><title>__aarch64_swp1_relax: 442 samples, 7.2 %</title><rect x="691.2" y="40" width="85.4" height="17" fill="hsl(38,85%,68%)"/><text x="694.2" y="52.5">__aarch64_s</text></g>
+<g><title>__aarch64_ldadd8_relax: 242 samples, 3.9 %</title><rect x="833.7" y="76" width="46.6" height="17" fill="hsl(38,85%,68%)"/><text x="836.7" y="88.5">__aar</text></g>
+<g><title>Subscriber::has_samples: 39 samples, 0.6 %</title><rect x="915.2" y="94" width="7.1" height="17" fill="hsl(49,85%,68%)"/></g>
+<g><title>Subscriber::receive: 407 samples, 6.6 %</title><rect x="922.7" y="94" width="78.6" height="17" fill="hsl(25,85%,68%)"/><text x="925.7" y="106.5">Subscriber</text></g>
+<g><title>Subscriber::receive_from_connection: 307 samples, 5.0 %</title><rect x="922.7" y="76" width="59.2" height="17" fill="hsl(48,85%,68%)"/><text x="925.7" y="88.5">Subscri</text></g>
+<g><title>__aarch64_ldadd8_relax: 58 samples, 0.9 %</title><rect x="923.1" y="58" width="10.8" height="17" fill="hsl(38,85%,68%)"/></g>
+<g><title>__aarch64_ldadd8_rel: 231 samples, 3.7 %</title><rect x="1001.9" y="94" width="44.4" height="17" fill="hsl(24,85%,68%)"/><text x="1004.9" y="106.5">__aa</text></g>
+<g><title>__aarch64_ldadd8_relax: 430 samples, 7.0 %</title><rect x="1046.8" y="94" width="83.1" height="17" fill="hsl(38,85%,68%)"/><text x="1049.8" y="106.5">__aarch64_</text></g>
+<g><title>ptr::drop_glue: 210 samples, 3.4 %</title><rect x="1130.4" y="94" width="40.3" height="17" fill="hsl(44,85%,68%)"/><text x="1133.4" y="106.5">ptr:</text></g>
+<g><title>__aarch64_ldadd8_rel: 119 samples, 1.9 %</title><rect x="1130.4" y="76" width="22.6" height="17" fill="hsl(24,85%,68%)"/></g>
+</svg>

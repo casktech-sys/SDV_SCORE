@@ -1,0 +1,21 @@
+2026-12-22T09:56:48+05:30
+Running /home/anikali/score/communication-pr/bazel-bin/score/mw/com/performance_benchmarks/api_microbenchmarks/lola_set_receive_handler_benchmark
+Run on (24 X 2419.2 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x12)
+  L1 Instruction 32 KiB (x12)
+  L2 Unified 2048 KiB (x12)
+  L3 Unified 30720 KiB (x1)
+Load Average: 0.27, 1.03, 2.33
+mw::log initialization error: Error No logging configuration files could be found. occurred with context information: Failed to load configuration files. Fallback to console logging.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark                                                                                                                   Time             CPU   Iterations
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1_mean                  424 ns          424 ns           10
+LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1_median                423 ns          423 ns           10
+LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1_stddev               3.27 ns         3.34 ns           10
+LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler/repeats:10/process_time/real_time/threads:1_cv                   0.77 %          0.79 %            10
+LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1_mean          461 ns          461 ns           10
+LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1_median        459 ns          459 ns           10
+LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1_stddev       6.50 ns         6.52 ns           10
+LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler/repeats:10/process_time/real_time/threads:1_cv           1.41 %          1.41 %            10

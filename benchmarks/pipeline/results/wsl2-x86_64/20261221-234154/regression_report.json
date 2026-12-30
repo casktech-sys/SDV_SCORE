@@ -1,0 +1,932 @@
+{
+  "generated": "2026-12-21T23:45:03+05:30",
+  "baseline_run": "baseline-20261218",
+  "baseline_timestamp": "2026-12-18T15:18:13+05:30",
+  "current_run": "20261221-234154",
+  "current_timestamp": "2026-12-21T23:41:54+05:30",
+  "settings": {
+    "metric": "median",
+    "threshold": 0.05,
+    "cv_factor": 2.0,
+    "min_abs_ns": 1.0
+  },
+  "summary": {
+    "regression": 8,
+    "missing": 0,
+    "improved": 0,
+    "ok": 44,
+    "new": 5,
+    "ignored": 0,
+    "not_comparable": 1
+  },
+  "rows": [
+    {
+      "id": "iceoryx2/ipc/composite/LS@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LS",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 169.6,
+      "current": 178.9,
+      "change": 0.05483,
+      "threshold": 0.05,
+      "noise_band": 0.05,
+      "status": "regression",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/api/send@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/api/send",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 42.4,
+      "current": 56.9,
+      "change": 0.34198,
+      "threshold": 0.2,
+      "noise_band": 0.22786,
+      "status": "regression",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/local/composite/LS@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LS",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 161.8,
+      "current": 181.3,
+      "change": 0.12052,
+      "threshold": 0.05,
+      "noise_band": 0.06808,
+      "status": "regression",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/composite/LS@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LS",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 163.8,
+      "current": 177.0,
+      "change": 0.08059,
+      "threshold": 0.05,
+      "noise_band": 0.05464,
+      "status": "regression",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/composite/LSH@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSH",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 172.9,
+      "current": 183.1,
+      "change": 0.05899,
+      "threshold": 0.05,
+      "noise_band": 0.05316,
+      "status": "regression",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/composite/LSR@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSR",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 251.8,
+      "current": 274.2,
+      "change": 0.08896,
+      "threshold": 0.05,
+      "noise_band": 0.05,
+      "status": "regression",
+      "note": ""
+    },
+    {
+      "id": "lola/LolaMethodCallBenchmarkFixture/MethodCallRoundTrip",
+      "library": "lola",
+      "benchmark": "LolaMethodCallBenchmarkFixture/MethodCallRoundTrip",
+      "params": {},
+      "metric": "median",
+      "baseline": 161.0,
+      "current": 178.378,
+      "change": 0.10794,
+      "threshold": 0.05,
+      "noise_band": 0.05,
+      "status": "regression",
+      "note": ""
+    },
+    {
+      "id": "lola/LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler",
+      "library": "lola",
+      "benchmark": "LolaSetReceiveHandlerBenchmarkFixture/SetReceiveHandler",
+      "params": {},
+      "metric": "median",
+      "baseline": 496.0,
+      "current": 538.311,
+      "change": 0.0853,
+      "threshold": 0.05,
+      "noise_band": 0.0772,
+      "status": "regression",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/api/has_samples@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/has_samples",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 14.2,
+      "current": 5.8,
+      "change": -0.59155,
+      "threshold": 1.0,
+      "noise_band": 1.0444,
+      "status": "ok",
+      "note": "derived LSH - LS, close to the noise floor; only a doubling is flagged"
+    },
+    {
+      "id": "iceoryx2/ipc/api/has_samples@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/has_samples",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 8.8,
+      "current": 3.4,
+      "change": -0.61364,
+      "threshold": 1.0,
+      "noise_band": 2.80188,
+      "status": "ok",
+      "note": "derived LSH - LS, close to the noise floor; only a doubling is flagged"
+    },
+    {
+      "id": "iceoryx2/ipc/api/loan@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/loan",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 123.8,
+      "current": 121.1,
+      "change": -0.02181,
+      "threshold": 0.2,
+      "noise_band": 0.2,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/ipc/api/loan@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/loan",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 116.9,
+      "current": 124.1,
+      "change": 0.06159,
+      "threshold": 0.2,
+      "noise_band": 0.22014,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/ipc/api/loan@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/loan",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 115.4,
+      "current": 130.6,
+      "change": 0.13172,
+      "threshold": 0.2,
+      "noise_band": 0.35136,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/ipc/api/receive@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/receive",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 97.3,
+      "current": 106.8,
+      "change": 0.09764,
+      "threshold": 0.2,
+      "noise_band": 0.2,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/ipc/api/receive@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/receive",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 100.3,
+      "current": 104.1,
+      "change": 0.03789,
+      "threshold": 0.2,
+      "noise_band": 0.22682,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/ipc/api/receive@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/receive",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 101.3,
+      "current": 99.0,
+      "change": -0.0227,
+      "threshold": 0.2,
+      "noise_band": 0.2,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/ipc/api/send@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/send",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 47.9,
+      "current": 63.9,
+      "change": 0.33403,
+      "threshold": 0.2,
+      "noise_band": 0.67734,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/ipc/api/send@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/send",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 53.4,
+      "current": 62.0,
+      "change": 0.16105,
+      "threshold": 0.2,
+      "noise_band": 0.28186,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/ipc/api/send@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/send",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 54.2,
+      "current": 47.5,
+      "change": -0.12362,
+      "threshold": 0.2,
+      "noise_band": 0.88018,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/ipc/composite/L@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/L",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 123.8,
+      "current": 121.1,
+      "change": -0.02181,
+      "threshold": 0.05,
+      "noise_band": 0.11402,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/composite/L@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/L",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 116.9,
+      "current": 124.1,
+      "change": 0.06159,
+      "threshold": 0.05,
+      "noise_band": 0.22014,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/composite/L@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/L",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 115.4,
+      "current": 130.6,
+      "change": 0.13172,
+      "threshold": 0.05,
+      "noise_band": 0.35136,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LS@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LS",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 171.7,
+      "current": 182.5,
+      "change": 0.0629,
+      "threshold": 0.05,
+      "noise_band": 0.19362,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LS@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LS",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 170.3,
+      "current": 181.7,
+      "change": 0.06694,
+      "threshold": 0.05,
+      "noise_band": 0.12252,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSH@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSH",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 171.0,
+      "current": 187.2,
+      "change": 0.09474,
+      "threshold": 0.05,
+      "noise_band": 0.16018,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSH@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSH",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 184.5,
+      "current": 188.1,
+      "change": 0.01951,
+      "threshold": 0.05,
+      "noise_band": 0.13828,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSH@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSH",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 178.5,
+      "current": 187.7,
+      "change": 0.05154,
+      "threshold": 0.05,
+      "noise_band": 0.13228,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSR@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSR",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 269.0,
+      "current": 290.3,
+      "change": 0.07918,
+      "threshold": 0.05,
+      "noise_band": 0.12664,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSR@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSR",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 270.6,
+      "current": 291.3,
+      "change": 0.0765,
+      "threshold": 0.05,
+      "noise_band": 0.12524,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/composite/LSR@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "ipc/composite/LSR",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 270.9,
+      "current": 279.5,
+      "change": 0.03175,
+      "threshold": 0.05,
+      "noise_band": 0.07998,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/api/has_samples@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/api/has_samples",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 13.5,
+      "current": 1.0,
+      "change": -0.92593,
+      "threshold": 1.0,
+      "noise_band": 3.04086,
+      "status": "ok",
+      "note": "derived LSH - LS, close to the noise floor; only a doubling is flagged"
+    },
+    {
+      "id": "iceoryx2/local/api/has_samples@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/api/has_samples",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 26.5,
+      "current": 4.1,
+      "change": -0.84528,
+      "threshold": 1.0,
+      "noise_band": 1.55988,
+      "status": "ok",
+      "note": "derived LSH - LS, close to the noise floor; only a doubling is flagged"
+    },
+    {
+      "id": "iceoryx2/local/api/has_samples@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/api/has_samples",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 4.9,
+      "current": 6.5,
+      "change": 0.32653,
+      "threshold": 1.0,
+      "noise_band": 1.49854,
+      "status": "ok",
+      "note": "derived LSH - LS, close to the noise floor; only a doubling is flagged"
+    },
+    {
+      "id": "iceoryx2/local/api/loan@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/api/loan",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 119.4,
+      "current": 122.6,
+      "change": 0.0268,
+      "threshold": 0.2,
+      "noise_band": 0.2,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/local/api/loan@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/api/loan",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 119.0,
+      "current": 124.1,
+      "change": 0.04286,
+      "threshold": 0.2,
+      "noise_band": 0.2,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/local/api/loan@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/api/loan",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 118.3,
+      "current": 122.8,
+      "change": 0.03804,
+      "threshold": 0.2,
+      "noise_band": 0.2,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/local/api/receive@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/api/receive",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 90.1,
+      "current": 92.5,
+      "change": 0.02664,
+      "threshold": 0.2,
+      "noise_band": 0.2,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/local/api/receive@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/api/receive",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 106.0,
+      "current": 91.8,
+      "change": -0.13396,
+      "threshold": 0.2,
+      "noise_band": 0.31366,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/local/api/receive@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/api/receive",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 91.5,
+      "current": 97.3,
+      "change": 0.06339,
+      "threshold": 0.2,
+      "noise_band": 0.2,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/local/api/send@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/api/send",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 44.8,
+      "current": 54.3,
+      "change": 0.21205,
+      "threshold": 0.2,
+      "noise_band": 0.3378,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/local/api/send@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/api/send",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 49.8,
+      "current": 54.0,
+      "change": 0.08434,
+      "threshold": 0.2,
+      "noise_band": 0.2,
+      "status": "ok",
+      "note": "derived by subtracting two composite loops"
+    },
+    {
+      "id": "iceoryx2/local/composite/L@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/L",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 119.4,
+      "current": 122.6,
+      "change": 0.0268,
+      "threshold": 0.05,
+      "noise_band": 0.05,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/composite/L@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/L",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 119.0,
+      "current": 124.1,
+      "change": 0.04286,
+      "threshold": 0.05,
+      "noise_band": 0.0943,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/composite/L@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/L",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 118.3,
+      "current": 122.8,
+      "change": 0.03804,
+      "threshold": 0.05,
+      "noise_band": 0.05,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/composite/LS@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LS",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 168.1,
+      "current": 175.0,
+      "change": 0.04105,
+      "threshold": 0.05,
+      "noise_band": 0.05,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/composite/LSH@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSH",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 175.3,
+      "current": 182.3,
+      "change": 0.03993,
+      "threshold": 0.05,
+      "noise_band": 0.05,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/composite/LSH@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSH",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 190.3,
+      "current": 183.4,
+      "change": -0.03626,
+      "threshold": 0.05,
+      "noise_band": 0.05,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/local/composite/LSR@payload_bytes=5242880",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSR",
+      "params": {
+        "payload_bytes": 5242880
+      },
+      "metric": "median",
+      "baseline": 269.8,
+      "current": 269.1,
+      "change": -0.00259,
+      "threshold": 0.05,
+      "noise_band": 0.10326,
+      "status": "ok",
+      "note": "below 1.0 ns absolute"
+    },
+    {
+      "id": "iceoryx2/local/composite/LSR@payload_bytes=64",
+      "library": "iceoryx2",
+      "benchmark": "local/composite/LSR",
+      "params": {
+        "payload_bytes": 64
+      },
+      "metric": "median",
+      "baseline": 259.6,
+      "current": 272.3,
+      "change": 0.04892,
+      "threshold": 0.05,
+      "noise_band": 0.05,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "lola/LolaEventLatencyBenchmarkFixture/EventDeliveryLatency",
+      "library": "lola",
+      "benchmark": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency",
+      "params": {},
+      "metric": "median",
+      "baseline": 17195.0,
+      "current": 18137.553,
+      "change": 0.05482,
+      "threshold": 0.05,
+      "noise_band": 0.061,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "lola/LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/one_way_delivery_ns",
+      "library": "lola",
+      "benchmark": "LolaEventLatencyBenchmarkFixture/EventDeliveryLatency/one_way_delivery_ns",
+      "params": {},
+      "metric": "median",
+      "baseline": 14384.6,
+      "current": 15169.657,
+      "change": 0.05458,
+      "threshold": 0.05,
+      "noise_band": 0.0616,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "lola/LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler",
+      "library": "lola",
+      "benchmark": "LolaSetReceiveHandlerBenchmarkFixture/SetAndUnsetReceiveHandler",
+      "params": {},
+      "metric": "median",
+      "baseline": 595.0,
+      "current": 608.616,
+      "change": 0.02288,
+      "threshold": 0.05,
+      "noise_band": 1.0804,
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "lola/LolaAllocateSendBenchmarkFixture/AllocateSend",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendBenchmarkFixture/AllocateSend",
+      "params": {},
+      "metric": "median",
+      "baseline": null,
+      "current": 375.459,
+      "change": null,
+      "threshold": null,
+      "noise_band": null,
+      "status": "new",
+      "note": ""
+    },
+    {
+      "id": "lola/LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendManualTimeBenchmarkFixture/AllocateOnly",
+      "params": {},
+      "metric": "median",
+      "baseline": null,
+      "current": 141.552,
+      "change": null,
+      "threshold": null,
+      "noise_band": null,
+      "status": "new",
+      "note": ""
+    },
+    {
+      "id": "lola/LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+      "library": "lola",
+      "benchmark": "LolaAllocateSendManualTimeBenchmarkFixture/SendOnly",
+      "params": {},
+      "metric": "median",
+      "baseline": null,
+      "current": 91.192,
+      "change": null,
+      "threshold": null,
+      "noise_band": null,
+      "status": "new",
+      "note": ""
+    },
+    {
+      "id": "lola/LolaGetNewSamplesBenchmarkFixture/GetNewSamples",
+      "library": "lola",
+      "benchmark": "LolaGetNewSamplesBenchmarkFixture/GetNewSamples",
+      "params": {},
+      "metric": "median",
+      "baseline": null,
+      "current": 193.008,
+      "change": null,
+      "threshold": null,
+      "noise_band": null,
+      "status": "new",
+      "note": ""
+    },
+    {
+      "id": "lola/LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable",
+      "library": "lola",
+      "benchmark": "LolaGetNumNewSamplesAvailableBenchmarkFixture/GetNumNewSamplesAvailable",
+      "params": {},
+      "metric": "median",
+      "baseline": null,
+      "current": 139.963,
+      "change": null,
+      "threshold": null,
+      "noise_band": null,
+      "status": "new",
+      "note": ""
+    },
+    {
+      "id": "iceoryx2/ipc/api/has_samples@payload_bytes=4096",
+      "library": "iceoryx2",
+      "benchmark": "ipc/api/has_samples",
+      "params": {
+        "payload_bytes": 4096
+      },
+      "metric": "median",
+      "baseline": 0.0,
+      "current": 4.5,
+      "change": null,
+      "threshold": 1.0,
+      "noise_band": null,
+      "status": "not_comparable",
+      "note": "derived LSH - LS, close to the noise floor; only a doubling is flagged"
+    }
+  ]
+}
