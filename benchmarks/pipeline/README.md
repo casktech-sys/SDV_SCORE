@@ -12,11 +12,15 @@ Python 3 standard library only.
 Everything stays in this repository. Nothing here opens merge requests or pushes to
 eclipse-score or eclipse-iceoryx.
 
+**Checking a change before it is merged:** [PIPELINES.md](PIPELINES.md) describes the LoLa pipeline, the iceoryx2 pipeline and
+the separate comparison, and has one command to try them.
+
 ## The gate: is a new release slower?
 
 ```
 config.toml          versions, core, rounds, accepted slowdowns
 full_run.sh          build, load scenario, profile, gate, dashboard
+board_run.sh         the same on a board over ssh: build here, copy, measure there
   ab_run.sh          reference, control (the reference again) and candidate in turn, several rounds
   gate.py            pass / fail / too noisy to decide     -> results/<target>/<run_id>/gate.{json,md}
   profile.sh         perf and flamegraphs                   -> results/<target>/<run_id>/profile/
@@ -25,7 +29,7 @@ full_run.sh          build, load scenario, profile, gate, dashboard
 ```
 
 `.github/workflows/benchmark-regression.yml` does the same on GitHub's x86-64 and Arm64 runners when
-`config.toml` changes. A benchmark fails the gate only if it is outside its noise band in every round
+`config.toml` changes, and every night for the newest upstream commits (`upstream.py`). A benchmark fails the gate only if it is outside its noise band in every round
 while the control was quiet.
 
 ## Flow of a single run
@@ -414,6 +418,11 @@ criterion benchmark; the iceoryx2 API benchmark prints text and is parsed by
 |---|---|
 | `config.toml`, `config.py` | the settings of all scripts |
 | `full_run.sh`, `build_lola.sh`, `build_iceoryx2.sh` | everything in one command, and the builds |
+| `board_run.sh`, `zig_tools.py` | cross-build for Arm64 and run on a board |
+| `upstream.py` | which versions a run compares |
+| `library_gate.sh`, `checkout.sh`, `callers/` | the pipeline for a change in one library, see [PIPELINES.md](PIPELINES.md) |
+| `demo.sh`, `demo/` | try that pipeline with a harmless and a slow change |
+| `compare_run.sh`, `report_run.py` | LoLa and iceoryx2 side by side; the dashboard of one run |
 | `ab_run.sh`, `gate.py` | reference, control and candidate in turn, and the decision |
 | `profile.sh`, `flamegraph.py` | perf recording, folded stacks, flamegraph SVG |
 | `store.py` | SQLite database and CSV export |

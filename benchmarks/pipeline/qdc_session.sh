@@ -28,6 +28,9 @@
 #             lola_allocate_send_benchmark and its config/ folder
 #   VERSIONS_DIR  folder with aarch64/<version>/ from "version_history.sh build aarch64": runs all
 #             those releases ($VERSIONS, $ROUNDS) and skips the further full passes
+#   GATE_BIN  folder with reference/, candidate/ and iceoryx2/ (set by board_run.sh): run the gate, the
+#             load scenario and a profile instead of the full passes and the A/B check
+#   HOST      address of the board without a QDC tunnel (default localhost), TARGET_NAME its results folder
 #   DIRECT=1  no QDC tunnel: connect to USER_NAME@localhost:PORT as is (any other ssh board, tests)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -59,7 +62,12 @@ prep() {
     if [ -n "$AB_DIR" ]; then
         for d in "$AB_DIR"/[ab]-*; do n=$((n+1)); [ -d "$d/config" ] || { echo "missing $d/config"; bad=1; }; done
         [ "$n" = 2 ] || { echo "AB_DIR needs exactly one a-* and one b-* folder"; bad=1; }
-    else echo "note: AB_DIR not set, the A/B check will be skipped"; fi
+    elif [ -z "${GATE_BIN:-}" ]; then echo "note: AB_DIR not set, the A/B check will be skipped"; fi
+    if [ -n "${GATE_BIN:-}" ]; then
+        for f in candidate/lola_allocate_send_benchmark reference/scenario_lola iceoryx2/scenario-iceoryx2 iceoryx2/$(basename "$IOX_BIN")-profile; do
+            [ -x "$GATE_BIN/$f" ] || { echo "missing: $GATE_BIN/$f"; bad=1; }
+        done
+    fi
     [ -z "${VERSIONS_DIR:-}" ] || compgen -G "$VERSIONS_DIR/aarch64/*/REVISION" >/dev/null || { echo "no releases in $VERSIONS_DIR/aarch64"; bad=1; }
     [ -z "$LIB_DIR" ] || [ -f "$LIB_DIR/libstdc++.so.6" ] || { echo "missing $LIB_DIR/libstdc++.so.6"; bad=1; }
     [ -n "$LIB_DIR" ] || echo "note: LIB_DIR not set, the board must have a new enough libstdc++"
@@ -70,7 +78,7 @@ prep() {
 run_session() {
     local ctl; ctl="$(mktemp -d /tmp/qdc.XXXXXX)"
     export SSH_OPTS="-o Port=$PORT -o ControlPath=$ctl/board -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ServerAliveInterval=20"
-    export TARGET="$USER_NAME@localhost" TARGET_NAME="qdc-$BOARD" REMOTE_DIR="$RDIR"
+    export TARGET="$USER_NAME@${HOST:-localhost}" TARGET_NAME="${TARGET_NAME:-qdc-$BOARD}" REMOTE_DIR="$RDIR"
     [ "$VIA" = ssh ] || export TARGET=adb ANDROID_ADB_SERVER_PORT="$ADB_PORT"
     trap '[ "$VIA" != ssh ] || ssh $SSH_OPTS -O exit "$TARGET" 2>/dev/null || true
           [ ! -S "'"$ctl"'/tunnel" ] || ssh -o ControlPath="'"$ctl"'/tunnel" -O exit sshtunnel@ssh.qdc.qualcomm.com 2>/dev/null || true
@@ -79,9 +87,11 @@ run_session() {
     if [ "$VIA" = ssh ]; then
         b() { ssh $SSH_OPTS "$TARGET" "$1"; }
         put() { local to="${*: -1}"; scp -q -r $SSH_OPTS "${@:1:$#-1}" "$TARGET:$to/"; }
+        get() { scp -q $SSH_OPTS "$TARGET:$1" "$2/"; }
     else
         b() { adb shell "$1" < /dev/null; }
         put() { local to="${*: -1}"; adb push "${@:1:$#-1}" "$to/" > /dev/null; }
+        get() { adb pull "$1" "$2/" > /dev/null; }
     fi
 
     step "connect"
@@ -138,6 +148,7 @@ run_session() {
              RUN_ID="$id-p$1" OUT="$root/p$1" LOLA_BIN_DIR="$BIN_DIR" bash "$HERE/run_benchmarks.sh"
              python3 "$HERE/normalize.py" "$root/p$1" --out "$root/p$1/normalized.json"
              python3 "$HERE/compare_libraries.py" "$root/p$1/normalized.json" --out "$root/p$1/comparison.md" >/dev/null; }
+    if [ -n "${GATE_BIN:-}" ]; then gate_session "$root"; return; fi
     pass 1
     if [ -n "$AB_DIR" ]; then
         local r d v pairs=()
@@ -160,6 +171,48 @@ run_session() {
     fi
     local p; for p in $(seq 2 "$PASSES"); do pass "$p"; done
     step "done. Results are in $root. End the session in the QDC page now to save your minutes."
+}
+
+gate_session() {  # results folder. Uses b, put and get of run_session
+    local root="$1" rc=0 run="cd $RDIR && ${REMOTE_ENV:+env $REMOTE_ENV }" n
+    CONF="$(python3 "$HERE/config.py" env)"; eval "$CONF"
+    step "gate: reference, control and candidate, $ROUNDS rounds"
+    RUN_ID="$(basename "$root")" OUT="$root" REF_LOLA="$GATE_BIN/reference" CAND_LOLA="$GATE_BIN/candidate" \
+        bash "$HERE/ab_run.sh" || rc=$?
+    [ "$rc" != 2 ] || echo "WARNING: the gate run did not finish, see the logs in $root"
+    case " ${SKIP:-} " in *" scenario "*) ;; *)
+        step "load scenario, about $(( SCENARIO_ROUNDS * $(echo $SCENARIO_CASES | wc -w) * 2 * (SCENARIO_DURATION + 4) / 60 )) minutes"
+        b "rm -rf $RDIR/scenario; mkdir -p $RDIR/scenario/lola"
+        put "$HERE/../vehicle-scenario/run_scenario.sh" "$GATE_BIN/iceoryx2/scenario-iceoryx2" "$GATE_BIN/reference/scenario_lola" "$RDIR/scenario"
+        put "$HERE"/../vehicle-scenario/lola/{mw_com_config,logging}.json "$RDIR/scenario/lola"
+        if b "$run env DURATION=$SCENARIO_DURATION ROUNDS=$SCENARIO_ROUNDS IOX_BIN=$RDIR/scenario/scenario-iceoryx2 LOLA_BIN=$RDIR/scenario/scenario_lola \
+                sh scenario/run_scenario.sh $RDIR/scenario/out $SCENARIO_CASES && tar czf scenario.tgz -C scenario/out ."; then
+            mkdir -p "$root/scenario-records" "$root/scenario"
+            get "$RDIR/scenario.tgz" "$root/scenario-records"
+            tar -xzf "$root/scenario-records/scenario.tgz" -C "$root/scenario-records"
+            python3 "$HERE/../vehicle-scenario/analyze.py" "$root/scenario-records" > /dev/null
+            cp "$root"/scenario-records/{results.json,report.md,info.txt} "$root/scenario/"
+        else echo "WARNING: the load scenario failed on the board"; fi ;;
+    esac
+    case " ${SKIP:-} " in *" profile "*) ;; *)
+        if b "command -v perf >/dev/null"; then
+            step "profile"
+            mkdir -p "$root/profile"
+            b "echo 1 > /proc/sys/kernel/perf_event_paranoid" 2>/dev/null || true
+            put "$GATE_BIN/iceoryx2/$(basename "$IOX_BIN")-profile" "$RDIR"
+            local args="--benchmark_filter=$PROFILE_LOLA_FILTER --benchmark_min_time=${PROFILE_LOLA_SECONDS}s --benchmark_repetitions=1"
+            for n in "lola-reference|reference|lola_allocate_send_benchmark $args" "lola-candidate|candidate|lola_allocate_send_benchmark $args" \
+                     "iceoryx2|.|$(basename "$IOX_BIN")-profile --bench-ipc -i $PROFILE_IOX_ITERS -p $PROFILE_IOX_PAYLOAD --cpu-core $CPU_CORE"; do
+                local name="${n%%|*}" rest="${n#*|}"
+                if b "$run true; cd $RDIR/${rest%%|*} && ${REMOTE_ENV:+env $REMOTE_ENV }perf record -q -e cpu-clock:u -F $PROFILE_HZ --call-graph fp -o $RDIR/perf.data -- \
+                        taskset -c $CPU_CORE ./${rest#*|} >/dev/null 2>&1; perf script -i $RDIR/perf.data -F comm,tid,time,event,ip,sym,dso 2>/dev/null" \
+                        | python3 "$HERE/flamegraph.py" fold --out "$root/profile/$name.folded"; then
+                    python3 "$HERE/flamegraph.py" svg "$root/profile/$name.folded" --title "$name on $TARGET_NAME" --out "$root/profile/$name.svg"
+                else echo "WARNING: no profile of $name"; fi
+            done
+        else echo "note: the board has no perf, so there is no profile"; fi ;;
+    esac
+    step "done. Results are in $root. End a cloud session now to save your minutes."
 }
 
 case "$MODE" in

@@ -1,7 +1,7 @@
 # communication 0.8.0 against S-CORE 1.0: pass
 
 Target github-arm64, 3 rounds. 2 accepted, 8 ok.
-Control (reference measured twice): 0 false alarms in 58 benchmarks.
+Control (reference measured twice): 0 false alarms in 58 benchmarks, typical worst round 0.3 % off.
 
 | Status | Benchmark | Reference ns | Candidate ns | Change | Range over rounds | Control | Reason |
 |---|---|---:|---:|---:|---|---:|---|

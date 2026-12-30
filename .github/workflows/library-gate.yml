@@ -1,0 +1,166 @@
+name: library gate
+
+# The pipeline a change in LoLa or iceoryx2 has to pass before it is merged. The library's own
+# repository calls it from a small workflow, see benchmarks/pipeline/callers/:
+#
+#   1 build -> 2 functional tests + 3 integration tests -> 4 benchmark -> 5 gate -> 6 report
+#
+# Every job is a stage of benchmarks/pipeline/library_gate.sh. "before" is the target branch without
+# the change, "after" is the change. "Gate" is the check to make required in the branch rules.
+on:
+  workflow_call:
+    inputs:
+      library: {description: "lola or iceoryx2", type: string, required: true}
+      repository: {description: "owner/name with both versions", type: string, required: true}
+      before: {description: "commit or tag without the change", type: string, required: true}
+      after: {description: "commit or tag with the change", type: string, required: true}
+      patch: {description: "file in benchmarks/pipeline/demo that makes the change (demo only)", type: string, default: ""}
+      expect: {description: "fail: the change is slow on purpose, and the gate has to notice (demo only)", type: string, default: pass}
+      pipeline_ref: {description: "version of casktech-sys/SDV_SCORE to use", type: string, default: main}
+
+permissions:
+  contents: read
+
+env:
+  SOURCE: https://github.com/${{ inputs.repository }}.git
+  LIBRARY: ${{ inputs.library }}
+  BEFORE: ${{ inputs.before }}
+  AFTER: ${{ inputs.after }}
+  EXTRA_PATCH: ${{ inputs.patch && format('benchmarks/pipeline/demo/{0}', inputs.patch) || '' }}
+  EXPECT: ${{ inputs.expect }}
+  RUN_ID: ${{ github.run_id }}
+  BIN: ${{ github.workspace }}/bin
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: 1 Build, ${{ matrix.arch }}
+    runs-on: ${{ inputs.library == 'iceoryx2' && matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - &pipeline
+        uses: actions/checkout@v4
+        with: {repository: casktech-sys/SDV_SCORE, ref: "${{ inputs.pipeline_ref }}"}
+      - &rust
+        name: Rust and libclang
+        if: inputs.library == 'iceoryx2'
+        run: |
+          command -v cargo || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal; echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"; }
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libclang-dev >/dev/null
+      - name: Build before and after
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          bash benchmarks/pipeline/library_gate.sh "$LIBRARY" "$BEFORE" "$AFTER" build
+          tar -C bin -czf bin.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with: {name: "bin-${{ inputs.library }}${{ inputs.patch }}-${{ matrix.arch }}", path: bin.tar.gz, retention-days: 7}
+
+  functional:
+    name: 2 Functional tests
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - *pipeline
+      - *rust
+      - name: The library's own tests
+        run: bash benchmarks/pipeline/library_gate.sh "$LIBRARY" "$BEFORE" "$AFTER" functional
+
+  integration:
+    name: 3 Integration tests, ${{ matrix.arch }}
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: &machines
+          - {runner: ubuntu-24.04, arch: x86_64, target: github-x86_64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64, target: github-arm64}
+    env:
+      TARGET_NAME: ${{ matrix.target }}
+    steps:
+      - *pipeline
+      - &binaries
+        uses: actions/download-artifact@v4
+        with: {name: "bin-${{ inputs.library }}${{ inputs.patch }}-${{ matrix.arch }}", path: .}
+      - name: Eight processes exchange data
+        run: |
+          mkdir -p bin; tar -C bin -xzf bin.tar.gz
+          bash benchmarks/pipeline/library_gate.sh "$LIBRARY" "$BEFORE" "$AFTER" integration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "integration-${{ inputs.library }}${{ inputs.patch }}-${{ matrix.target }}", path: benchmarks/pipeline/results, retention-days: 30}
+
+  benchmark:
+    name: 4 Benchmark, ${{ matrix.arch }}
+    needs: [functional, integration]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include: *machines
+    env:
+      TARGET_NAME: ${{ matrix.target }}
+    steps:
+      - *pipeline
+      - *binaries
+      - name: Before, before again and after, in turn
+        run: |
+          mkdir -p bin; tar -C bin -xzf bin.tar.gz
+          bash benchmarks/pipeline/library_gate.sh "$LIBRARY" "$BEFORE" "$AFTER" benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "benchmark-${{ inputs.library }}${{ inputs.patch }}-${{ matrix.target }}", path: benchmarks/pipeline/results, retention-days: 90}
+
+  gate:
+    name: 5 Gate
+    needs: [build, functional, integration, benchmark]
+    # always: GitHub takes a skipped check for a passed one, so an earlier failure must fail here too
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Did every stage before pass?
+        run: |
+          echo "build ${{ needs.build.result }}, functional ${{ needs.functional.result }}, integration ${{ needs.integration.result }}, benchmark ${{ needs.benchmark.result }}"
+          [ "${{ needs.build.result }}${{ needs.functional.result }}${{ needs.integration.result }}${{ needs.benchmark.result }}" = successsuccesssuccesssuccess ]
+      - *pipeline
+      - &results
+        uses: actions/download-artifact@v4
+        with: {pattern: "*-${{ inputs.library }}${{ inputs.patch }}-github-*", path: benchmarks/pipeline/results, merge-multiple: true}
+      - name: Is the change slower?
+        run: |
+          n=$(ls benchmarks/pipeline/results/*/"$RUN_ID"/gate.json | wc -l)
+          [ "$n" = 2 ] || { echo "results of $n machines instead of 2"; exit 2; }
+          bash benchmarks/pipeline/library_gate.sh "$LIBRARY" "$BEFORE" "$AFTER" gate
+
+  report:
+    name: 6 Report
+    needs: [benchmark, gate]
+    if: always() && needs.benchmark.result == 'success'      # also when the gate said no
+    runs-on: ubuntu-24.04
+    env:
+      TARGET_NAME: github-x86_64
+    steps:
+      - *pipeline
+      - *results
+      - name: Dashboard
+        run: |
+          bash benchmarks/pipeline/library_gate.sh "$LIBRARY" "$BEFORE" "$AFTER" report
+          cat "benchmarks/pipeline/results/github-x86_64/$RUN_ID/report/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: "dashboard-${{ inputs.library }}${{ inputs.patch }}", path: "benchmarks/pipeline/results/github-x86_64/${{ github.run_id }}/report", retention-days: 90}
+      - name: Results as text, to copy them out of the log
+        working-directory: benchmarks/pipeline/results
+        run: |
+          find . \( -name normalized.json -o -name 'gate.*' -o -path '*/scenario/*' \) -print0 | tar --null -T - -cJf /tmp/results.tar.xz
+          echo "BEGIN-RESULTS"; base64 -w 1000 /tmp/results.tar.xz; echo "END-RESULTS"

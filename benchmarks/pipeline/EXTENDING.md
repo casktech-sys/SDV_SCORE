@@ -47,6 +47,8 @@ A larger slowdown, or the same one in the next version, fails again.
 `baseline/thresholds.json` holds the noise band: 5 % by default, wider for values that are derived
 by subtraction. Rules match the result id.
 
+Below `min_change` in `config.toml` (10 %) a slowdown is only marked "Watch" and does not stop the change.
+
 ## Another machine
 
 - With a shell and Python: `bash full_run.sh my-machine`.

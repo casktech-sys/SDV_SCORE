@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Turn the records of run_scenario.sh into a report.
 
-    python3 analyze.py <out_dir>        writes <out_dir>/results.json and <out_dir>/report.md
+    python3 analyze.py <out_dir> [--check]    writes <out_dir>/results.json and <out_dir>/report.md
+
+--check ends with status 1 if the library did not work: a process failed, a message arrived damaged,
+data never came back after a restart, or more than 1 % of a topic was lost while no core was overloaded.
 
 Latency is the time from just before send() in the publisher process to the moment the subscriber
 process holds the sample. Only samples sent in the steady part of a run count (first 2 s and last
@@ -17,6 +20,7 @@ from pathlib import Path
 TOPICS = ["camera", "radar", "state", "diag"]
 CASES = ["idle", "busy", "slow_sub", "crash_sub", "crash_pub"]
 FAULTY = {"slow_sub": "recorder", "crash_sub": "display"}
+MAX_LOST = 0.01
 WARMUP_NS, TAIL_NS = 2_000_000_000, 500_000_000
 
 
@@ -96,6 +100,24 @@ def summarize(runs):
     return out
 
 
+def problems(results):
+    out = []
+    for lib, cases in results.items():
+        for case, c in cases.items():
+            where = f"{lib}, {case}"
+            if c["failed_rounds"]:
+                out.append(f"{where}: a process failed")
+            for topic, t in c["topics"].items():
+                if not t["expected"]:
+                    out.append(f"{where}: no {topic} message was sent")
+                elif t["lost"] > MAX_LOST * t["expected"] and case != "busy":
+                    out.append(f"{where}: {t['lost']} of {t['expected']} {topic} messages lost")
+                if t["damaged"]:
+                    out.append(f"{where}: {t['damaged']} {topic} messages damaged")
+            out += [f"{where}: {name} received nothing after the restart" for name, ms in c["recovery_ms"].items() if None in ms]
+    return out
+
+
 def num(x):
     return "none" if x is None else f"{x:,.1f}" if x < 100 else f"{x:,.0f}"
 
@@ -135,6 +157,8 @@ def report(results, info):
 
 
 def main(argv):
+    check = "--check" in argv
+    argv = [a for a in argv if a != "--check"]
     if len(argv) != 1:
         print(__doc__, file=sys.stderr)
         return 2
@@ -153,6 +177,9 @@ def main(argv):
     (out / "results.json").write_text(json.dumps(results, indent=1) + "\n")
     (out / "report.md").write_text(report(results, info))
     print((out / "report.md").read_text())
+    if check and (bad := problems(results)):
+        print("Not working:\n" + "\n".join(f"- {b}" for b in bad), file=sys.stderr)
+        return 1
     return 0
 
 

@@ -2,6 +2,7 @@ __pycache__/
 
 # Qualcomm Device Cloud marks device information as confidential: never publish these
 results/qdc-*/
+results/qnx-*/
 baseline/qdc-*/
 
 # built from results/ and history/ by store.py and dashboard.py
@@ -9,3 +10,8 @@ results.db
 results.db.new
 report/
 bin/
+bin-aarch64/
+bin-x86_64/
+results-private.db
+results-private.db.new
+report-private/

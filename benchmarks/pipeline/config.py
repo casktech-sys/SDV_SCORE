@@ -8,6 +8,7 @@ Variables that are already set in the environment are left alone, so they win ov
 Needs Python 3.11 (tomllib).
 """
 import os
+import re
 import shlex
 import sys
 import tomllib
@@ -17,8 +18,13 @@ HERE = Path(__file__).resolve().parent
 DEFAULT = HERE / "config.toml"
 
 
-def load(path=None):
-    with open(path or os.environ.get("BENCH_CONFIG") or DEFAULT, "rb") as f:
+def short(ref):
+    """A commit id as people write it, also with a suffix like +slow; tags and branches stay as they are."""
+    return re.sub(r"^([0-9a-f]{7})[0-9a-f]{33}(?=$|\+)", r"\1", ref)
+
+
+def load(path=None, env=os.environ):
+    with open(path or env.get("BENCH_CONFIG") or DEFAULT, "rb") as f:
         cfg = tomllib.load(f)
     for key in ("reference", "candidate", "run", "lola", "iceoryx2", "gate"):
         if key not in cfg:
@@ -28,6 +34,22 @@ def load(path=None):
     for a in cfg["gate"].get("accepted", []):
         if not a.get("reason") or "match" not in a or "max_change" not in a:
             raise ValueError("config: every [[gate.accepted]] entry needs match, max_change and reason")
+    # versions from the environment (upstream.py, library_gate.sh) win over the file
+    for side, prefix in (("reference", "REF"), ("candidate", "CAND")):
+        new = {lib: env.get(f"{prefix}_{key}") or cfg[side][lib] for lib, key in (("communication", "COMM"), ("iceoryx2", "IOX"))}
+        if any(cfg[side][lib] != v for lib, v in new.items()):
+            cfg[side] |= new | {"name": f"LoLa {short(new['communication'])}, iceoryx2 {short(new['iceoryx2'])}"}
+        # one library alone (library_gate.sh): do not name a version of the other one
+        if env.get("ONLY") == "lola":
+            cfg[side]["name"] = f"LoLa {short(new['communication'])}"
+        elif env.get("ONLY") == "iceoryx2":
+            cfg[side]["name"] = f"iceoryx2 {short(new['iceoryx2'])}"
+        elif env.get("ONLY") == "comparison":
+            cfg[side]["name"] = f"LoLa {short(cfg['reference']['communication'])}, iceoryx2 {short(cfg['reference']['iceoryx2'])}"
+    if env.get("ONLY") in ("lola", "iceoryx2"):
+        other = "iceoryx2" if env["ONLY"] == "lola" else "communication"
+        cfg["candidate"][other] = cfg["reference"][other]
+    cfg["only"] = env.get("ONLY") or ""
     return cfg
 
 
@@ -45,6 +67,7 @@ def as_env(cfg):
         "CAND_COMM": cfg["candidate"]["communication"], "CAND_IOX": cfg["candidate"]["iceoryx2"],
         "CPU_CORE": cfg["run"]["cpu_core"], "ROUNDS": cfg["run"]["rounds"], "MAX_LOAD": cfg["run"]["max_load"],
         "LOLA_BENCHMARKS": join(cfg["lola"]["benchmarks"]), "LOLA_ARGS": cfg["lola"].get("args", ""),
+        "LOLA_BUILD_ARGS": join(cfg["lola"].get("build_args", [])),
         "IOX_PAYLOADS": join(cfg["iceoryx2"]["payloads"]), "IOX_REPEATS": cfg["iceoryx2"]["repeats"],
         "IOX_ITERS": cfg["iceoryx2"]["iterations"],
         "SCENARIO_DURATION": s.get("duration_s", 20), "SCENARIO_ROUNDS": s.get("rounds", 1),

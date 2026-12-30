@@ -1,23 +1,71 @@
 name: benchmark regression gate
 
-# Builds LoLa (reference and candidate) and iceoryx2, measures them in turn on native Linux
-# (x86_64 and arm64), and fails when the candidate is slower. Versions and limits are in
-# benchmarks/pipeline/config.toml: change the candidate there and push to check another release.
+# Measures two versions of LoLa and iceoryx2 in turn on native Linux (x86_64 and arm64) and fails when
+# the newer one is slower. What it compares depends on what started it:
+#
+#   push         a change of config.toml, a script or a benchmark patch: the versions of config.toml.
+#                With [upstream] in the commit message: as on schedule
+#   schedule     every night: newest release against the newest commit on main of both projects.
+#                Skipped when that pair was already judged. A failure opens an issue in this repository
+#   manual       "Run workflow": any tag, branch or commit; empty fields come from config.toml
 on:
   push:
     paths: ["benchmarks/pipeline/config.toml", "benchmarks/pipeline/*.sh", "benchmarks/lola-iceoryx2/patches/**", ".github/workflows/benchmark-regression.yml"]
+  schedule:
+    - cron: "17 21 * * *"      # 02:47 in India
   workflow_dispatch:
+    inputs:
+      upstream: {description: "Newest upstream commits against the newest releases", type: boolean, default: false}
+      cand_comm: {description: "LoLa version to test", required: false}
+      ref_comm: {description: "LoLa version to compare with", required: false}
+      cand_iox: {description: "iceoryx2 version to test", required: false}
+      ref_iox: {description: "iceoryx2 version to compare with", required: false}
 
 permissions:
   contents: read
 
 concurrency:
-  group: benchmark-regression-${{ github.ref }}
+  group: benchmark-regression-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
+  plan:
+    name: Choose the versions
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.versions.outputs.mode }}
+      REF_COMM: ${{ steps.versions.outputs.REF_COMM }}
+      CAND_COMM: ${{ steps.versions.outputs.CAND_COMM }}
+      REF_IOX: ${{ steps.versions.outputs.REF_IOX }}
+      CAND_IOX: ${{ steps.versions.outputs.CAND_IOX }}
+      judged: ${{ steps.judged.outputs.cache-hit }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: versions
+        env:
+          UPSTREAM: ${{ github.event_name == 'schedule' || inputs.upstream || contains(github.event.head_commit.message, '[upstream]') }}
+          CAND_COMM: ${{ inputs.cand_comm }}
+          REF_COMM: ${{ inputs.ref_comm }}
+          CAND_IOX: ${{ inputs.cand_iox }}
+          REF_IOX: ${{ inputs.ref_iox }}
+        run: |
+          mode=config; [ "$UPSTREAM" != true ] || mode=upstream
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          python3 benchmarks/pipeline/upstream.py $mode > versions.txt
+          cat versions.txt >> "$GITHUB_OUTPUT"
+          { echo '```'; cat versions.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - id: judged
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: versions.txt
+          key: judged-${{ hashFiles('versions.txt') }}
+          lookup-only: true
+
   build-lola:
     name: LoLa ${{ matrix.side }}, ${{ matrix.arch }}
+    needs: plan
+    if: needs.plan.outputs.judged != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -29,11 +77,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build
         env:
-          SCENARIO: ${{ matrix.side == 'reference' && '1' || '0' }}
+          VERSION: ${{ matrix.side == 'reference' && needs.plan.outputs.REF_COMM || needs.plan.outputs.CAND_COMM }}
+          SCENARIO: ${{ matrix.side == 'reference' && needs.plan.outputs.mode == 'config' && '1' || '0' }}
         run: |
-          tag=$(python3 benchmarks/pipeline/config.py get ${{ matrix.side }}.communication)
-          bash benchmarks/pipeline/build_lola.sh "$tag" ${{ matrix.arch }} out
-          tar -C out -czf lola.tar.gz .
+          bash benchmarks/pipeline/build_lola.sh "$VERSION" ${{ matrix.arch }} out/lola
+          tar -C out/lola -czf lola.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
           name: lola-${{ matrix.side }}-${{ matrix.arch }}
@@ -42,7 +90,7 @@ jobs:
 
   measure:
     name: Measure on ${{ matrix.target }}
-    needs: build-lola
+    needs: [plan, build-lola]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:
@@ -54,6 +102,12 @@ jobs:
     env:
       TARGET_NAME: ${{ matrix.target }}
       BIN: ${{ github.workspace }}/bin
+      REF_COMM: ${{ needs.plan.outputs.REF_COMM }}
+      CAND_COMM: ${{ needs.plan.outputs.CAND_COMM }}
+      REF_IOX: ${{ needs.plan.outputs.REF_IOX }}
+      CAND_IOX: ${{ needs.plan.outputs.CAND_IOX }}
+      # the load scenario is written for the S-CORE 1.0 versions
+      SKIP: ${{ needs.plan.outputs.mode == 'upstream' && 'scenario' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -69,7 +123,9 @@ jobs:
           sudo sysctl -w kernel.perf_event_paranoid=1 kernel.kptr_restrict=0
           lscpu | grep -E "Model name|^CPU\(s\)"; free -h | head -2
       - name: Build iceoryx2
-        run: bash benchmarks/pipeline/build_iceoryx2.sh bin/iceoryx2
+        run: |
+          SCENARIO=${SKIP:+0} bash benchmarks/pipeline/build_iceoryx2.sh bin/iceoryx2
+          [ "$CAND_IOX" = "$REF_IOX" ] || SCENARIO=0 IOX_VERSION="$CAND_IOX" bash benchmarks/pipeline/build_iceoryx2.sh bin/iceoryx2-candidate
       - name: Load scenario, profile, gate and dashboard
         run: RUN_ID=$GITHUB_RUN_ID bash benchmarks/pipeline/full_run.sh "$TARGET_NAME"
       - name: Results as text, to copy them out of the log
@@ -99,3 +155,47 @@ jobs:
           name: dashboard-${{ matrix.target }}
           path: benchmarks/pipeline/report
           retention-days: 90
+
+  # This job may write issues, so it runs no code of the measured projects.
+  report:
+    name: Report
+    needs: [plan, build-lola, measure]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.mode == 'upstream' && needs.plan.outputs.judged != 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: "Benchmark gate: LoLa ${{ needs.plan.outputs.CAND_COMM }}, iceoryx2 ${{ needs.plan.outputs.CAND_IOX }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {pattern: results-*, path: results}
+      - id: decided
+        env:
+          REF_COMM: ${{ needs.plan.outputs.REF_COMM }}
+          CAND_COMM: ${{ needs.plan.outputs.CAND_COMM }}
+          REF_IOX: ${{ needs.plan.outputs.REF_IOX }}
+          CAND_IOX: ${{ needs.plan.outputs.CAND_IOX }}
+        run: |
+          python3 benchmarks/pipeline/upstream.py upstream > versions.txt
+          n=$(find results -name gate.json 2>/dev/null | wc -l); [ "$n" -lt 2 ] || echo "both=true" >> "$GITHUB_OUTPUT"
+      - name: Open an issue when the gate failed
+        if: needs.measure.result != 'success' && github.event_name == 'schedule'
+        run: |
+          { echo "[Run with dashboard and logs]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"; echo
+            find results -name gate.md -print0 2>/dev/null | sort -z | xargs -0 -r cat
+            [ -n "$(find results -name gate.md 2>/dev/null)" ] || echo "The run stopped before a decision: a build or a benchmark failed."
+          } | head -c 60000 > body.md
+          # one open issue at a time: later failures are added to it
+          n=$(gh issue list --state open --limit 200 --json number,title --jq '[.[]|select(.title|startswith("Benchmark gate:"))][0].number // empty')
+          if [ -n "$n" ]; then { echo "$TITLE"; echo; cat body.md; } | gh issue comment "$n" --body-file -
+          else gh issue create --title "$TITLE" --body-file body.md; fi
+      - uses: actions/cache/save@v4
+        if: steps.decided.outputs.both == 'true'
+        with:
+          path: versions.txt
+          key: judged-${{ hashFiles('versions.txt') }}

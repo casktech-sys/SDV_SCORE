@@ -7,15 +7,18 @@ A benchmark counts as slower only if it is outside its noise band in EVERY round
 (compare_versions.py). Before that, the control (the reference measured twice) is checked the same
 way: a benchmark that moved there as well cannot be judged on this machine.
 
-    regression     slower in every round, and the control was quiet         -> fails the gate
+    regression     slower in every round by at least min_change (config.toml), and the control was quiet  -> fails the gate
     accepted       a regression listed in config.toml, still within max_change
     undecided      the control moved too                                     -> fails nothing, is reported
     improved, ok
 
-Exit status: 0 pass, 1 regression or a benchmark went missing, 3 more than 10 % of the benchmarks undecided.
+Exit status: 0 pass, 1 regression or a benchmark went missing, 3 the machine is too noisy to say that
+nothing got slower: more than 10 % of the benchmarks undecided, or the control typically moved by more
+than 10 % in its worst round.
 """
 import argparse
 import fnmatch
+import statistics
 import sys
 from pathlib import Path
 
@@ -26,6 +29,7 @@ from compare_versions import compare_pairs
 MOVED = ("slower in all pairs", "faster in all pairs")
 ORDER = ["regression", "missing", "undecided", "accepted", "improved", "ok"]
 MAX_UNDECIDED = 0.10
+MAX_NOISE = 0.10       # on GitHub runners the control stays within 1 %
 
 
 def accepted_entry(rid, version, change, entries):
@@ -35,7 +39,7 @@ def accepted_entry(rid, version, change, entries):
     return None
 
 
-def decide(reference, control, candidate, thresholds, accepted=(), candidate_version=None):
+def decide(reference, control, candidate, thresholds, accepted=(), candidate_version=None, min_change=0.0):
     """Each of the first three is a list of normalized runs, one per round, in the same order."""
     def pairs(other):
         return compare_pairs(list(zip(reference, other)), thresholds.get("default", 0.05),
@@ -61,7 +65,7 @@ def decide(reference, control, candidate, thresholds, accepted=(), candidate_ver
             row["reason"] = "the reference differs from itself on this machine"
         elif r["verdict"] == "slower in all pairs":
             e = accepted_entry(r["id"], candidate_version, r["change_max"], accepted)
-            row["status"] = "accepted" if e else "regression"
+            row["status"] = "accepted" if e else "regression" if r["change_median"] >= min_change else "ok"
             if e:
                 row["reason"], row["evidence"] = e["reason"], e.get("evidence", "")
         elif r["verdict"] == "faster in all pairs":
@@ -72,16 +76,20 @@ def decide(reference, control, candidate, thresholds, accepted=(), candidate_ver
     rows.sort(key=lambda r: (ORDER.index(r["status"]), r["id"]))
     summary = {s: sum(r["status"] == s for r in rows) for s in ORDER}
     false_alarms = sorted(r["id"] for r in ctrl.values() if r["verdict"] in MOVED)
+    # differences of two loops scatter more, so only directly measured benchmarks count
+    worst = [max(abs(r["control_min"]), abs(r["control_max"])) for r in rows
+             if r["control_min"] is not None and "derived" not in (r["note"] or "")]
+    noise = statistics.median(worst) if worst else 0.0
     if not rows:
         raise ValueError("no benchmark was measured in both the reference and the candidate")
     if summary["regression"] or summary["missing"]:
         verdict = "fail"
-    elif summary["undecided"] > MAX_UNDECIDED * len(rows):
+    elif summary["undecided"] > MAX_UNDECIDED * len(rows) or noise > MAX_NOISE:
         verdict = "undecided"
     else:
         verdict = "pass"
     return {"generated": now_iso(), "verdict": verdict, "summary": summary,
-            "control": {"benchmarks": len(ctrl), "false_alarms": false_alarms}, "rows": rows}
+            "control": {"benchmarks": len(ctrl), "false_alarms": false_alarms, "noise": noise}, "rows": rows}
 
 
 def to_markdown(g):
@@ -91,7 +99,7 @@ def to_markdown(g):
     out = [f"# {g['candidate']['name']} against {g['reference']['name']}: {g['verdict']}", "",
            f"Target {g['target']}, {g['rounds']} rounds. " + ", ".join(f"{s[k]} {k}" for k in ORDER if s[k]) + ".",
            f"Control (reference measured twice): {len(g['control']['false_alarms'])} false alarms in "
-           f"{g['control']['benchmarks']} benchmarks.", "",
+           f"{g['control']['benchmarks']} benchmarks, typical worst round {g['control']['noise'] * 100:.1f} % off.", "",
            "| Status | Benchmark | Reference ns | Candidate ns | Change | Range over rounds | Control | Reason |",
            "|---|---|---:|---:|---:|---|---:|---|"]
     for r in g["rows"]:
@@ -116,7 +124,7 @@ def main(argv=None):
         return 2
     g = decide(runs["reference"], runs["control"], runs["candidate"],
                load_json(config.HERE / cfg["gate"]["thresholds"]), cfg["gate"].get("accepted", []),
-               cfg["candidate"]["communication"])
+               cfg["candidate"]["communication"], cfg["gate"].get("min_change", 0.0))
     first = runs["reference"][0]
     g |= {"run_id": d.resolve().name, "timestamp": first["timestamp"], "rounds": len(rounds),
           "target": (first["meta"].get("target") or {}).get("name"), "host": first["host"],

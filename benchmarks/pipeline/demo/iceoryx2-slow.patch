@@ -1,0 +1,15 @@
+diff --git a/iceoryx2/src/port/publisher.rs b/iceoryx2/src/port/publisher.rs
+index 3f1dc1b..9ef37a3 100644
+--- a/iceoryx2/src/port/publisher.rs
++++ b/iceoryx2/src/port/publisher.rs
+@@ -668,6 +668,10 @@ impl<
+     where
+         UserHeader: Default,
+     {
++        // Demo: a careless change that costs some time in every call
++        for step in 0..300_u32 {
++            core::hint::black_box(step);
++        }
+         let shared_state = self.publisher_shared_state.lock();
+         let chunk = shared_state
+             .sender
