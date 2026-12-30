@@ -24,7 +24,7 @@ RUN_ID="${RUN_ID:-$(date +%Y%m%d-%H%M%S)}"
 OUT="${OUT:-$HERE/results/$TARGET_NAME/$RUN_ID}"
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 
-one() {  # variant round
+one() {  # variant round; called with ||, so set -e does not apply inside
     local lola="$REF_LOLA" comm="$REF_COMM" iox="$IOX_BIN" ioxv="$REF_IOX" skip=0
     if [ "$1" = candidate ]; then
         lola="$CAND_LOLA"; comm="$CAND_COMM"; ioxv="$CAND_IOX"
@@ -33,7 +33,7 @@ one() {  # variant round
     echo "=== round $2 of $ROUNDS: $1 (LoLa $comm)"
     RUN_ID="$RUN_ID-r$2-$1" OUT="$OUT/r$2/$1" COMM_REV="$comm" IOX_REV="$ioxv" SKIP_ICEORYX="$skip" \
         LOLA_BIN_DIR="$lola" LOLA_CWD="$lola" LOLA_CONFIG_DIR="$lola/$PKG/config" IOX_BIN="$iox" \
-        REMOTE_DIR="${REMOTE_DIR:-/tmp/sdv-bench}/$1" bash "$HERE/run_benchmarks.sh"
+        REMOTE_DIR="${REMOTE_DIR:-/tmp/sdv-bench}/$1" bash "$HERE/run_benchmarks.sh" || return 2
     python3 "$HERE/normalize.py" "$OUT/r$2/$1" --out "$OUT/r$2/$1/normalized.json"
 }
 

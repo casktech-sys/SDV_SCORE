@@ -38,6 +38,19 @@ class Config(unittest.TestCase):
         self.assertEqual(out.stdout.split(), ["7", config.load()["reference"]["communication"]])
 
 
+class RunBenchmarks(unittest.TestCase):
+    def test_machine_without_a_cpu_name_in_proc_cpuinfo(self):
+        """Arm kernels do not list a model name; the run must not stop there."""
+        with tempfile.TemporaryDirectory() as d:
+            stub = Path(d, "grep")
+            stub.write_text('#!/bin/sh\ncase "$*" in *"model name"*) exit 1;; esac\nexec /usr/bin/grep "$@"\n')
+            stub.chmod(0o755)
+            env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "SKIP_LOLA": "1", "SKIP_ICEORYX": "1", "OUT": f"{d}/out"}
+            p = subprocess.run(["bash", str(HERE / "run_benchmarks.sh")], env=env, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertTrue(Path(d, "out", "meta.json").exists())
+
+
 class Gate(unittest.TestCase):
     def status(self, g, name):
         return next(r for r in g["rows"] if r["id"] == f"lola/{name}")["status"]

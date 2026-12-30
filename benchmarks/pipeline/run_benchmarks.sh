@@ -145,7 +145,7 @@ fi
 
 rev() { (cd "$1" 2>/dev/null && git describe --tags --always 2>/dev/null) || echo unknown; }
 if [ "$KIND" = local ] || [ "$DRY_RUN" = 1 ]; then
-    T_UNAME="$(uname -srm)"; T_CPU="$(grep -m1 'model name' /proc/cpuinfo 2>/dev/null | cut -d: -f2- | sed 's/^ //')"
+    T_UNAME="$(uname -srm)"; T_CPU=""   # normalize.py asks this machine itself
     T_NPROC="$(nproc)"; T_LOAD="$(cut -d' ' -f1-3 /proc/loadavg)"
 else
     T_UNAME="$(t_shell 'uname -srm' 2>/dev/null || echo unknown)"

@@ -25,7 +25,9 @@ import datetime
 import json
 import os
 import platform
+import re
 import statistics
+import subprocess
 
 SCHEMA_VERSION = 1
 UNIT_TO_NS = {"ns": 1.0, "us": 1e3, "ms": 1e6, "s": 1e9}
@@ -94,7 +96,11 @@ def _cpu_model():
                     return line.split(":", 1)[1].strip()
     except OSError:
         pass
-    return platform.processor() or None
+    try:  # Arm kernels give no name in /proc/cpuinfo
+        out = subprocess.run(["lscpu"], capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"}).stdout
+        return re.search(r"^Model name:\s*(.+)$", out, re.M).group(1).strip()
+    except (OSError, AttributeError):
+        return platform.processor() or None
 
 
 def host_info():
